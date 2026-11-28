@@ -1252,3 +1252,175 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
     .inf.is-busy .inf__btn::before, .inf__status:not(:empty)::before { animation: none; border-right-color: currentColor; }
 }
 .inf [hidden] { display: none !important; }
+
+/* Reading mode: long-form news articles and Bed Time Stories detail pages.
+   Keep claymorph on header, chips, buttons, sources, comments, and listing cards.
+   The article/story body is a flat, calm reading surface. */
+
+/* --- Kicker / title / meta: elements must not touch --- */
+.news-article > p:has(.topic-badge),
+.news-article .news-kicker {
+  margin: 0 0 12px;
+}
+.news-article h1.clay-section__title {
+  margin: 0 0 12px;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.25rem); /* 28–36px */
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+.news-article .news-meta.news-meta-row {
+  margin: 0 0 16px;
+}
+
+/* Narrow the column slightly so 18px Nunito lands near 65–70 characters. */
+.news-article {
+  max-width: 40rem; /* 640px at 16px root */
+}
+
+/* Dek: still prominent, but not shouting over the body */
+.news-article .news-lead {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--clay-ink-2);
+  margin: 20px 0 28px;
+}
+
+/* Hero / title-card: soft radius, no clay shadow */
+.news-article .news-figure {
+  margin: 12px 0 20px;
+}
+.news-article .news-figure .news-hero,
+.news-article .news-hero {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+/* --- The reading surface: not a clay card --- */
+.news-article .news-body,
+.news-article .news-body.clay-card {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0 8px;
+  margin: 0 0 28px;
+  font-size: 1.125rem; /* 18px at all breakpoints */
+}
+
+.news-article .news-body p {
+  margin: 0 0 1.35em;
+  line-height: 1.75;
+  max-width: 68ch;
+  overflow-wrap: break-word; /* not anywhere: don't split mid-word */
+}
+.news-article .news-body p:last-child {
+  margin-bottom: 0;
+}
+
+.news-article .news-body strong {
+  font-weight: 700;
+  color: var(--clay-ink);
+}
+
+/* Section headings: still display face, calmer rule */
+.news-article .news-body .news-subhead {
+  margin: 2em 0 0.75em;
+  padding-left: 12px;
+  border-left: 3px solid var(--clay-lavender);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.news-article .news-body .news-subhead--3 {
+  font-size: 1.1rem;
+  border-left-width: 3px;
+  margin-top: 1.6em;
+}
+.news-article .news-body > .news-subhead:first-child {
+  margin-top: 0;
+}
+
+/* Key points: flat tinted panel, no inset clay, no gradient */
+.news-article .news-keypoints {
+  margin: 0 0 1.8em;
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--clay-lavender) 28%, var(--clay-bg));
+  box-shadow: none;
+}
+.news-article .news-keypoints__title {
+  margin: 0 0 0.6em !important;
+}
+
+/* Share sits clearly between body and the (still clay) sources card */
+.news-article .news-share {
+  margin: 0 0 24px;
+  line-height: 1.6;
+}
+
+/* Bed Time Stories: keep the kicker colour, flatten credit + moral like keypoints */
+.bedtime-badge {
+  background: #312E81;
+  color: #FEF08A;
+}
+.bedtime-article .bedtime-credit-block,
+.bedtime-article .bedtime-credit-block.clay-card {
+  background: color-mix(in srgb, var(--clay-lavender) 28%, var(--clay-bg));
+  color: var(--clay-lavender-ink);
+  box-shadow: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin: 12px 0 20px;
+}
+.bedtime-article .bedtime-credit-block p {
+  margin: 0;
+  font-size: 1rem;
+  color: inherit;
+  line-height: 1.5;
+}
+.bedtime-article .bedtime-credit-block__adapter {
+  margin-top: 0.4em;
+  font-size: 0.9375rem;
+  opacity: 0.92;
+}
+.bedtime-article .bedtime-moral,
+.bedtime-article .bedtime-moral.clay-card {
+  background: color-mix(in srgb, var(--clay-mint) 32%, var(--clay-bg));
+  color: var(--clay-mint-ink);
+  box-shadow: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin: 8px 0 28px;
+}
+.bedtime-article .bedtime-moral h2 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: inherit;
+}
+.bedtime-article .bedtime-moral p {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.6;
+}
+.bedtime-article .bedtime-nav {
+  margin-top: 8px;
+}
+.bedtime-article .bedtime-others {
+  margin-top: 32px;
+}
+.bedtime-article .bedtime-others .clay-section__title {
+  font-size: 1.35rem;
+  margin: 0 0 16px;
+}
+
+/* Mobile bottom nav is 68px: leave nav height + 16px gap + home-indicator so last lines stay clear. */
+@media (max-width: 767px) {
+  .clay-main {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}

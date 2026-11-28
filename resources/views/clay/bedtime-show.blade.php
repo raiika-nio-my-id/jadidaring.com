@@ -13,15 +13,15 @@
     <article class="clay-section news-article bedtime-article">
         <a href="/bed-time-stories" class="news-back"><span aria-hidden="true">&larr;</span> Kembali ke Bed Time Stories</a>
 
-        <p><span class="topic-badge topic-badge--static" style="background: #312E81; color: #FEF08A;">Bed Time Stories</span></p>
+        <p class="news-kicker"><span class="topic-badge topic-badge--static bedtime-badge">Bed Time Stories</span></p>
         <h1 class="clay-section__title">{{ $story['title'] }}</h1>
 
-        <div class="clay-card clay-card--lavender bedtime-credit-block" style="margin: 1.25rem 0; padding: 1rem 1.25rem; border-radius: var(--radius-md);">
-            <p style="margin: 0; font-size: 1rem; color: inherit;">
+        <div class="bedtime-credit-block">
+            <p>
                 <strong>Penulis:</strong> {{ $story['author'] }}@if(!empty($story['author_origin'])) ({{ $story['author_origin'] }})@endif
             </p>
             @if (!empty($story['adapter']))
-                <p style="margin: 0.35rem 0 0; font-size: 0.9375rem; color: inherit; opacity: 0.92;">
+                <p class="bedtime-credit-block__adapter">
                     <strong>Diceritakan ulang oleh:</strong> {{ $story['adapter'] }}
                 </p>
             @endif
@@ -41,16 +41,16 @@
         </figure>
 
 
-        <div class="clay-card news-body bedtime-body">
+        <div class="news-body bedtime-body">
             @foreach ($story['paragraphs'] as $p)
                 <p lang="{{ $story['language'] }}">{{ $p }}</p>
             @endforeach
         </div>
 
         @if (!empty($story['moral']))
-            <aside class="clay-card clay-card--mint bedtime-moral" aria-label="Pesan moral" style="margin-top: 1.5rem;">
-                <h2 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--clay-mint-ink, inherit);">Pesan moral</h2>
-                <p style="margin: 0; font-style: italic; line-height: 1.5;">&ldquo;{{ $story['moral'] }}&rdquo;</p>
+            <aside class="bedtime-moral" aria-label="Pesan moral">
+                <h2>Pesan moral</h2>
+                <p>&ldquo;{{ $story['moral'] }}&rdquo;</p>
             </aside>
         @endif
 
