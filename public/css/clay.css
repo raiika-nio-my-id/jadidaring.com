@@ -1354,11 +1354,6 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   margin: 0 0 0.6em !important;
 }
 
-/* Share sits clearly between body and the (still clay) sources card */
-.news-article .news-share {
-  margin: 0 0 24px;
-  line-height: 1.6;
-}
 
 /* Bed Time Stories: keep the kicker colour, flatten credit + moral like keypoints */
 .bedtime-badge {
@@ -1471,3 +1466,21 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   .jd-tts__speed { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .jd-tts__bar > span, .news-article .is-tts-current { transition: none; } }
+
+/* Share row (news + Bed Time Stories): clay pills, native share only where supported */
+.jd-share { margin: 0 0 28px; }
+.jd-share__title { margin: 0 0 12px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: var(--clay-ink-2); }
+.jd-share__row { display: flex; flex-wrap: wrap; gap: 10px var(--gap-control); }
+.jd-share__btn { gap: 8px; padding: 8px 16px; color: var(--clay-ink); font-size: 15px; transition: transform .1s ease, box-shadow .1s ease, background .15s ease, color .15s ease; }
+.jd-share__btn[hidden] { display: none; }
+.jd-share__btn svg { flex: 0 0 auto; }
+.jd-share__btn--native { background: var(--clay-lavender); color: var(--clay-lavender-ink); }
+.jd-share__btn--wa svg { color: #128C4A; }
+.jd-share__btn--fb svg { color: #1877F2; }
+:root[data-theme="dark"] .jd-share__btn--wa svg { color: #4ADE80; }
+:root[data-theme="dark"] .jd-share__btn--fb svg { color: #7CB3FF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jd-share__btn--wa svg { color: #4ADE80; } :root:not([data-theme="light"]) .jd-share__btn--fb svg { color: #7CB3FF; } }
+.jd-share__btn.is-pressed, .jd-share__btn.is-busy { box-shadow: var(--clay-pressed); transform: translateY(1px) scale(.96); }
+.jd-share__btn.is-copied { background: var(--clay-mint); color: var(--clay-mint-ink); }
+.jd-share__msg { margin: 8px 0 0; min-height: 0; font-size: 14px; color: var(--clay-ink-2); overflow-wrap: anywhere; }
+.jd-share__msg:empty { display: none; }

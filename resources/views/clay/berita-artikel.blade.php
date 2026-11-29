@@ -36,12 +36,7 @@
             {!! \App\Support\NewsBody::render($article['paragraphs']) !!}
         </div>
 
-        @php($shareUrl = urlencode('https://'.config('singlepage.base_domain').'/berita/'.$article['topic'].'/'.$article['slug']))
-        <p class="news-share" aria-label="Bagikan">Bagikan:
-            <a href="https://wa.me/?text={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" data-jd-click="share" data-jd-params='{"method":"whatsapp","content_type":"article","item_id":"{{ (int) $article['id'] }}"}'>WhatsApp</a> ·
-            <a href="https://twitter.com/intent/tweet?url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" data-jd-click="share" data-jd-params='{"method":"x","content_type":"article","item_id":"{{ (int) $article['id'] }}"}'>X</a> ·
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" data-jd-click="share" data-jd-params='{"method":"facebook","content_type":"article","item_id":"{{ (int) $article['id'] }}"}'>Facebook</a>
-        </p>
+        @include('clay._share', ['shareUrl' => 'https://'.config('singlepage.base_domain').'/berita/'.$article['topic'].'/'.$article['slug'], 'shareTitle' => $article['title'], 'shareType' => 'article', 'shareId' => $article['id']])
 
         <section class="clay-card clay-card--mint news-sources" aria-labelledby="sumber-h">
             <h2 id="sumber-h">Sumber</h2>

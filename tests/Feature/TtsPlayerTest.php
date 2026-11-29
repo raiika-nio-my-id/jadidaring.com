@@ -6,6 +6,7 @@ use App\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** Reading-page chrome: listen player, share row, clay back button. */
 class TtsPlayerTest extends TestCase
 {
     use RefreshDatabase;
@@ -31,6 +32,8 @@ class TtsPlayerTest extends TestCase
         $this->assertLessThan(strpos($html, 'data-tts-body'), strpos($html, 'data-jd-tts'));
         $this->assertGreaterThan(strpos($html, 'class="news-figure"'), strpos($html, 'data-jd-tts'));
         $this->assertSame(1, substr_count($html, 'data-jd-tts '));
+
+        $this->assertShareRow($html, 'https://'.config('singlepage.base_domain').'/berita/teknologi/artikel-tts-uji', 'article', $a->id);
     }
 
     public function test_bedtime_story_renders_listen_player_with_story_language(): void
@@ -44,5 +47,32 @@ class TtsPlayerTest extends TestCase
             ->getContent();
 
         $this->assertLessThan(strpos($html, 'data-tts-body'), strpos($html, 'data-jd-tts'));
+
+        $id = \App\Models\BedtimeStory::query()->where('slug', 'the-lion-and-the-mouse')->value('id');
+        $this->assertShareRow($html, 'https://'.config('singlepage.base_domain').'/bed-time-stories/the-lion-and-the-mouse', 'bedtime_story', $id);
+    }
+
+    public function test_back_button_has_full_clay_shadow_and_pressed_state(): void
+    {
+        $css = (string) file_get_contents(public_path('css/clay.css'));
+        $this->assertMatchesRegularExpression('/\.news-back \{[^}]*box-shadow: var\(--clay-out\), var\(--clay-in\)/', $css);
+        $this->assertMatchesRegularExpression('/\.news-back:active \{[^}]*box-shadow: var\(--clay-pressed\)/', $css);
+        $this->assertStringNotContainsString('.news-share', $css);
+    }
+
+    private function assertShareRow(string $html, string $url, string $type, int $id): void
+    {
+        $this->assertStringContainsString('data-jd-share data-url="'.$url.'"', $html);
+        $this->assertStringContainsString('data-share-native', $html);
+        $this->assertStringContainsString("typeof navigator.share==='function'", $html);
+        $this->assertStringContainsString('https://wa.me/?text='.urlencode($url), $html);
+        $this->assertStringContainsString('https://twitter.com/intent/tweet?url='.urlencode($url), $html);
+        $this->assertStringContainsString('https://www.facebook.com/sharer/sharer.php?u='.urlencode($url), $html);
+        $this->assertStringContainsString('Salin tautan', $html);
+        $this->assertStringContainsString('/a/js/jd-share.js?v=', $html);
+        foreach (['native', 'whatsapp', 'x', 'facebook', 'copy_link'] as $m) {
+            $this->assertStringContainsString('data-jd-params="'.e(json_encode(['method' => $m, 'content_type' => $type, 'item_id' => (string) $id])).'"', $html);
+        }
+        $this->assertStringNotContainsString('Bagikan: <a', $html);
     }
 }
