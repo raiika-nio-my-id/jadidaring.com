@@ -100,10 +100,40 @@ class ClayController extends Controller
             $profiles = collect(PopularStats::rank($profiles, fn (CompanyProfile $p): string => $p->subdomain, PopularStats::gameViews()));
         }
 
-        $pages = max(1, (int) ceil($profiles->count() / self::GAMES_PER_PAGE));
+        // Pinned games (config games.pinned) always lead, in config order; search below keeps that order among matches.
+        $pinned = array_map('strtolower', (array) config('games.pinned', []));
+        $profiles = $profiles->values()
+            ->sortBy(function (CompanyProfile $p, int $i) use ($pinned): array {
+                $at = array_search(strtolower($p->subdomain), $pinned, true);
+
+                return [$at === false ? 1 : 0, $at === false ? $i : $at];
+            })
+            ->values();
+
+        $q = trim(mb_substr((string) $request->query('q', ''), 0, 60));
+        $cards = null;
+        if ($q !== '') {
+            $words = preg_split('/\s+/u', mb_strtolower($q), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $cards = $this->formatGames($profiles)->filter(function (array $g) use ($words): bool {
+                $hay = mb_strtolower($g['title'].' '.$g['description'].' '.$g['subdomain']);
+                foreach ($words as $w) {
+                    if (! str_contains($hay, $w)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            })->values();
+        }
+
+        $total = $cards !== null ? $cards->count() : $profiles->count();
+        $pages = max(1, (int) ceil($total / self::GAMES_PER_PAGE));
         $page = Infinite::page($request);
         abort_if($page > $pages, 404);
-        $games = $this->formatGames($profiles->slice(($page - 1) * self::GAMES_PER_PAGE, self::GAMES_PER_PAGE)->values());
+        $games = $cards !== null
+            ? $cards->slice(($page - 1) * self::GAMES_PER_PAGE, self::GAMES_PER_PAGE)->values()
+            : $this->formatGames($profiles->slice(($page - 1) * self::GAMES_PER_PAGE, self::GAMES_PER_PAGE)->values());
+        $games = $games->map(fn (array $g): array => $g + ['pinned' => in_array($g['subdomain'], $pinned, true)]);
         $inf = Infinite::data($request, 'game', $page, $pages);
 
         if ($request->boolean('partial')) {
@@ -116,9 +146,12 @@ class ClayController extends Controller
             'relNext' => $inf['next'],
             'metaTitle' => 'Game Gratis Online Tanpa Unduh — Jadidaring',
             'metaDescription' => 'Main game online gratis di HP atau laptop tanpa instalasi. Game multiplayer dan game santai karya kreator Indonesia, langsung dari peramban.',
-            'canonicalUrl' => 'https://'.TenantPath::host().'/game'.($page > 1 ? '?page='.$page : ''),
+            'canonicalUrl' => 'https://'.TenantPath::host().'/game'.($page > 1 && $q === '' ? '?page='.$page : ''),
+            'noindex' => $q !== '',
             'games' => $games,
             'sort' => $sort,
+            'q' => $q,
+            'total' => $total,
         ]);
     }
 

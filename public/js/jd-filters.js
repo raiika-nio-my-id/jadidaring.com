@@ -70,7 +70,9 @@
       if (!n) return;
       f.setAttribute('action', n.getAttribute('action'));
       var q = f.querySelector('[name="q"]'), nq = n.querySelector('[name="q"]');
-      if (q && nq) { q.value = nq.value; q.placeholder = nq.placeholder; }
+      if (q && nq) { if (q !== doc.activeElement) q.value = nq.value; q.placeholder = nq.placeholder; }
+      f.querySelectorAll('input[type="hidden"]').forEach(function (h) { h.remove(); });
+      n.querySelectorAll('input[type="hidden"]').forEach(function (h) { f.appendChild(h.cloneNode()); });
       var v = n.getAttribute('data-jd-view');
       if (v) { try { if (window.jdTrack) window.jdTrack(v, JSON.parse(n.getAttribute('data-jd-params') || '{}')); } catch (e) {} }
     });
@@ -285,6 +287,20 @@
   doc.addEventListener('change', function (e) {
     var s = e.target;
     if (s && s.matches && s.matches('form[data-jd-form] select') && s.form.requestSubmit) s.form.requestSubmit();
+  });
+  /* data-jd-live forms: results follow typing (debounced), with the search icon lit as instant feedback */
+  var liveT = null;
+  doc.addEventListener('input', function (e) {
+    var i = e.target, f = i && i.form;
+    if (!f || !f.matches('form[data-jd-form][data-jd-live]') || i.name !== 'q') return;
+    f.classList.add('is-typing');
+    clearTimeout(liveT);
+    liveT = setTimeout(function () {
+      f.classList.remove('is-typing');
+      var v = i.value.trim();
+      if (v.length === 1) return;
+      if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    }, 380);
   });
   window.addEventListener('popstate', function () {
     if (loc(location.href) === cur && !ctl) return;

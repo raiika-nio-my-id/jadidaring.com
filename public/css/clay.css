@@ -1424,3 +1424,22 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Game catalog search + pinned games */
+.game-search { max-width: 640px; margin: 0 0 24px; align-items: stretch; }
+.game-search__field { position: relative; flex: 1; min-width: 0; display: flex; }
+.game-search__field .clay-input { width: 100%; min-height: 48px; box-sizing: border-box; padding-left: 42px; }
+.game-search__icon { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--clay-ink-2); pointer-events: none; transition: color .15s ease, scale .15s ease; }
+.game-search__field:focus-within .game-search__icon { color: var(--clay-ink); scale: 1.1; }
+.game-search .clay-btn { min-height: 48px; padding-inline: 20px; flex: 0 0 auto; }
+.game-search .clay-btn.is-pressed { box-shadow: var(--clay-pressed); transform: translateY(1px) scale(.97); }
+.game-search.is-typing .game-search__icon { color: var(--clay-lavender-ink, var(--clay-ink)); }
+.game-search__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; color: var(--clay-ink-2); font-size: 15px; }
+.game-search__clear { font-size: 13px; padding: 6px 12px; }
+.game-card__media { position: relative; }
+.game-card__pin { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 10px; border-radius: var(--radius-pill); background: var(--clay-surface); color: var(--clay-ink); font-size: 12px; font-weight: 800; line-height: 1.2; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.game-card--pinned { outline: 3px solid var(--clay-lavender); outline-offset: -3px; }
+@media (max-width: 420px) {
+  .game-search { gap: 8px; }
+  .game-search .clay-btn { padding-inline: 16px; }
+}

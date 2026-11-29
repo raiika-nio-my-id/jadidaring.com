@@ -43,6 +43,38 @@ class ClayPagesTest extends TestCase
         }
     }
 
+    public function test_game_hub_pins_drawquarium_and_langitbersama_on_top_for_every_sort(): void
+    {
+        config(['games.pinned' => ['drawquarium', 'langitbersama'], 'singlepage.git_games' => '']);
+        CompanyProfile::factory()->game()->published()->create(['subdomain' => 'langitbersama', 'created_at' => now()->subDays(30), 'html' => '<html><head><title>Langit Bersama</title></head></html>']);
+        CompanyProfile::factory()->game()->published()->create(['subdomain' => 'drawquarium', 'created_at' => now()->subDays(20), 'html' => '<html><head><title>Drawquarium</title></head></html>']);
+        CompanyProfile::factory()->game()->published()->create(['subdomain' => 'aaagame', 'created_at' => now(), 'html' => '<html><head><title>Aaa Balap</title><meta name="description" content="Balapan mobil seru"></head></html>']);
+        CompanyProfile::factory()->game()->published()->create(['subdomain' => 'ulartangga', 'created_at' => now()->subDay(), 'html' => '<html><head><title>Ular Tangga Seru</title></head></html>']);
+
+        foreach (['views', 'new', 'az'] as $sort) {
+            $html = $this->get('http://jadidaring.test/game?sort='.$sort)->assertOk()->getContent();
+            preg_match_all('#href="/game/([a-z0-9-]+)" class="game-card#', $html, $m);
+            $this->assertSame(['drawquarium', 'langitbersama'], array_slice($m[1], 0, 2), "sort={$sort}");
+            $this->assertStringContainsString('Disematkan', $html);
+        }
+    }
+
+    public function test_game_hub_search_filters_by_title_description_and_slug(): void
+    {
+        config(['games.pinned' => ['drawquarium', 'langitbersama'], 'singlepage.git_games' => '']);
+        CompanyProfile::factory()->game()->published()->create(['subdomain' => 'drawquarium', 'html' => '<html><head><title>Drawquarium</title><meta name="description" content="Gambar ikan bareng"></head></html>']);
+        CompanyProfile::factory()->game()->published()->create(['subdomain' => 'aaagame', 'html' => '<html><head><title>Aaa Balap</title><meta name="description" content="Balapan mobil seru"></head></html>']);
+
+        $this->get('http://jadidaring.test/game?q=mobil')->assertOk()
+            ->assertSee('/game/aaagame', false)->assertDontSee('/game/drawquarium"', false)
+            ->assertSee('1 game cocok', false)->assertSee('noindex', false);
+        $this->get('http://jadidaring.test/game?q=IKAN+gambar')->assertOk()
+            ->assertSee('/game/drawquarium', false)->assertDontSee('/game/aaagame', false);
+        $this->get('http://jadidaring.test/game?q=aaagame&sort=az')->assertOk()->assertSee('/game/aaagame', false);
+        $this->get('http://jadidaring.test/game?q=tidakada')->assertOk()->assertSee('Game belum ketemu', false);
+        $this->get('http://jadidaring.test/game')->assertOk()->assertSee('id="game-q"', false);
+    }
+
     public function test_sitemap_and_robots_use_the_bare_host(): void
     {
         CompanyProfile::factory()->game()->published()->create(['subdomain' => 'ulartangga']);

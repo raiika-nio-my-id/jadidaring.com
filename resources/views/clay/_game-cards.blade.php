@@ -1,6 +1,7 @@
 @foreach($games as $game)
-    <a href="/game/{{ $game['subdomain'] }}" class="game-card" data-jd-click="select_content" data-jd-params='{"content_type":"game","item_id":"{{ $game['subdomain'] }}"}'>
+    <a href="/game/{{ $game['subdomain'] }}" class="game-card{{ !empty($game['pinned']) ? ' game-card--pinned' : '' }}" data-jd-click="select_content" data-jd-params='{"content_type":"game","item_id":"{{ $game['subdomain'] }}"}'>
         <div class="game-card__media">
+            @if(!empty($game['pinned']))<span class="game-card__pin">📌 Disematkan</span>@endif
             @if(!empty($game['image']))
                 <img src="{{ $game['image'] }}" alt="{{ $game['title'] }}" loading="lazy">
             @else

@@ -3,6 +3,12 @@
 return [
 
     /*
+    | Games pinned to the very top of /game (every sort), in this order.
+    */
+
+    'pinned' => ['drawquarium', 'langitbersama'],
+
+    /*
     |--------------------------------------------------------------------------
     | Shared multiplayer store
     |--------------------------------------------------------------------------
