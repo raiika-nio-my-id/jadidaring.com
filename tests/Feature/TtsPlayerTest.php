@@ -24,6 +24,8 @@ class TtsPlayerTest extends TestCase
             ->assertSee('data-jd-tts data-kind="artikel" data-lang="id"', false)
             ->assertSee('Dengarkan artikel')
             ->assertSee('data-tts-stop', false)
+            ->assertSee('data-tts-prev aria-label="Bagian sebelumnya"', false)
+            ->assertSee('data-tts-next aria-label="Bagian selanjutnya"', false)
             ->assertSee('<select data-tts-speed>', false)
             ->assertSee('/a/js/jd-tts.js?v=', false)
             ->assertSee('<div class="news-body" data-tts-body>', false)

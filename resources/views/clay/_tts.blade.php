@@ -8,6 +8,12 @@
         <svg class="jd-tts__ico jd-tts__ico--pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>
         <span data-tts-label>Dengarkan {{ $ttsKind }}</span>
     </button>
+    <button type="button" class="clay-pill jd-tts__skip" data-tts-prev aria-label="Bagian sebelumnya" title="Bagian sebelumnya" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="2.6" height="14" rx="1.2" fill="currentColor"/><path fill="currentColor" d="M19 6.2v11.6a1 1 0 0 1-1.55.83L9.3 13.2a1.4 1.4 0 0 1 0-2.4l8.15-5.43A1 1 0 0 1 19 6.2z"/></svg>
+    </button>
+    <button type="button" class="clay-pill jd-tts__skip" data-tts-next aria-label="Bagian selanjutnya" title="Bagian selanjutnya" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="16.4" y="5" width="2.6" height="14" rx="1.2" fill="currentColor"/><path fill="currentColor" d="M5 6.2v11.6a1 1 0 0 0 1.55.83l8.15-5.43a1.4 1.4 0 0 0 0-2.4L6.55 5.37A1 1 0 0 0 5 6.2z"/></svg>
+    </button>
     <button type="button" class="clay-pill jd-tts__stop" data-tts-stop aria-label="Berhenti membaca" title="Berhenti" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>
     </button>

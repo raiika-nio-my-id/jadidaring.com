@@ -13,6 +13,8 @@
   var playBtn = bar.querySelector('[data-tts-play]');
   var label = bar.querySelector('[data-tts-label]');
   var stopBtn = bar.querySelector('[data-tts-stop]');
+  var prevBtn = bar.querySelector('[data-tts-prev]');
+  var nextBtn = bar.querySelector('[data-tts-next]');
   var speedBtn = bar.querySelector('[data-tts-speed]');
   var statusEl = bar.querySelector('[data-tts-status]');
   var fill = bar.querySelector('[data-tts-bar]');
@@ -108,7 +110,10 @@
     bar.setAttribute('data-state', state);
     playBtn.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
     label.textContent = state === 'playing' ? 'Jeda' : state === 'paused' ? 'Lanjutkan' : 'Dengarkan ' + kind;
-    stopBtn.hidden = state === 'idle';
+    stopBtn.hidden = prevBtn.hidden = nextBtn.hidden = state === 'idle';
+    var curItem = queue[Math.min(pos, queue.length - 1)].item;
+    prevBtn.disabled = state === 'idle' || curItem <= 0;
+    nextBtn.disabled = state === 'idle' || curItem >= items.length - 1;
     if (parseFloat(speedBtn.value) !== rate) speedBtn.value = String(rate);
     if (state === 'idle') {
       setStatus(idleText);
@@ -172,6 +177,16 @@
     var my = token;
     restartTimer = setTimeout(function () { if (my === token && state === 'playing') speakFrom(pos); }, 80);
   }
+  // Jump to the first chunk of the previous/next section; keeps playing (or stays paused there).
+  function skip(dir) {
+    if (state === 'idle') return;
+    var target = queue[Math.min(pos, queue.length - 1)].item + dir;
+    if (target < 0 || target >= items.length) return;
+    for (var i = 0; i < queue.length; i++) { if (queue[i].item === target) break; }
+    pos = i;
+    if (state === 'playing') { play(); highlight(target); }
+    else { highlight(target); render(); }
+  }
   function pause() { state = 'paused'; cancelSpeech(); render(); }
   function stop() { cancelSpeech(); state = 'idle'; pos = 0; highlight(null); render(); }
   function finish() { state = 'idle'; pos = 0; highlight(null); render(); setStatus('Selesai · ketuk untuk dengar lagi'); }
@@ -180,7 +195,7 @@
     btn.classList.add('is-pressed');
     setTimeout(function () { btn.classList.remove('is-pressed'); }, 160);
   }
-  [playBtn, stopBtn, speedBtn.closest('label') || speedBtn].forEach(function (b) {
+  [playBtn, stopBtn, prevBtn, nextBtn, speedBtn.closest('label') || speedBtn].forEach(function (b) {
     b.addEventListener('pointerdown', function () { b.classList.add('is-pressed'); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { b.classList.remove('is-pressed'); }); });
   });
@@ -189,6 +204,8 @@
     if (state === 'playing') pause(); else play();
   });
   stopBtn.addEventListener('click', function () { press(stopBtn); stop(); });
+  prevBtn.addEventListener('click', function () { press(prevBtn); skip(-1); });
+  nextBtn.addEventListener('click', function () { press(nextBtn); skip(1); });
   // Explicit choice from the menu; the new rate applies from the start of the current chunk.
   speedBtn.addEventListener('change', function () {
     var r = parseFloat(speedBtn.value);
