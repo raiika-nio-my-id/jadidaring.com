@@ -11,7 +11,16 @@
     <button type="button" class="clay-pill jd-tts__stop" data-tts-stop aria-label="Berhenti membaca" title="Berhenti" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>
     </button>
-    <button type="button" class="clay-pill jd-tts__speed" data-tts-speed aria-label="Kecepatan baca 1×" title="Ganti kecepatan">1×</button>
+    <label class="clay-pill jd-tts__speed" title="Pilih kecepatan baca">
+        <span class="sr-only">Kecepatan baca</span>
+        <svg class="jd-tts__speed-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="m12 13 3.5-4"/></svg>
+        <select data-tts-speed>
+            @foreach ([0.5, 0.75, 1, 1.5, 2, 3] as $r)
+                <option value="{{ $r }}"{!! $r == 1 ? ' selected' : '' !!}>{{ str_replace('.', ',', (string) $r) }}×</option>
+            @endforeach
+        </select>
+        <svg class="jd-tts__speed-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </label>
     <div class="jd-tts__status">
         <span class="jd-tts__text" data-tts-status aria-live="polite">Suara bawaan perangkat</span>
         <span class="jd-tts__bar" aria-hidden="true"><span data-tts-bar></span></span>

@@ -24,7 +24,7 @@ class TtsPlayerTest extends TestCase
             ->assertSee('data-jd-tts data-kind="artikel" data-lang="id"', false)
             ->assertSee('Dengarkan artikel')
             ->assertSee('data-tts-stop', false)
-            ->assertSee('data-tts-speed', false)
+            ->assertSee('<select data-tts-speed>', false)
             ->assertSee('/a/js/jd-tts.js?v=', false)
             ->assertSee('<div class="news-body" data-tts-body>', false)
             ->getContent();
@@ -32,6 +32,11 @@ class TtsPlayerTest extends TestCase
         $this->assertLessThan(strpos($html, 'data-tts-body'), strpos($html, 'data-jd-tts'));
         $this->assertGreaterThan(strpos($html, 'class="news-figure"'), strpos($html, 'data-jd-tts'));
         $this->assertSame(1, substr_count($html, 'data-jd-tts '));
+        foreach (['0.5' => '0,5×', '0.75' => '0,75×', '1.5' => '1,5×', '2' => '2×', '3' => '3×'] as $v => $label) {
+            $this->assertStringContainsString('<option value="'.$v.'">'.$label.'</option>', $html);
+        }
+        $this->assertStringContainsString('<option value="1" selected>1×</option>', $html);
+        $this->assertSame(6, preg_match_all('/<option value="[0-9.]+"/', $html));
 
         $this->assertShareRow($html, 'https://'.config('singlepage.base_domain').'/berita/teknologi/artikel-tts-uji', 'article', $a->id);
     }

@@ -16,7 +16,7 @@
   var speedBtn = bar.querySelector('[data-tts-speed]');
   var statusEl = bar.querySelector('[data-tts-status]');
   var fill = bar.querySelector('[data-tts-bar]');
-  var RATES = [0.85, 1, 1.25];
+  var RATES = [0.5, 0.75, 1, 1.5, 2, 3];
   var RKEY = 'jd:tts-rate';
   var MAX = 230;
 
@@ -109,8 +109,7 @@
     playBtn.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
     label.textContent = state === 'playing' ? 'Jeda' : state === 'paused' ? 'Lanjutkan' : 'Dengarkan ' + kind;
     stopBtn.hidden = state === 'idle';
-    speedBtn.textContent = fmtRate(rate);
-    speedBtn.setAttribute('aria-label', 'Kecepatan baca ' + fmtRate(rate));
+    if (parseFloat(speedBtn.value) !== rate) speedBtn.value = String(rate);
     if (state === 'idle') {
       setStatus(idleText);
       fill.style.width = '0%';
@@ -181,7 +180,7 @@
     btn.classList.add('is-pressed');
     setTimeout(function () { btn.classList.remove('is-pressed'); }, 160);
   }
-  [playBtn, stopBtn, speedBtn].forEach(function (b) {
+  [playBtn, stopBtn, speedBtn.closest('label') || speedBtn].forEach(function (b) {
     b.addEventListener('pointerdown', function () { b.classList.add('is-pressed'); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { b.classList.remove('is-pressed'); }); });
   });
@@ -190,11 +189,15 @@
     if (state === 'playing') pause(); else play();
   });
   stopBtn.addEventListener('click', function () { press(stopBtn); stop(); });
-  speedBtn.addEventListener('click', function () {
-    press(speedBtn);
-    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+  // Explicit choice from the menu; the new rate applies from the start of the current chunk.
+  speedBtn.addEventListener('change', function () {
+    var r = parseFloat(speedBtn.value);
+    if (RATES.indexOf(r) < 0 || r === rate) return;
+    rate = r;
+    var wrap = speedBtn.closest('label');
+    if (wrap) press(wrap);
     try { localStorage.setItem(RKEY, String(rate)); } catch (e) {}
-    if (state === 'playing') play(); else render(); // restart the current chunk at the new speed
+    if (state === 'playing') play(); else render();
   });
 
   ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
