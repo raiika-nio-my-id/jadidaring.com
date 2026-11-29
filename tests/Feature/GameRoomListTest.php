@@ -43,7 +43,8 @@ class GameRoomListTest extends TestCase
         $this->assertFalse($codes->contains($closed['code']));
 
         $listedPlaying = collect($rooms)->firstWhere('code', $publicPlaying['code']);
-        $this->assertSame(['code', 'status', 'visibility', 'seated', 'spectators', 'maxPlayers', 'version', 'updatedAt'], array_keys($listedPlaying));
+        $this->assertSame(['code', 'status', 'visibility', 'seated', 'spectators', 'maxPlayers', 'version', 'updatedAt', 'createdAt', 'hostName'], array_keys($listedPlaying));
+        $this->assertSame('Bayu', $listedPlaying['hostName']);
         $this->assertSame('public', $listedPlaying['visibility']);
         $this->assertSame('playing', $listedPlaying['status']);
         $this->assertSame(1, $listedPlaying['seated']);
@@ -100,7 +101,7 @@ class GameRoomListTest extends TestCase
         $this->assertTrue($codes->contains($privateWaiting['code']));
         $this->assertTrue($codes->contains($privatePlaying['code']));
         $this->assertFalse($codes->contains($closedPrivate['code']));
-        $this->assertSame(['code', 'status', 'visibility', 'seated', 'spectators', 'maxPlayers', 'version', 'updatedAt'], array_keys($rooms[0]));
+        $this->assertSame(['code', 'status', 'visibility', 'seated', 'spectators', 'maxPlayers', 'version', 'updatedAt', 'createdAt', 'hostName'], array_keys($rooms[0]));
     }
 
     public function test_admin_list_stays_inside_the_game_subdomain(): void

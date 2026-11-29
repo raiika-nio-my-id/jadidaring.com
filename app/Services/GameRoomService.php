@@ -84,6 +84,7 @@ class GameRoomService
                 'players as seated_count' => fn ($query) => $query->whereNull('left_at')->where('is_spectator', false),
                 'players as spectator_count' => fn ($query) => $query->whereNull('left_at')->where('is_spectator', true),
             ])
+            ->with(['players' => fn ($query) => $query->whereNull('left_at')->where('is_host', true)->with('user')])
             ->latest('updated_at')
             ->limit(30)
             ->get();
@@ -98,6 +99,8 @@ class GameRoomService
                 'maxPlayers' => $room->max_players,
                 'version' => $room->version,
                 'updatedAt' => $room->updated_at?->toIso8601String(),
+                'createdAt' => $room->created_at?->toIso8601String(),
+                'hostName' => $room->players->first()?->shownName(),
             ])->all(),
         ];
     }
