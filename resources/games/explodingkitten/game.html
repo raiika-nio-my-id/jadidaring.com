@@ -400,7 +400,9 @@ export class TableConnection {
   if(typeof data.playerToken!=='string'||!/^[A-Z2-9]{6}$/.test(data.code))throw Error('The server did not issue a room session.');
   this.code=data.code;this.token=data.playerToken;this.latest=null;this.adopt(data);this.save();this.subscribe();return data;
  }
- async read({full=false}={}){const code=this.code;if(!code)return null;const data=await this.request('rooms/'+code+(full||this.version===null?'':'?since='+this.version));if(code===this.code)this.adopt(data);return data;}
+ async read({full=false}={}){const code=this.code;if(!code)return null;const data=await this.request('rooms/'+code+'?presence=1'+(full||this.version===null?'':'&since='+this.version));if(code===this.code)this.adopt(data);return data;}
+ // Presence heartbeat: the server releases a seat after ~90 s of silence. Cheap (unchanged reply); a newer version just wakes the update queue.
+ async beat(){const code=this.code;if(!code||!this.token)return null;const data=await this.request('rooms/'+code+'?presence=1&since='+(this.version??-1));if(code===this.code&&!data.unchanged&&Number(data.version)>(this.version??-1))this.onUpdate({code,version:data.version});return data;}
  async write(type,build){
   for(let attempt=0;attempt<2;attempt++){
    const latest=this.latest||await this.read({full:true}),body=await build(latest);if(!body)return latest;
@@ -478,6 +480,8 @@ export class HostedTable {
   await this.identityFor(data);
   if(!this.pending&&data.state.inbox?.[data.playerId])this.pending=data.state.inbox[data.playerId].id;
   if(data.status==='closed'||data.state.closed){this.view=await this.decode(data);return this.view;}
+  // Host vanished without a handoff (tab closed, server timed it out). In the lobby nothing secret is lost, so the seat the server made host takes over; mid-round the deck went with the host and the table closes.
+  if(data.state.hostId&&!data.players.some(p=>p.id===data.state.hostId)&&!data.state.handoff&&data.host&&!data.spectator&&(!data.state.table||data.state.table.phase==='lobby')){data=await this.net.write('kitten.takeover',fresh=>fresh.players.some(p=>p.id===fresh.state.hostId)||!fresh.host||fresh.status==='closed'?null:{state:{...fresh.state,hostId:fresh.playerId,views:{},hostSeenAt:0},payload:{}});this.remember(data);}
   if(data.state.hostId&&!data.players.some(p=>p.id===data.state.hostId)&&!data.state.handoff){data=await this.net.write('kitten.closed',fresh=>fresh.players.some(p=>p.id===fresh.state.hostId)?null:{state:{...fresh.state,closed:true},status:'closed',payload:{}});this.remember(data);this.view=await this.decode(data);return this.view;}
   const initialHost=data.players.find(p=>p.host&&!p.spectator)?.id;
   const coordinating=data.state.hostId===data.playerId||(!data.state.hostId&&initialHost===data.playerId);
@@ -713,7 +717,8 @@ setInterval(async()=>{updateCountdown();if(local){if(!busy&&E.tick(local,Date.no
  }else if(!document.hidden&&net.config&&(updates.hasWork||updates.fallbackDue(lastRooms,15000)))refreshTables();
 },400);
 setInterval(async()=>{if(room||local||document.hidden||!net.allowed||net.config||Date.now()<(net.backoffUntil||0))return;try{await net.start();$('onlineNote').textContent='Meja online siap. Gabung lewat kode atau temukan meja publik.';$('connection').textContent='Meja online siap';updates.notify();}catch(e){$('onlineNote').textContent=e.message;}},20000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!local)updates.notify();});
+setInterval(async()=>{if(!room||local||!net.code)return;try{await net.beat();}catch(e){if([401,403,404].includes(e.status)&&room&&room===net.code){net.forget();room=null;state=null;online.data=null;selected.clear();closeModal();render();toast('Kursimu dilepas karena terputus terlalu lama. Cari atau buka meja lagi.');refreshTables();}}},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!local)updates.notify();if(!document.hidden&&room&&!local)net.beat().catch(()=>{});});
 // invite link (?room=CODE): name prompt only when the room exists, otherwise back to this menu with a notice (JRInvite gate)
 const linked=window.JRInvite?JRInvite.code('room'):'';let onlineReadyDone;const onlineReady=new Promise(r=>onlineReadyDone=r);
 async function resumeSaved(){room=net.code;try{accept(await online.sync(await net.read({full:true})));}catch(e){if([401,403,404].includes(e.status)){net.forget();room=null;}else{toast(e.message);$('onlineNote').textContent='Sesi sebelumnya belum dapat dimuat. Coba lagi atau buka meja baru.';}}}

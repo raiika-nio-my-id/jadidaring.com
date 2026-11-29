@@ -64,6 +64,7 @@ class GameRoomController extends Controller
             $code,
             $this->rooms->token($request),
             is_numeric($since) ? (int) $since : null,
+            $request->boolean('presence'),
         ));
     }
 

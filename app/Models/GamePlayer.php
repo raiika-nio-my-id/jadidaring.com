@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['game_room_id', 'display_name', 'seat', 'token_hash', 'is_host', 'is_spectator', 'is_gamemaster', 'private_state', 'left_at', 'user_id'])]
+#[Fillable(['game_room_id', 'display_name', 'seat', 'token_hash', 'is_host', 'is_spectator', 'is_gamemaster', 'private_state', 'left_at', 'last_seen_at', 'user_id'])]
 #[Hidden(['token_hash', 'private_state'])]
 class GamePlayer extends Model
 {
@@ -23,6 +23,7 @@ class GamePlayer extends Model
             'is_gamemaster' => 'boolean',
             'private_state' => 'array',
             'left_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
     }
 

@@ -11,6 +11,8 @@ use App\Models\GamePlayer;
 use App\Models\GameRoom;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -72,6 +74,8 @@ class GameRoomService
      */
     public function list(CompanyProfile $profile, bool $includePrivate = false): array
     {
+        $this->sweep($profile);
+
         $rooms = GameRoom::query()
             ->where('company_profile_id', $profile->id)
             ->when(! $includePrivate, fn ($query) => $query->where('visibility', 'public'))
@@ -129,6 +133,8 @@ class GameRoomService
             'private' => ['sometimes', 'array'],
         ]);
 
+        $this->sweep($profile);
+
         return $this->transaction(fn (): array => $this->openRoom($profile, $data, $limits['defaultMaxPlayers']));
     }
 
@@ -143,6 +149,8 @@ class GameRoomService
             'displayName' => ['required', 'string', 'max:40'],
             'private' => ['sometimes', 'array'],
         ]);
+
+        $this->sweep($profile);
 
         return $this->transaction(function () use ($profile, $data): array {
             $room = $this->lockRoom($profile, $this->code($data['code']));
@@ -173,6 +181,8 @@ class GameRoomService
             'private' => ['sometimes', 'array'],
         ]);
         $data['visibility'] = 'public';
+
+        $this->sweep($profile);
 
         return $this->transaction(function () use ($profile, $data, $limits): array {
             $room = $this->findPublicSeat($profile);
@@ -215,10 +225,14 @@ class GameRoomService
     /**
      * @return array<string, mixed>
      */
-    public function show(CompanyProfile $profile, string $code, string $token, ?int $since): array
+    public function show(CompanyProfile $profile, string $code, string $token, ?int $since, bool $presence = false): array
     {
         $room = $this->findRoom($profile, $this->code($code));
         $player = $this->player($room, $token);
+
+        if ($presence && $room->status !== 'closed' && $this->presenceRules($profile) !== null) {
+            $this->touchPresence($player);
+        }
 
         if ($since !== null && $since === $room->version) {
             return [
@@ -378,6 +392,140 @@ class GameRoomService
 
             return ['ok' => true, 'version' => $room->version];
         });
+    }
+
+    /**
+     * Presence + idle cleanup for games that opt in (config games.subdomains.{slug}.presence).
+     * Lazy and throttled: one cheap query per game every `sweep_every` seconds, then a short
+     * locked transaction per affected room. Idempotent: a second run finds nothing to do.
+     *
+     * @return int rooms touched
+     */
+    public function sweep(CompanyProfile $profile, bool $force = false): int
+    {
+        $rules = $this->presenceRules($profile);
+
+        if ($rules === null) {
+            return 0;
+        }
+
+        try {
+            if (! $force && ! Cache::add('games.sweep.'.$profile->id, 1, $rules['sweep_every'])) {
+                return 0;
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return 0;
+        }
+
+        $now = now();
+        $staleBefore = $now->copy()->subSeconds($rules['grace']);
+        $waitingBefore = $now->copy()->subSeconds($rules['waiting_idle']);
+        $playingBefore = $now->copy()->subSeconds($rules['playing_idle']);
+
+        $codes = GameRoom::query()
+            ->where('company_profile_id', $profile->id)
+            ->whereIn('status', ['waiting', 'playing'])
+            ->where(function ($query) use ($staleBefore, $waitingBefore, $playingBefore): void {
+                $query->where(fn ($q) => $q->where('status', 'waiting')->where('updated_at', '<', $waitingBefore))
+                    ->orWhere(fn ($q) => $q->where('status', 'playing')->where('updated_at', '<', $playingBefore))
+                    ->orWhereHas('players', fn ($q) => $q->whereNull('left_at')->whereNotNull('last_seen_at')->where('last_seen_at', '<', $staleBefore))
+                    ->orWhereDoesntHave('players', fn ($q) => $q->whereNull('left_at')->where('is_spectator', false));
+            })
+            ->orderBy('id')
+            ->limit(50)
+            ->pluck('code');
+
+        $touched = 0;
+
+        foreach ($codes as $code) {
+            try {
+                if ($this->transaction(fn (): array => $this->reap($profile, (string) $code, $staleBefore, $waitingBefore, $playingBefore))['changed']) {
+                    $touched++;
+                }
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return $touched;
+    }
+
+    /**
+     * @return array{changed: bool}
+     */
+    private function reap(CompanyProfile $profile, string $code, Carbon $staleBefore, Carbon $waitingBefore, Carbon $playingBefore): array
+    {
+        $room = $this->lockRoom($profile, $code);
+
+        if (! in_array($room->status, ['waiting', 'playing'], true)) {
+            return ['changed' => false];
+        }
+
+        // Decide idleness before any write below bumps updated_at.
+        $idle = $room->updated_at !== null && $room->updated_at->lt($room->status === 'waiting' ? $waitingBefore : $playingBefore);
+        $changed = false;
+
+        $gone = $room->players()
+            ->whereNull('left_at')
+            ->whereNotNull('last_seen_at')
+            ->where('last_seen_at', '<', $staleBefore)
+            ->get();
+
+        foreach ($gone as $player) {
+            $player->forceFill(['left_at' => now(), 'is_host' => false, 'is_gamemaster' => false])->save();
+            $this->record($room, $profile, $player, 'leave', ['reason' => 'timeout']);
+            $changed = true;
+        }
+
+        $seated = $room->players()->whereNull('left_at')->where('is_spectator', false)->orderBy('seat')->get();
+        $reason = $idle ? 'idle' : ($seated->isEmpty() ? 'empty' : null);
+
+        if ($reason !== null) {
+            $room->status = 'closed';
+            $this->record($room, $profile, null, 'closed', ['reason' => $reason]);
+
+            return ['changed' => true];
+        }
+
+        if (! $seated->contains(fn (GamePlayer $p): bool => $p->is_host)) {
+            $next = $seated->first();
+            $next->forceFill(['is_host' => true])->save();
+            $this->record($room, $profile, $next, 'host', ['reason' => 'timeout']);
+            $changed = true;
+        }
+
+        return ['changed' => $changed];
+    }
+
+    /** Heartbeat write, at most every 15 s per player so polling stays cheap. */
+    private function touchPresence(GamePlayer $player): void
+    {
+        if ($player->last_seen_at !== null && $player->last_seen_at->gt(now()->subSeconds(15))) {
+            return;
+        }
+
+        GamePlayer::query()->whereKey($player->id)->update(['last_seen_at' => now()]);
+    }
+
+    /**
+     * @return array{grace: int, waiting_idle: int, playing_idle: int, sweep_every: int}|null
+     */
+    private function presenceRules(CompanyProfile $profile): ?array
+    {
+        $rules = config('games.subdomains.'.strtolower($profile->subdomain).'.presence');
+
+        if (! is_array($rules)) {
+            return null;
+        }
+
+        return [
+            'grace' => max(30, (int) ($rules['grace'] ?? 90)),
+            'waiting_idle' => max(60, (int) ($rules['waiting_idle'] ?? 900)),
+            'playing_idle' => max(60, (int) ($rules['playing_idle'] ?? 1800)),
+            'sweep_every' => max(5, (int) ($rules['sweep_every'] ?? 20)),
+        ];
     }
 
     public function token(Request $request): string

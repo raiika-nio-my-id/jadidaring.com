@@ -55,6 +55,19 @@ return [
             'default_max_players' => 500,
             'spectator_limit' => 500,
         ],
+        // Presence (opt-in per game): the client sends GET rooms/{code}?presence=1 about every
+        // 20 s. A player silent for `grace` seconds counts as left (host moves to the next seat,
+        // an empty room closes). Lobbies idle `waiting_idle` seconds and rounds idle
+        // `playing_idle` seconds close. Cleanup runs lazily (list/join/match/create), at most
+        // once per `sweep_every` seconds per game. Games without this key are unchanged.
+        'explodingkitten' => [
+            'presence' => [
+                'grace' => 90,
+                'waiting_idle' => 900,
+                'playing_idle' => 1800,
+                'sweep_every' => 20,
+            ],
+        ],
     ],
 
     /*
