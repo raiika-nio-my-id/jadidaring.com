@@ -8,7 +8,7 @@ on:
         description: Action
         required: true
         type: choice
-        options: [set-ga4, set-google-stats, set-google-oauth, set-github-oauth, set-telegram, set-telegram-oidc, set-mail, mail-test, mail-diag, set-contact-notify, delete-test-user, delete-user, backfill-email-normalized, merge-langit-dry, merge-langit, refresh-popular, diagnose, remove-old-skeleton, news-api-check, diagnose-rename, db-counts, set-deploy-repo, session-diag, purge-clients-dry, purge-clients, list-backups, delete-backups, set-app-url, import-andika-page, game-rooms]
+        options: [set-ga4, set-google-stats, set-google-oauth, set-github-oauth, set-telegram, set-telegram-oidc, set-mail, mail-test, mail-diag, set-contact-notify, delete-test-user, delete-user, backfill-email-normalized, merge-langit-dry, merge-langit, refresh-popular, diagnose, remove-old-skeleton, news-api-check, diagnose-rename, db-counts, set-deploy-repo, session-diag, purge-clients-dry, purge-clients, list-backups, delete-backups, set-app-url, set-app-debug, import-andika-page, game-rooms]
       value:
         description: "set-ga4: measurement id (G-XXXX). set-google-stats: optional Search Console site (sc-domain:jadidaring.com or https://jadidaring.com/). set-contact-notify/mail-test: email. delete-test-user: username (tmp + digits only)"
         required: false
@@ -29,6 +29,7 @@ jobs:
             mail-test|set-contact-notify) [[ "$VALUE" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}$ ]] || { echo "bad email"; exit 1; } ;;
             delete-test-user) [[ "$VALUE" =~ ^tmp[0-9]{3,20}$ ]] || { echo "username must match tmp<digits>"; exit 1; } ;;
             delete-user) [[ "$VALUE" =~ ^[a-z0-9_.-]{3,32}$ ]] || { echo "bad username"; exit 1; } ;;
+            set-app-debug) [[ "$VALUE" == "false" || "$VALUE" == "true" ]] || { echo "value must be false or true"; exit 1; } ;;
             game-rooms) [[ "$VALUE" =~ ^[a-z0-9-]{2,40}$ ]] || { echo "game slug required"; exit 1; } ;;
             set-google-stats) [[ -z "$VALUE" || "$VALUE" =~ ^sc-domain:[a-z0-9.-]+$ || "$VALUE" =~ ^https://[a-z0-9.-]+/$ ]] || { echo "bad Search Console site"; exit 1; } ;;
           esac
@@ -288,6 +289,18 @@ jobs:
                 f=""; [ "$VALUE" = "force" ] && f="--force"
                 docker exec jadidaring-app php artisan pages:import-custom andika resources/pages/andika.html --name="Andika Pradipta Suardi" $f --no-ansi 2>&1 | grep -v OPcache
                 docker exec jadidaring-app php artisan tinker --no-ansi --execute='echo "public url=", App\Services\TenantPath::publicUrl("andika"), PHP_EOL;' 2>&1 | grep -v OPcache
+                ;;
+              set-app-debug)
+                # Value is strictly false|true (validated above). APP_DEBUG/APP_ENV are not secrets.
+                [[ "$VALUE" == "false" || "$VALUE" == "true" ]] || { echo "value must be false or true"; exit 1; }
+                echo "APP_DEBUG before: $(grep -E '^APP_DEBUG=' .env | tail -1 | cut -d= -f2- || echo '<unset>')"
+                setkey APP_DEBUG "$VALUE"
+                echo "APP_DEBUG after: $(grep -E '^APP_DEBUG=' .env | tail -1 | cut -d= -f2-) (lines: $(grep -c '^APP_DEBUG=' .env))"
+                echo "APP_ENV: $(grep -E '^APP_ENV=' .env | tail -1 | cut -d= -f2- || echo '<unset>')"
+                docker exec jadidaring-app php artisan config:clear --no-ansi
+                docker exec jadidaring-app php artisan config:cache --no-ansi
+                docker exec jadidaring-app php artisan queue:restart --no-ansi >/dev/null 2>&1 || true
+                docker exec jadidaring-app php artisan tinker --no-ansi --execute='echo "config app.debug=", var_export(config("app.debug"), true), " app.env=", config("app.env"), PHP_EOL;' 2>&1 | grep -v OPcache
                 ;;
               set-app-url)
                 # Idempotent: APP_URL is always the public host (admin.jadidaring.com is retired). Fixed value, no input.
