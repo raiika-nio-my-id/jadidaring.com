@@ -10,6 +10,7 @@ use App\Models\ArticleComment;
 use App\Models\NewsTopic;
 use App\Services\Admin\AdminAudit;
 use App\Services\Admin\AdminBackup;
+use App\Services\NewsArticleCreator;
 use App\Services\NewsCache;
 use App\Services\NewsImage;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +37,7 @@ class NewsController extends Controller
             ->when(array_key_exists($topic, ClayController::TOPICS), fn ($w) => $w->where('topic', $topic))
             ->when(in_array($status, Article::STATUSES, true), fn ($w) => $w->where('status', $status))
             ->orderByDesc('id')
-            ->paginate(20, ['id', 'topic', 'slug', 'title', 'status', 'published_at', 'created_at', 'image_path'])
+            ->paginate(20, ['id', 'topic', 'slug', 'title', 'status', 'is_must_know', 'published_at', 'created_at', 'image_path'])
             ->withQueryString();
 
         return view('panel.news.index', [
@@ -67,7 +68,7 @@ class NewsController extends Controller
         $request->merge(['sources' => $sources]);
 
         $own = $request->input('image_license') === 'Foto sendiri (Jadidaring)';
-        $data = $request->validate(\App\Services\NewsArticleCreator::rules() + [
+        $data = $request->validate(NewsArticleCreator::rules() + [
             'status' => ['required', Rule::in(['draft', 'published'])],
             'sources.*.url' => ['required', 'url:https', 'max:500'],
             'sources.*.title' => ['nullable', 'string', 'max:150'],
@@ -84,7 +85,7 @@ class NewsController extends Controller
             'image_license.in' => 'Hanya foto berlisensi bebas yang boleh dipakai.',
         ], ['title' => 'judul', 'summary' => 'ringkasan', 'body' => 'isi', 'sources' => 'sumber', 'image' => 'foto', 'image_alt' => 'teks alt', 'image_credit' => 'kredit foto', 'image_license' => 'lisensi', 'image_source_url' => 'URL sumber foto']);
 
-        $article = \App\Services\NewsArticleCreator::create($data);
+        $article = NewsArticleCreator::create($data);
         $toast = $article->status === 'published' ? 'Berita terbit.' : 'Draf berita disimpan.';
 
         if ($request->hasFile('image')) {
@@ -124,6 +125,7 @@ class NewsController extends Controller
             'image_credit' => ['nullable', 'string', 'max:200'],
             'image_source_url' => ['nullable', 'url:https', 'max:500'],
             'image_license' => ['nullable', 'string', 'max:100'],
+            'is_must_know' => ['sometimes', 'boolean'],
         ]);
 
         $model->fill($data);

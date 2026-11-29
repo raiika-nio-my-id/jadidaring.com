@@ -34,7 +34,7 @@ class PwaTest extends TestCase
         $this->assertStringContainsString('no-cache', $res->headers->get('Cache-Control'));
 
         $js = (string) file_get_contents(resource_path('pwa/sw.js'));
-        $this->assertStringContainsString("const VERSION = 'v1'", $js);
+        $this->assertStringContainsString("const VERSION = 'v2'", $js);
         $this->assertStringContainsString('caches.delete', $js);
         $this->assertStringContainsString('/offline.html', $js);
         $this->assertStringNotContainsString('cache.put', $js);

@@ -38,6 +38,7 @@
         </div>
 
         @include('clay._share', ['shareUrl' => 'https://'.config('singlepage.base_domain').'/berita/'.$article['topic'].'/'.$article['slug'], 'shareTitle' => $article['title'], 'shareType' => 'article', 'shareId' => $article['id']])
+        @include('clay._push-prompt', ['pushContext' => 'berita'])
 
         <section class="clay-card clay-card--mint news-sources" aria-labelledby="sumber-h">
             <h2 id="sumber-h">Sumber</h2>

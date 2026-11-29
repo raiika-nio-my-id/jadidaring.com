@@ -12,6 +12,7 @@ use App\Http\Controllers\Member\SocialController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsImageController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\TenantController;
 use App\Http\Middleware\OptionalSession;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -135,6 +136,15 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/akun/nama', [AuthController::class, 'updateName'])->middleware('throttle:6,60')->name('member.account.name');
     Route::post('/akun/hapus', [AuthController::class, 'deleteAccount'])->middleware('throttle:5,60')->name('member.account.delete');
     Route::post('/akun/email', [AuthController::class, 'updateEmail'])->middleware(['throttle:email-change'])->name('member.account.email');
+});
+
+// Web Push subscriptions (JSON, session-less for guests; a member cookie only links user_id). No CSRF: nothing here
+// is reachable without knowing the browser's secret push endpoint URL.
+Route::prefix('/api/push')->withoutMiddleware($guestCache)->middleware(OptionalSession::class)->group(function (): void {
+    Route::get('/config', [PushSubscriptionController::class, 'config'])->middleware('throttle:60,1')->name('push.config');
+    Route::post('/status', [PushSubscriptionController::class, 'status'])->middleware('throttle:30,1')->name('push.status');
+    Route::post('/subscribe', [PushSubscriptionController::class, 'subscribe'])->middleware('throttle:10,1')->name('push.subscribe');
+    Route::post('/unsubscribe', [PushSubscriptionController::class, 'unsubscribe'])->middleware('throttle:10,1')->name('push.unsubscribe');
 });
 
 // PWA: manifest and service worker are served by Laravel so the Content-Type and cache headers are exact.

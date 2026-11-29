@@ -25,7 +25,7 @@
                 <li class="adm-row">
                     <div class="adm-row__main">
                         <a class="adm-row__title" href="{{ route('panel.news.edit', $a->id) }}">{{ $a->title }}</a>
-                        <span class="adm-row__meta">@include('panel._status', ['s' => $a->status]) <span class="topic-badge topic-badge--{{ $a->topic }}" style="position:static">{{ $topics[$a->topic] ?? $a->topic }}</span> <span>#{{ $a->id }}</span> <span>{{ ($a->published_at ?? $a->created_at)?->wita() }}</span> <span>💬 {{ $a->comments_count }}</span> @unless($a->image_path)<span>tanpa foto</span>@endunless</span>
+                        <span class="adm-row__meta">@include('panel._status', ['s' => $a->status]) @if($a->is_must_know)<span>📌 Penting</span> @endif<span class="topic-badge topic-badge--{{ $a->topic }}" style="position:static">{{ $topics[$a->topic] ?? $a->topic }}</span> <span>#{{ $a->id }}</span> <span>{{ ($a->published_at ?? $a->created_at)?->wita() }}</span> <span>💬 {{ $a->comments_count }}</span> @unless($a->image_path)<span>tanpa foto</span>@endunless</span>
                     </div>
                     <div class="adm-row__tools">
                         <a class="adm-btn" href="{{ $a->url() }}" target="_blank" rel="noopener" data-no-skel>Lihat</a>

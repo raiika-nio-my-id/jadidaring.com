@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\SendWebPushNotification;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -45,6 +46,7 @@ class BedtimeStory extends Model
         return [
             'published_at' => 'datetime',
             'image_updated_at' => 'datetime',
+            'push_notified_at' => 'datetime',
         ];
     }
 
@@ -80,6 +82,13 @@ class BedtimeStory extends Model
         static::saving(function (BedtimeStory $story): void {
             if ($story->summary === null || trim((string) $story->summary) === '') {
                 $story->summary = self::deriveSummary((string) $story->body);
+            }
+        });
+
+        // Push once when the story becomes visible; stories scheduled for later are picked up by the per-minute sweep.
+        static::saved(function (BedtimeStory $story): void {
+            if ($story->wasRecentlyCreated || $story->wasChanged(['status', 'published_at'])) {
+                SendWebPushNotification::dispatchIfDue($story);
             }
         });
     }

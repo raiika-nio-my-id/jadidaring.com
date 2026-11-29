@@ -34,3 +34,4 @@
                 });
             })();
             </script>
+            <label class="clay-check"><input type="hidden" name="is_must_know" value="0"><input type="checkbox" name="is_must_know" value="1" @checked(old('is_must_know', $article?->is_must_know))> Berita penting (Must Know): juga dikirim ke pelanggan notifikasi “Berita penting saja”</label>

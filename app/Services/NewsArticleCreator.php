@@ -26,6 +26,7 @@ final class NewsArticleCreator
             'status' => ['sometimes', Rule::in(['draft', 'published'])],
             'published_at' => ['nullable', 'date'],
             'sources' => ['required', 'array', 'min:1', 'max:10'],
+            'is_must_know' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -58,6 +59,7 @@ final class NewsArticleCreator
             'image_url' => $data['image_url'] ?? null,
             'sources' => $checked['sources'],
             'status' => $status,
+            'is_must_know' => (bool) ($data['is_must_know'] ?? false),
             'published_at' => $status === 'published' ? ($data['published_at'] ?? now()) : null,
         ]);
         NewsCache::bump();

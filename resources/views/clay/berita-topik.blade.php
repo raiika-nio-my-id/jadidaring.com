@@ -5,6 +5,7 @@
         <div data-jd-slot="top">
         <div class="clay-section__header">
             <h1 class="clay-section__title">Berita: {{ $topicName }}</h1>
+            @include('clay._push-bell', ['pushContext' => 'berita'])
         </div>
         </div>
 

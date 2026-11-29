@@ -24,6 +24,14 @@
                 @endif
                 <button class="clay-btn clay-btn--mint" type="submit">Kirim tautan verifikasi</button>
             </form>
+            <div class="jd-push-row" data-push-row>
+                <div class="jd-push-row__text">
+                    <strong>Notifikasi</strong>
+                    <span class="news-meta"><span class="jd-push-when-off">Belum aktif di perangkat ini.</span><span class="jd-push-when-on">Aktif di perangkat ini.</span> Atur berita &amp; dongeng yang mau kamu terima.</span>
+                </div>
+                <button type="button" class="clay-btn clay-btn--secondary" data-push-open data-push-context="akun" aria-haspopup="dialog"><span aria-hidden="true">🔔</span> <span class="jd-push-when-off">Atur Notifikasi</span><span class="jd-push-when-on">Kelola</span></button>
+            </div>
+            @include('clay._push-assets')
             <div class="clay-actions">
                 <form method="POST" action="{{ route('member.logout') }}" class="clay-form">
                     @csrf

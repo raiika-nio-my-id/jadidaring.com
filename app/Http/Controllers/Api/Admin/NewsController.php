@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
-use App\Http\Controllers\ClayController;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\NewsTopic;
+use App\Services\GameHub;
+use App\Services\NewsArticleCreator;
 use App\Services\NewsCache;
 use App\Services\NewsImage;
+use App\Services\NewsSlug;
 use App\Services\NewsSources;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Secret-authenticated bot API (X-Admin-Api-Key = ADMIN_API_SECRET, env only).
@@ -46,7 +49,7 @@ class NewsController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data = $request->validate(\App\Services\NewsArticleCreator::rules() + [
+        $data = $request->validate(NewsArticleCreator::rules() + [
             'image_url' => ['nullable', 'url:https', 'max:500'],
             'image' => ['sometimes', 'array'],
             'image.url' => ['required_with:image', 'url:https', 'max:500'],
@@ -57,8 +60,8 @@ class NewsController extends Controller
         ]);
 
         try {
-            $article = \App\Services\NewsArticleCreator::create($data);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+            $article = NewsArticleCreator::create($data);
+        } catch (ValidationException $e) {
             $errors = $e->errors();
             $message = (string) (collect($errors)->flatten()->first() ?? $e->getMessage());
 
@@ -70,7 +73,7 @@ class NewsController extends Controller
 
         if (isset($data['image'])) {
             try {
-                NewsImage::storePhoto($article, NewsImage::download($data['image']['url']), \Illuminate\Support\Arr::only($data['image'], ['alt', 'credit', 'source_url', 'license']));
+                NewsImage::storePhoto($article, NewsImage::download($data['image']['url']), Arr::only($data['image'], ['alt', 'credit', 'source_url', 'license']));
                 NewsCache::bump();
             } catch (\InvalidArgumentException $e) {
                 $extra['image_error'] = $e->getMessage();
@@ -95,6 +98,7 @@ class NewsController extends Controller
             'image_url' => ['sometimes', 'nullable', 'url:https', 'max:500'],
             'status' => ['sometimes', Rule::in(Article::STATUSES)],
             'sources' => ['sometimes', 'array', 'min:2', 'max:10'],
+            'is_must_know' => ['sometimes', 'boolean'],
         ]);
 
         $topic = NewsTopic::query()->findOrFail($model->topic);
@@ -147,7 +151,7 @@ class NewsController extends Controller
 
         try {
             $binary = $request->hasFile('image') ? (string) file_get_contents($request->file('image')->getRealPath()) : NewsImage::download($data['image_url']);
-            NewsImage::storePhoto($model, $binary, \Illuminate\Support\Arr::only($data, ['alt', 'credit', 'source_url', 'license']));
+            NewsImage::storePhoto($model, $binary, Arr::only($data, ['alt', 'credit', 'source_url', 'license']));
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage(), 'errors' => ['image' => [$e->getMessage()]]], 422);
         }
@@ -179,9 +183,9 @@ class NewsController extends Controller
         $items = Article::query()
             ->when(in_array($status, Article::STATUSES, true), fn ($q) => $q->where('status', $status))
             ->orderBy('id')->limit(500)
-            ->get(array_merge(['id', 'topic', 'slug', 'title', 'status', 'published_at', 'created_at', 'image_path'], $request->boolean('full') ? ['body', 'summary'] : []))
+            ->get(array_merge(['id', 'topic', 'slug', 'title', 'status', 'is_must_know', 'published_at', 'created_at', 'image_path'], $request->boolean('full') ? ['body', 'summary'] : []))
             ->map(fn (Article $a): array => ($request->boolean('full') ? ['body' => $a->body, 'summary' => $a->summary] : []) + [
-                'id' => $a->id, 'topic' => $a->topic, 'slug' => $a->slug, 'title' => $a->title, 'status' => $a->status,
+                'id' => $a->id, 'topic' => $a->topic, 'slug' => $a->slug, 'title' => $a->title, 'status' => $a->status, 'is_must_know' => (bool) $a->is_must_know,
                 'published_at' => $a->published_at?->toIso8601String(), 'created_at' => $a->created_at?->toIso8601String(),
                 'has_photo' => (bool) $a->image_path,
             ]);
@@ -219,12 +223,12 @@ class NewsController extends Controller
 
     private function publishProblem(NewsTopic $topic): ?string
     {
-        return \App\Services\NewsArticleCreator::publishProblem($topic);
+        return NewsArticleCreator::publishProblem($topic);
     }
 
     private function uniqueSlug(string $seed): string
     {
-        return \App\Services\NewsSlug::unique($seed);
+        return NewsSlug::unique($seed);
     }
 
     /** Soft check: published bodies should have a key-points box and at least one "## " heading. */
@@ -250,7 +254,7 @@ class NewsController extends Controller
     {
         return [
             'id' => $article->id, 'topic' => $article->topic, 'slug' => $article->slug,
-            'status' => $article->status, 'url' => 'https://'.\App\Services\GameHub::host().$article->url(),
+            'status' => $article->status, 'is_must_know' => (bool) $article->is_must_know, 'url' => 'https://'.GameHub::host().$article->url(),
             'published_at' => $article->published_at?->toIso8601String(),
             'sources' => $article->sources,
             'image' => NewsImage::meta($article) + ['url' => NewsImage::absolute($article->id, 1200, ($article->image_updated_at ?? $article->updated_at)?->timestamp)],

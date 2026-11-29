@@ -1502,3 +1502,8 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .jd-share__btn.is-copied { background: var(--clay-mint); color: var(--clay-mint-ink); }
 .jd-share__msg { margin: 8px 0 0; min-height: 0; font-size: 14px; color: var(--clay-ink-2); overflow-wrap: anywhere; }
 .jd-share__msg:empty { display: none; }
+
+/* Web Push triggers: on/off copy swaps on html.jd-push-on (set by jd-push.js; early from localStorage). Rest lives in jd-push.css. */
+.jd-push-when-on { display: none; }
+.jd-push-on .jd-push-when-on { display: inline; }
+.jd-push-on .jd-push-when-off { display: none; }
