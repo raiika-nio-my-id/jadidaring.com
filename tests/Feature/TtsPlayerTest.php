@@ -25,6 +25,8 @@ class TtsPlayerTest extends TestCase
             ->assertSee('Dengarkan artikel')
             ->assertSee('data-tts-stop', false)
             ->assertSee('data-tts-prev aria-label="Bagian sebelumnya"', false)
+            ->assertSee('data-tts-mode="full" aria-pressed="true">Lengkap</button>', false)
+            ->assertSee('data-tts-mode="kp" aria-pressed="false">Poin penting</button>', false)
             ->assertSee('data-tts-next aria-label="Bagian selanjutnya"', false)
             ->assertSee('<select data-tts-speed>', false)
             ->assertSee('/a/js/jd-tts.js?v=', false)
@@ -48,6 +50,7 @@ class TtsPlayerTest extends TestCase
         $html = $this->get(self::SITE.'/bed-time-stories/the-lion-and-the-mouse')->assertOk()
             ->assertSee('data-jd-tts data-kind="cerita" data-lang="en"', false)
             ->assertSee('Dengarkan cerita')
+            ->assertDontSee('data-tts-modes', false)
             ->assertSee('/a/js/jd-tts.js?v=', false)
             ->assertSee('data-tts-body', false)
             ->assertSee('<p data-tts-item>&ldquo;', false)
@@ -57,6 +60,18 @@ class TtsPlayerTest extends TestCase
 
         $id = \App\Models\BedtimeStory::query()->where('slug', 'the-lion-and-the-mouse')->value('id');
         $this->assertShareRow($html, 'https://'.config('singlepage.base_domain').'/bed-time-stories/the-lion-and-the-mouse', 'bedtime_story', $id);
+    }
+
+    public function test_mode_choice_is_hidden_when_the_article_has_no_key_points(): void
+    {
+        $a = Article::query()->create([
+            'topic' => 'teknologi', 'slug' => 'artikel-tanpa-poin', 'title' => 'Artikel tanpa poin', 'summary' => 'Ringkasan.',
+            'body' => "Paragraf pertama.\n\nParagraf kedua.", 'sources' => [], 'status' => 'published', 'published_at' => now()->subHour(),
+        ]);
+
+        $this->get(self::SITE.'/berita/teknologi/'.$a->slug)->assertOk()
+            ->assertSee('data-jd-tts', false)
+            ->assertDontSee('data-tts-modes', false);
     }
 
     public function test_back_button_has_full_clay_shadow_and_pressed_state(): void

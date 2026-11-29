@@ -26,13 +26,20 @@
   try { var saved = parseFloat(localStorage.getItem(RKEY)); if (RATES.indexOf(saved) >= 0) rate = saved; } catch (e) {}
 
   /* ---------- Content ---------- */
-  var items = [];
+  var allItems = [];
   root.querySelectorAll('[data-tts-item], [data-tts-body] p, [data-tts-body] h2, [data-tts-body] h3, [data-tts-body] li').forEach(function (el) {
     if (el.closest('[data-jd-tts], script, style, button, nav, form, [aria-hidden="true"]')) return;
     var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    if (t) items.push({ el: el, text: t });
+    if (t) allItems.push({ el: el, text: t, kp: !!el.closest('.news-keypoints') });
   });
-  if (!items.length) { bar.hidden = true; return; }
+  if (!allItems.length) { bar.hidden = true; return; }
+  /* Modes (news with "Poin penting"): full article without the key points, or the key points only. */
+  var modeBtns = bar.querySelectorAll('[data-tts-mode]');
+  var hasKp = allItems.some(function (it) { return it.kp; });
+  var modesBox = bar.querySelector('[data-tts-modes]');
+  if (modesBox && !hasKp) modesBox.hidden = true;
+  var mode = 'full';
+  var items = [];
 
   function splitLong(s) {
     var out = [];
@@ -59,13 +66,22 @@
     return chunks;
   }
   var queue = [];
-  items.forEach(function (it, i) { chunkText(it.text).forEach(function (c) { queue.push({ item: i, text: c }); }); });
+  var totalChars = 0, idleText = '';
+  function buildQueue() {
+    items = allItems.filter(function (it) { return !hasKp || (mode === 'kp' ? it.kp : !it.kp); });
+    if (!items.length) items = allItems.slice();
+    queue = [];
+    items.forEach(function (it, i) { chunkText(it.text).forEach(function (c) { queue.push({ item: i, text: c }); }); });
+    totalChars = queue.reduce(function (n, q) { return n + q.text.length; }, 0);
+    idleText = '± ' + Math.max(1, Math.round(totalChars / 14 / 60)) + ' mnt · suara bawaan perangkat';
+  }
+  buildQueue();
 
   /* ---------- Language (from the actual text; the hint only breaks ties) ---------- */
   var ID_W = ' yang dan di ke dari ini itu dengan untuk tidak ada akan pada adalah mereka kami saya juga sudah karena dalam atau bisa oleh seorang sangat lalu ia dia ';
   var EN_W = ' the and of to a in is was that he she it with for his her they you not but had were on at as be this from said there one ';
   function detectLang() {
-    var sample = items.map(function (it) { return it.text; }).join(' ').slice(0, 4000).toLowerCase();
+    var sample = allItems.map(function (it) { return it.text; }).join(' ').slice(0, 4000).toLowerCase();
     var words = sample.match(/[a-z]+/g) || [], id = 0, en = 0;
     words.forEach(function (w) { if (ID_W.indexOf(' ' + w + ' ') >= 0) id++; if (EN_W.indexOf(' ' + w + ' ') >= 0) en++; });
     var hint = (bar.getAttribute('data-lang') || document.documentElement.lang || 'id').toLowerCase();
@@ -101,8 +117,6 @@
   var pos = 0;        // index into queue
   var token = 0;      // bumps on every cancel so stale onend/onerror callbacks are ignored
   var current = null, lastUserScroll = 0, restartTimer = 0;
-  var totalChars = queue.reduce(function (n, q) { return n + q.text.length; }, 0);
-  var idleText = '± ' + Math.max(1, Math.round(totalChars / 14 / 60)) + ' mnt · suara bawaan perangkat';
 
   function fmtRate(r) { return String(r).replace('.', ',') + '×'; }
   function setStatus(t) { if (statusEl.textContent !== t) statusEl.textContent = t; }
@@ -115,6 +129,7 @@
     prevBtn.disabled = state === 'idle' || curItem <= 0;
     nextBtn.disabled = state === 'idle' || curItem >= items.length - 1;
     if (parseFloat(speedBtn.value) !== rate) speedBtn.value = String(rate);
+    modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tts-mode') === mode ? 'true' : 'false'); });
     if (state === 'idle') {
       setStatus(idleText);
       fill.style.width = '0%';
@@ -202,6 +217,22 @@
   playBtn.addEventListener('click', function () {
     press(playBtn);
     if (state === 'playing') pause(); else play();
+  });
+  // Switching mode rebuilds the queue: playing restarts from the top of the new mode, paused waits there.
+  modeBtns.forEach(function (b) {
+    b.addEventListener('pointerdown', function () { b.classList.add('is-pressed'); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { b.classList.remove('is-pressed'); }); });
+    b.addEventListener('click', function () {
+      press(b);
+      var m = b.getAttribute('data-tts-mode');
+      if (m === mode) return;
+      mode = m;
+      var was = state;
+      cancelSpeech();
+      buildQueue();
+      pos = 0; highlight(null);
+      if (was === 'playing') play(); else render();
+    });
   });
   stopBtn.addEventListener('click', function () { press(stopBtn); stop(); });
   prevBtn.addEventListener('click', function () { press(prevBtn); skip(-1); });

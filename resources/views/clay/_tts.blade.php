@@ -3,6 +3,12 @@
      Hidden until the inline check confirms speechSynthesis exists, so unsupported browsers never see a dead button. --}}
 @php($ttsKind = $ttsKind ?? 'artikel')
 <div class="jd-tts" data-jd-tts data-kind="{{ $ttsKind }}" data-lang="{{ $ttsLang ?? 'id' }}" role="group" aria-label="Dengarkan {{ $ttsKind }}" hidden>
+    @if (!empty($ttsModes))
+        <div class="jd-tts__modes" data-tts-modes role="group" aria-label="Pilih yang dibacakan">
+            <button type="button" class="clay-pill jd-tts__mode" data-tts-mode="full" aria-pressed="true">Lengkap</button>
+            <button type="button" class="clay-pill jd-tts__mode" data-tts-mode="kp" aria-pressed="false">Poin penting</button>
+        </div>
+    @endif
     <button type="button" class="clay-btn clay-btn--primary jd-tts__play" data-tts-play aria-pressed="false">
         <svg class="jd-tts__ico jd-tts__ico--play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
         <svg class="jd-tts__ico jd-tts__ico--pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>

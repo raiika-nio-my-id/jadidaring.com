@@ -1446,6 +1446,11 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .jd-tts .clay-btn, .jd-tts .clay-pill { min-height: 44px; transition: transform .1s ease, box-shadow .1s ease, background .15s ease; }
 .jd-tts__play { padding: 10px 20px 10px 16px; font-size: 16px; }
 .jd-tts__ico { flex: 0 0 auto; }
+.jd-tts__modes { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--gap-control); }
+.jd-tts__modes[hidden] { display: none; }
+.jd-tts__mode { flex: 1 1 0; min-width: 120px; padding: 8px 14px; font-size: 15px; }
+.jd-tts__mode[aria-pressed="true"] { background: var(--clay-lavender); color: var(--clay-lavender-ink); box-shadow: var(--clay-pressed); }
+@media (min-width: 560px) { .jd-tts__modes { flex: 0 1 auto; order: -1; flex-basis: 100%; } .jd-tts__mode { flex: 0 0 auto; } }
 .jd-tts__ico--pause, .jd-tts[data-state="playing"] .jd-tts__ico--play { display: none; }
 .jd-tts[data-state="playing"] .jd-tts__ico--pause { display: block; }
 .jd-tts__stop { width: 44px; padding: 0; color: var(--clay-ink); }

@@ -28,12 +28,13 @@
             @endif
         </figure>
 
-        @include('clay._tts', ['ttsKind' => 'artikel', 'ttsLang' => 'id'])
+        @php($bodyHtml = \App\Support\NewsBody::render($article['paragraphs']))
+        @include('clay._tts', ['ttsKind' => 'artikel', 'ttsLang' => 'id', 'ttsModes' => str_contains($bodyHtml, 'class="news-keypoints"')])
 
         <p class="news-lead" data-tts-item>{{ $article['summary'] }}</p>
 
         <div class="news-body" data-tts-body>
-            {!! \App\Support\NewsBody::render($article['paragraphs']) !!}
+            {!! $bodyHtml !!}
         </div>
 
         @include('clay._share', ['shareUrl' => 'https://'.config('singlepage.base_domain').'/berita/'.$article['topic'].'/'.$article['slug'], 'shareTitle' => $article['title'], 'shareType' => 'article', 'shareId' => $article['id']])
