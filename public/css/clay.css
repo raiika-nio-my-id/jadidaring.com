@@ -784,8 +784,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .topic-badge--sosmed { background: #ffc4e6; }
 .topic-badge--ekonomi { background: #ffe58a; }
 .topic-badge--kriminal { background: #cfd6e4; }
-.news-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 8px 16px; border-radius: 999px; background: var(--clay-surface); color: var(--clay-ink); font-weight: 800; text-decoration: none; box-shadow: var(--clay-out); }
+.news-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 8px 16px; border-radius: 999px; background: var(--clay-surface); color: var(--clay-ink); font-weight: 800; text-decoration: none; box-shadow: var(--clay-out), var(--clay-in); transition: transform .1s ease, box-shadow .1s ease; }
 .news-back:hover { transform: translateY(-1px); }
+.news-back:active { box-shadow: var(--clay-pressed); transform: translateY(1px) scale(.98); }
 .news-back:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
 /* Article readability: breathing room between paragraphs and sections. */
