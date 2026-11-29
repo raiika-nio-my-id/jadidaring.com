@@ -24,7 +24,7 @@ html.jd-push-lock, html.jd-push-lock body { overflow: hidden; }
   .jd-push-dialog { border-radius: var(--radius-lg); padding: 24px; max-height: calc(100dvh - 48px); }
 }
 @keyframes jdPushFade { from { opacity: 0; } }
-@keyframes jdPushUp { from { transform: translateY(24px); opacity: .4; } }
+@keyframes jdPushUp { from { transform: translateY(24px); } }
 @media (prefers-reduced-motion: reduce) { .jd-push-backdrop, .jd-push-dialog { animation: none; } }
 
 .jd-push-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }

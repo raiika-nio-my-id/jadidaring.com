@@ -230,8 +230,17 @@
         setTimeout(close, 900);
       });
     }).catch(function (e) {
-      msg(e && e.message ? e.message : 'Gagal menyimpan. Coba lagi.', 'error');
+      msg(friendly(e, 'Gagal menyimpan. Coba lagi.'), 'error');
     }).then(function () { btn.classList.remove('is-busy'); });
+  }
+
+  /* Browser DOMExceptions come in English; our own errors are already Indonesian. */
+  function friendly(e, fallback) {
+    if (!e) return fallback;
+    if (e.name === 'NotAllowedError') return 'Izin notifikasi ditolak atau tidak tersedia di mode ini (misalnya mode penyamaran/incognito).';
+    if (e.name === 'AbortError' || e.name === 'InvalidStateError' || e.name === 'NotSupportedError') return 'Browser gagal mendaftar ke layanan notifikasi. Coba lagi sebentar lagi.';
+    if (e.name === 'TypeError') return 'Koneksi bermasalah. Periksa internet lalu coba lagi.';
+    return e.message || fallback;
   }
 
   function unsubscribe() {
@@ -246,7 +255,7 @@
       fill();
       msg('Langganan dihentikan. Kamu tidak akan menerima notifikasi lagi.', 'ok');
     }).catch(function (e) {
-      msg(e && e.message ? e.message : 'Gagal. Coba lagi.', 'error');
+      msg(friendly(e, 'Gagal. Coba lagi.'), 'error');
     }).then(function () { btn.classList.remove('is-busy'); });
   }
 
