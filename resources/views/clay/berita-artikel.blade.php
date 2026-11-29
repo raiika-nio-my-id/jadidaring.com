@@ -15,7 +15,7 @@
 
 
         <p class="news-kicker"><span class="topic-badge topic-badge--static topic-badge--{{ $article['topic'] }}">{{ $topicName }}</span></p>
-        <h1 class="clay-section__title">{{ $article['title'] }}</h1>
+        <h1 class="clay-section__title" data-tts-item>{{ $article['title'] }}</h1>
         <p class="news-meta news-meta-row"><a class="news-byline" href="/redaksi">Redaksi Jaring</a><span class="news-meta__sep" aria-hidden="true">·</span><time class="news-date" data-jd-time="wd" datetime="{{ $article['published_at'] }}"><svg class="news-date__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-jd-t>{{ \Illuminate\Support\Carbon::parse($article['published_at'])->wita(true) }}</span></time></p>
 
         @php($im = $article['img'])
@@ -28,9 +28,11 @@
             @endif
         </figure>
 
-        <p class="news-lead">{{ $article['summary'] }}</p>
+        @include('clay._tts', ['ttsKind' => 'artikel', 'ttsLang' => 'id'])
 
-        <div class="news-body">
+        <p class="news-lead" data-tts-item>{{ $article['summary'] }}</p>
+
+        <div class="news-body" data-tts-body>
             {!! \App\Support\NewsBody::render($article['paragraphs']) !!}
         </div>
 

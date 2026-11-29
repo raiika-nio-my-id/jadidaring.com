@@ -14,7 +14,7 @@
         <a href="/bed-time-stories" class="news-back"><span aria-hidden="true">&larr;</span> Kembali ke Bed Time Stories</a>
 
         <p class="news-kicker"><span class="topic-badge topic-badge--static bedtime-badge">Bed Time Stories</span></p>
-        <h1 class="clay-section__title">{{ $story['title'] }}</h1>
+        <h1 class="clay-section__title" data-tts-item>{{ $story['title'] }}</h1>
 
         <div class="bedtime-credit-block">
             <p>
@@ -40,8 +40,9 @@
             @endif
         </figure>
 
+        @include('clay._tts', ['ttsKind' => 'cerita', 'ttsLang' => $story['language'] ?? 'id'])
 
-        <div class="news-body bedtime-body">
+        <div class="news-body bedtime-body" data-tts-body>
             @foreach ($story['paragraphs'] as $p)
                 <p lang="{{ $story['language'] }}">{{ $p }}</p>
             @endforeach
@@ -50,7 +51,7 @@
         @if (!empty($story['moral']))
             <aside class="bedtime-moral" aria-label="Pesan moral">
                 <h2>Pesan moral</h2>
-                <p>&ldquo;{{ $story['moral'] }}&rdquo;</p>
+                <p data-tts-item>&ldquo;{{ $story['moral'] }}&rdquo;</p>
             </aside>
         @endif
 

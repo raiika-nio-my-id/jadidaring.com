@@ -1,0 +1,21 @@
+{{-- Listen-to-this player (browser Web Speech API, no server cost).
+     $ttsKind: 'artikel' | 'cerita'. $ttsLang: language hint ('id' | 'en'); JS re-detects from the text.
+     Hidden until the inline check confirms speechSynthesis exists, so unsupported browsers never see a dead button. --}}
+@php($ttsKind = $ttsKind ?? 'artikel')
+<div class="jd-tts" data-jd-tts data-kind="{{ $ttsKind }}" data-lang="{{ $ttsLang ?? 'id' }}" role="group" aria-label="Dengarkan {{ $ttsKind }}" hidden>
+    <button type="button" class="clay-btn clay-btn--primary jd-tts__play" data-tts-play aria-pressed="false">
+        <svg class="jd-tts__ico jd-tts__ico--play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
+        <svg class="jd-tts__ico jd-tts__ico--pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>
+        <span data-tts-label>Dengarkan {{ $ttsKind }}</span>
+    </button>
+    <button type="button" class="clay-pill jd-tts__stop" data-tts-stop aria-label="Berhenti membaca" title="Berhenti" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>
+    </button>
+    <button type="button" class="clay-pill jd-tts__speed" data-tts-speed aria-label="Kecepatan baca 1×" title="Ganti kecepatan">1×</button>
+    <div class="jd-tts__status">
+        <span class="jd-tts__text" data-tts-status aria-live="polite">Suara bawaan perangkat</span>
+        <span class="jd-tts__bar" aria-hidden="true"><span data-tts-bar></span></span>
+    </div>
+</div>
+<script>if('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){document.currentScript.previousElementSibling.hidden=false;}</script>
+<script src="{{ \App\Support\AssetUrl::to('js/jd-tts.js') }}" defer></script>
