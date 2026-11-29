@@ -267,6 +267,12 @@ class ClayController extends Controller
             $image = $meta['image'];
             $avatar = '🎮';
 
+            // Real gameplay screenshots captured from the live games (public/images/games/{slug}.webp).
+            $preview = public_path('images/games/'.$subdomain.'.webp');
+            if ($image === '' && is_file($preview)) {
+                $image = '/images/games/'.$subdomain.'.webp?v='.filemtime($preview);
+            }
+
             if ($image === '' && $title !== '') {
                 $avatar = mb_strtoupper(mb_substr($title, 0, 1));
             }

@@ -31,7 +31,7 @@
             <label class="sr-only" for="game-q">Cari game</label>
             <span class="game-search__field">
                 <svg class="game-search__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-                <input class="clay-input" id="game-q" type="search" name="q" value="{{ $q }}" placeholder="Cari game… (mis. gambar, balap, kata)" maxlength="60" autocomplete="off" enterkeyhint="search">
+                <input class="clay-input" id="game-q" type="search" name="q" value="{{ $q }}" placeholder="Cari game…" maxlength="60" autocomplete="off" enterkeyhint="search">
             </span>
             @if ($sort !== 'views')<input type="hidden" name="sort" value="{{ $sort }}">@endif
             <button class="clay-btn clay-btn--primary" type="submit">Cari</button>

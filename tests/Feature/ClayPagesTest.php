@@ -57,6 +57,8 @@ class ClayPagesTest extends TestCase
             $this->assertSame(['drawquarium', 'langitbersama'], array_slice($m[1], 0, 2), "sort={$sort}");
             $this->assertStringContainsString('Disematkan', $html);
         }
+        $this->assertMatchesRegularExpression('#<img src="/images/games/drawquarium\.webp\?v=\d+"[^>]*loading="eager"#', $html);
+        $this->assertMatchesRegularExpression('#<img src="/images/games/ulartangga\.webp\?v=\d+"[^>]*loading="lazy"#', $html);
     }
 
     public function test_game_hub_search_filters_by_title_description_and_slug(): void

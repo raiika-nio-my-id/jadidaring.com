@@ -3,7 +3,7 @@
         <div class="game-card__media">
             @if(!empty($game['pinned']))<span class="game-card__pin">📌 Disematkan</span>@endif
             @if(!empty($game['image']))
-                <img src="{{ $game['image'] }}" alt="{{ $game['title'] }}" loading="lazy">
+                <img src="{{ $game['image'] }}" alt="Cuplikan gameplay {{ $game['title'] }}" width="640" height="337" decoding="async" @if(!empty($game['pinned'])) loading="eager" fetchpriority="high" @else loading="lazy" @endif>
             @else
                 <div class="game-card__avatar">
                     {{ $game['avatar'] ?? '🎮' }}
