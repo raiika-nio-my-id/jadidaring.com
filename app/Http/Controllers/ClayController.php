@@ -10,6 +10,7 @@ use App\Services\GitGames;
 use App\Services\NewsCache;
 use App\Services\PopularStats;
 use App\Services\TenantPath;
+use App\Support\AdSense;
 use App\Support\Infinite;
 use App\Support\Seo;
 use Illuminate\Contracts\View\View;
@@ -170,7 +171,7 @@ class ClayController extends Controller
     {
         return view('clay.terms', [
             'metaTitle' => 'Syarat & Ketentuan — Jadidaring',
-            'metaDescription' => 'Syarat dan ketentuan penggunaan platform Jadidaring.',
+            'metaDescription' => 'Syarat dan ketentuan penggunaan Jadidaring: akun, konten pengguna, larangan, berita, iklan, penafian, dan batasan tanggung jawab.',
             'canonicalUrl' => 'https://'.TenantPath::host().'/syarat-ketentuan',
         ]);
     }
@@ -211,12 +212,29 @@ class ClayController extends Controller
         $content = "# Jadidaring (Jaring / Jadi Daring): berita, game browser gratis, Bed Time Stories.\n"
             ."# Search and AI answer engines are welcome to index and cite public pages. Summary for LLMs: {$host}/llms.txt\n\n"
             .$named.$rules."\n"
+            // Google's ad crawlers (AdSense ad matching, ad quality) get their own explicit group: AdsBot ignores "*".
+            ."User-agent: Mediapartners-Google\nUser-agent: AdsBot-Google\nUser-agent: AdsBot-Google-Mobile\n".$rules."\n"
             ."User-agent: *\n".$rules."\n"
             ."Sitemap: {$host}/sitemap.xml\n"
             ."Sitemap: {$host}/news-sitemap.xml\n";
 
         return response($content, 200, [
             'Content-Type' => 'text/plain; charset=utf-8',
+        ]);
+    }
+
+    /** IAB ads.txt for Google AdSense: served only when ADSENSE_PUB_ID holds a real ca-pub id, otherwise a plain 404. */
+    public function adsTxt(): Response
+    {
+        $body = AdSense::adsTxt();
+
+        if ($body === null) {
+            return response("Not Found\n", 404, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
+        }
+
+        return response($body, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 

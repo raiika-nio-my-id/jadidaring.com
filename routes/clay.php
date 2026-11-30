@@ -51,6 +51,8 @@ Route::get('/u/{username}', [CommunityController::class, 'show'])->where('userna
 $cached(Route::get('/syarat-ketentuan', [ClayController::class, 'terms'])->name('clay.terms'));
 $cached(Route::get('/robots.txt', [ClayController::class, 'robots'])->name('clay.robots'));
 $cached(Route::get('/llms.txt', [ClayController::class, 'llms'])->name('clay.llms'));
+// ads.txt only exists once a real AdSense publisher id is configured; 404 until then.
+Route::get('/ads.txt', [ClayController::class, 'adsTxt'])->withoutMiddleware($guestCache)->name('clay.adstxt');
 $cached(Route::get('/sitemap.xml', [ClayController::class, 'sitemap'])->name('clay.sitemap'));
 
 // Feeds, images, static pages and the contact form.

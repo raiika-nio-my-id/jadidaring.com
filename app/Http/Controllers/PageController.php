@@ -19,7 +19,7 @@ class PageController extends Controller
     public const PAGES = [
         'tentang' => '2026-11-26',
         'kebijakan-redaksi' => '2026-11-30',
-        'kebijakan-privasi' => '2026-11-19',
+        'kebijakan-privasi' => '2026-12-01',
         'kontak' => '2026-11-26',
         'redaksi' => '2026-11-26',
         'kebijakan-koreksi' => '2026-11-26',
@@ -37,7 +37,7 @@ class PageController extends Controller
 
     public function privasi(): View
     {
-        return $this->page('privasi', 'Kebijakan Privasi', 'Kebijakan privasi Jadidaring: data apa yang dikumpulkan, cookie, dan cara menghubungi kami.');
+        return $this->page('privasi', 'Kebijakan Privasi', 'Kebijakan privasi Jadidaring: data yang dikumpulkan, cookie, Google Analytics, iklan Google AdSense, notifikasi, dan cara menolak iklan yang dipersonalisasi.');
     }
 
     public function timRedaksi(): View

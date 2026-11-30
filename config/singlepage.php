@@ -62,7 +62,7 @@ return [
 
     'marketing_url' => env('PLATFORM_MARKETING_URL', 'https://jadidaring.com/'),
 
-    'terms_updated_on' => '2026-09-20',
+    'terms_updated_on' => '2026-12-01',
 
     /*
     |--------------------------------------------------------------------------

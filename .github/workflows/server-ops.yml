@@ -8,9 +8,9 @@ on:
         description: Action
         required: true
         type: choice
-        options: [set-ga4, set-google-stats, set-google-oauth, set-github-oauth, set-telegram, set-telegram-oidc, set-mail, mail-test, mail-diag, set-contact-notify, delete-test-user, delete-user, backfill-email-normalized, merge-langit-dry, merge-langit, refresh-popular, diagnose, remove-old-skeleton, news-api-check, diagnose-rename, db-counts, set-deploy-repo, session-diag, purge-clients-dry, purge-clients, list-backups, delete-backups, set-app-url, set-app-debug, import-andika-page, game-rooms, init-vapid]
+        options: [set-ga4, set-adsense, set-google-stats, set-google-oauth, set-github-oauth, set-telegram, set-telegram-oidc, set-mail, mail-test, mail-diag, set-contact-notify, delete-test-user, delete-user, backfill-email-normalized, merge-langit-dry, merge-langit, refresh-popular, diagnose, remove-old-skeleton, news-api-check, diagnose-rename, db-counts, set-deploy-repo, session-diag, purge-clients-dry, purge-clients, list-backups, delete-backups, set-app-url, set-app-debug, import-andika-page, game-rooms, init-vapid]
       value:
-        description: "set-ga4: measurement id (G-XXXX). set-google-stats: optional Search Console site (sc-domain:jadidaring.com or https://jadidaring.com/). set-contact-notify/mail-test: email. delete-test-user: username (tmp + digits only)"
+        description: "set-ga4: measurement id (G-XXXX). set-adsense: AdSense publisher id (ca-pub-<digits>), empty = turn AdSense off. set-google-stats: optional Search Console site (sc-domain:jadidaring.com or https://jadidaring.com/). set-contact-notify/mail-test: email. delete-test-user: username (tmp + digits only)"
         required: false
         type: string
 
@@ -25,6 +25,7 @@ jobs:
         run: |
           case "$ACTION" in
             set-ga4) [[ "$VALUE" =~ ^G-[A-Z0-9]{4,20}$ ]] || { echo "bad GA4 id"; exit 1; } ;;
+            set-adsense) [[ -z "$VALUE" || "$VALUE" =~ ^ca-pub-[0-9]{10,20}$ ]] || { echo "bad AdSense id (ca-pub-<digits>, or empty to disable)"; exit 1; } ;;
             merge-langit-dry|merge-langit) [[ "$VALUE" =~ ^[A-Z0-9]{4,12}$ ]] || { echo "room code required"; exit 1; } ;;
             mail-test|set-contact-notify) [[ "$VALUE" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}$ ]] || { echo "bad email"; exit 1; } ;;
             delete-test-user) [[ "$VALUE" =~ ^tmp[0-9]{3,20}$ ]] || { echo "username must match tmp<digits>"; exit 1; } ;;
@@ -205,6 +206,15 @@ jobs:
                 docker exec jadidaring-app php artisan cache:clear --no-ansi || true
                 grep -E '^(GA4_MEASUREMENT_ID|GOOGLE_CLIENT_ID|GITHUB_CLIENT_ID|TELEGRAM_BOT_USERNAME|TELEGRAM_CLIENT_ID|MAIL_MAILER|MAIL_HOST|MAIL_PORT|MAIL_FROM_ADDRESS)=' .env | sed -E 's/=(.{12}).*/=\1…/'
                 grep -c '^\(GOOGLE_CLIENT_SECRET\|GITHUB_CLIENT_SECRET\|TELEGRAM_BOT_TOKEN\|TELEGRAM_CLIENT_SECRET\|MAIL_PASSWORD\)=.\+' .env || true
+                ;;
+              set-adsense)
+                # Public publisher id (not a secret). Empty value turns AdSense off (no ads.txt, no ad script).
+                cp .env ".env.bak-$(date +%Y%m%d-%H%M%S)"
+                setkey ADSENSE_PUB_ID "$VALUE"
+                ls -t .env.bak-* 2>/dev/null | tail -n +6 | xargs -r rm -f
+                docker exec jadidaring-app php artisan config:clear --no-ansi
+                docker exec jadidaring-app php artisan cache:clear --no-ansi || true
+                grep -E '^ADSENSE_PUB_ID=' .env || echo "ADSENSE_PUB_ID=<unset>"
                 ;;
               mail-test)
                 echo "server outbound IPv4: $(curl -4 -s --max-time 8 https://api.ipify.org)"

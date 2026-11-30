@@ -2,7 +2,7 @@
 @php($ga4 = preg_match('/^G-[A-Z0-9]{4,20}$/', $ga4) === 1 ? $ga4 : '')
 @if ($ga4 !== '')
     <div id="consent-banner" class="clay-consent" role="dialog" aria-label="Persetujuan analitik" hidden>
-        <p>Kami memakai Google Analytics untuk memahami penggunaan situs. Data hanya dikumpulkan jika Anda setuju.</p>
+        <p>Kami memakai Google Analytics untuk memahami penggunaan situs{{ \App\Support\AdSense::enabled() ? ' dan cookie iklan Google untuk iklan yang lebih relevan' : '' }}. Data hanya dikumpulkan jika Anda setuju. <a href="/kebijakan-privasi#cookie">Kebijakan Privasi</a></p>
         <div>
             <button type="button" class="clay-btn clay-btn--mint" data-consent="granted">Setuju</button>
             <button type="button" class="clay-btn clay-btn--peach" data-consent="denied">Tolak</button>

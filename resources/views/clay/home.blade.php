@@ -84,7 +84,7 @@
             <div style="font-size: 32px;" aria-hidden="true">&#129309;</div>
             <h2 class="clay-section__title" id="komunitas-heading" style="color: var(--clay-mint-ink);">Komunitas Jadidaring</h2>
             <p style="color: var(--clay-mint-ink); font-size: 16px; max-width: 600px;">
-                Tempat berkumpul pemain game, pembaca berita, dan kreator konten. Bertukar strategi, ngobrol santai, atau berdiskusi tren terkini di Indonesia. Komunitas segera hadir!
+                Tempat berkumpul pemain game, pembaca berita, dan kreator konten. Buat halaman profilmu sendiri, tulis curhatan, ikuti anggota lain, dan ngobrol soal game serta tren terkini di Indonesia.
             </p>
             <a href="/komunitas" class="clay-btn clay-btn--mint" style="margin-top: 8px;">Pelajari Komunitas &rarr;</a>
         </div>

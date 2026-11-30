@@ -54,6 +54,10 @@
 
     <style>{!! \App\Support\InlineCss::fonts() !!}{!! \App\Support\InlineCss::clay() !!}</style>
     @include('partials.theme-boot')
+    @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed'))
+    {{-- Full-screen game canvases and embeds stay ad-free (no ads next to game controls). --}}
+    @include('partials.adsense-head')
+    @endunless
     @stack('head')
     @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed'))
     <link rel="stylesheet" href="{{ \App\Support\AssetUrl::to('css/jd-vt.css') }}">

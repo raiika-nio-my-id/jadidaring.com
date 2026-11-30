@@ -26,7 +26,7 @@
         function load() {
             if (window.__gaLoaded) { return; }
             window.__gaLoaded = true;
-            gtag('consent', 'update', { analytics_storage: 'granted' });
+            gtag('consent', 'update', {!! \App\Support\AdSense::enabled() ? "{ analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }" : "{ analytics_storage: 'granted' }" !!});
             var s = document.createElement('script');
             s.async = true;
             s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);

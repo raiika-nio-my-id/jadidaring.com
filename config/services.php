@@ -38,6 +38,11 @@ return [
         'measurement_id' => env('GA4_MEASUREMENT_ID'),
     ],
 
+    // Google AdSense publisher id (ca-pub-<digits>). Empty = off: no ads.txt, no ad script. Set only on the server (server-ops set-adsense).
+    'adsense' => [
+        'pub_id' => env('ADSENSE_PUB_ID'),
+    ],
+
     // Read-only GA4 Data API + Search Console for the admin Statistik page. Values live only in the server .env.
     'google_stats' => [
         'property_id' => env('GA4_PROPERTY_ID'),

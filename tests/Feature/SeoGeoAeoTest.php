@@ -94,10 +94,10 @@ class SeoGeoAeoTest extends TestCase
             $this->assertStringContainsString("User-agent: {$bot}\n", $body);
         }
 
-        // Each group (named bots, *) must carry the private rules itself: a bot obeys only its own group.
+        // Each group (named bots, AdSense crawlers, *) must carry the private rules itself: a bot obeys only its own group.
         $groups = preg_split('/\n\n(?=User-agent)/', $body) ?: [];
         $ruleGroups = array_values(array_filter($groups, fn (string $g): bool => str_contains($g, 'User-agent:')));
-        $this->assertCount(2, $ruleGroups);
+        $this->assertCount(3, $ruleGroups);
         foreach ($ruleGroups as $g) {
             foreach (['Allow: /', 'Disallow: /api/', 'Disallow: /admin', 'Disallow: /panel', 'Disallow: /akun', 'Disallow: /*?q='] as $rule) {
                 $this->assertStringContainsString($rule."\n", $g);
