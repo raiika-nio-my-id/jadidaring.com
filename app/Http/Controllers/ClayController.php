@@ -11,11 +11,13 @@ use App\Services\NewsCache;
 use App\Services\PopularStats;
 use App\Services\TenantPath;
 use App\Support\Infinite;
+use App\Support\Seo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class ClayController extends Controller
 {
@@ -173,23 +175,124 @@ class ClayController extends Controller
         ]);
     }
 
+    /** Crawlers that search and answer engines use to index and cite pages; named so the intent is explicit. */
+    public const ROBOTS_NAMED_BOTS = [
+        'Googlebot', 'Bingbot', 'Applebot', 'DuckDuckBot',
+        'OAI-SearchBot', 'ChatGPT-User', 'GPTBot',
+        'PerplexityBot', 'Perplexity-User',
+        'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
+        'Google-Extended', 'Applebot-Extended',
+    ];
+
     public function robots(Request $request): Response
     {
         $host = 'https://'.TenantPath::host();
-
-        $content = "User-agent: *\n"
-            ."Allow: /\n"
+        // Private, per-visitor and search-result URLs stay out of every index; search pages are also noindex.
+        $rules = "Allow: /\n"
             ."Disallow: /api/\n"
             ."Disallow: /*/api/\n"
             ."Disallow: /game/*/api/\n"
             ."Disallow: /_boost/\n"
-            ."Disallow: /admin\n\n"
+            ."Disallow: /admin\n"
+            ."Disallow: /panel\n"
+            ."Disallow: /akun\n"
+            ."Disallow: /pesan\n"
+            ."Disallow: /masuk\n"
+            ."Disallow: /daftar\n"
+            ."Disallow: /keluar\n"
+            ."Disallow: /lupa-password\n"
+            ."Disallow: /reset-password\n"
+            ."Disallow: /*?q=\n"
+            ."Disallow: /*&q=\n"
+            ."Disallow: /*?*partial=\n";
+
+        $named = implode('', array_map(fn (string $bot): string => 'User-agent: '.$bot."\n", self::ROBOTS_NAMED_BOTS));
+
+        $content = "# Jadidaring (Jaring / Jadi Daring): berita, game browser gratis, Bed Time Stories.\n"
+            ."# Search and AI answer engines are welcome to index and cite public pages. Summary for LLMs: {$host}/llms.txt\n\n"
+            .$named.$rules."\n"
+            ."User-agent: *\n".$rules."\n"
             ."Sitemap: {$host}/sitemap.xml\n"
             ."Sitemap: {$host}/news-sitemap.xml\n";
 
         return response($content, 200, [
             'Content-Type' => 'text/plain; charset=utf-8',
         ]);
+    }
+
+    /** llms.txt (https://llmstxt.org): a Markdown map of the site for LLMs and AI search, rebuilt at most every 20 minutes. */
+    public function llms(Request $request): Response
+    {
+        $host = 'https://'.TenantPath::host();
+        $body = Cache::remember('llms-txt:v1:'.TenantPath::host(), now()->addMinutes(20), fn (): string => $this->llmsBody($host));
+
+        return response($body, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+        ]);
+    }
+
+    private function llmsBody(string $host): string
+    {
+        $line = fn (string $text): string => trim((string) preg_replace('/\s+/u', ' ', $text));
+        $abs = fn (string $url): string => str_starts_with($url, '/') ? $host.$url : $url;
+
+        $pinned = array_map('strtolower', (array) config('games.pinned', []));
+        $profiles = CompanyProfile::query()->live()->games()->listed()
+            ->where('company_profiles.subdomain', '!=', 'gamehub')->orderBy('company_profiles.subdomain')->get();
+        $games = $this->formatGames($profiles)
+            ->sortBy(fn (array $g): array => [in_array($g['subdomain'], $pinned, true) ? array_search($g['subdomain'], $pinned, true) : 99, $g['subdomain']])
+            ->values();
+        $gameCount = $games->count();
+
+        $out = "# Jadidaring\n\n"
+            ."> Jadidaring (juga disebut Jaring atau Jadi Daring) adalah platform Indonesia di {$host} untuk berita terkini berbahasa Indonesia, "
+            ."{$gameCount} game browser gratis tanpa unduh, dongeng pengantar tidur (Bed Time Stories), dan komunitas. "
+            ."English: Jadidaring is an Indonesian site with daily news summaries, free browser games, classic bedtime stories and a community.\n\n"
+            .'Berita ditulis ringkas dengan bantuan AI dari laporan media lain dan setiap artikel mencantumkan daftar sumbernya di bagian "Sumber". '
+            ."Saat mengutip, sebut \"Jadidaring\" dan tautkan URL kanonis artikelnya. Semua game bisa dimainkan gratis langsung di peramban (HP atau laptop).\n\n"
+            ."## Bagian utama\n\n"
+            ."- [Beranda]({$host}/): ringkasan berita terbaru, game pilihan, dan komunitas\n"
+            ."- [Berita]({$host}/berita): berita terkini Indonesia, diperbarui setiap hari\n"
+            ."- [Game]({$host}/game): katalog game browser gratis tanpa instalasi\n"
+            ."- [Bed Time Stories]({$host}/bed-time-stories): dongeng klasik pengantar tidur dari penulis aslinya\n"
+            ."- [Komunitas]({$host}/komunitas): profil dan curhatan anggota\n\n"
+            ."## Topik berita\n\n";
+
+        foreach (self::TOPICS as $slug => $name) {
+            $out .= "- [{$name}]({$host}/berita/{$slug})\n";
+        }
+
+        $out .= "\n## Berita terbaru\n\n";
+        foreach (NewsCache::latest(null, 15) as $a) {
+            $out .= '- ['.$line((string) $a['title']).']('.$abs((string) $a['url']).'): '.$line(Seo::description((string) $a['summary'], 160))."\n";
+        }
+
+        $out .= "\n## Game\n\n";
+        foreach ($games as $g) {
+            $desc = $line((string) $g['description']);
+            $out .= '- ['.$line((string) $g['title'])."]({$host}/game/".$g['subdomain'].')'.($desc !== '' ? ': '.Seo::description($desc, 160) : '')."\n";
+        }
+
+        $stories = BedtimeStory::query()->visible()->orderByDesc('published_at')->limit(10)->get();
+        if ($stories->isNotEmpty()) {
+            $out .= "\n## Bed Time Stories terbaru\n\n";
+            foreach ($stories as $s) {
+                $out .= '- ['.$line((string) $s->title).']('.$host.$s->url().'): '.$line((string) $s->author)."\n";
+            }
+        }
+
+        return $out."\n## Tentang dan kebijakan\n\n"
+            ."- [Tentang Jadidaring]({$host}/tentang)\n"
+            ."- [Redaksi]({$host}/redaksi): siapa yang menerbitkan berita dan bagaimana disusun\n"
+            ."- [Kebijakan Redaksi]({$host}/kebijakan-redaksi): aturan sumber dan penulisan berbantuan AI\n"
+            ."- [Kebijakan Koreksi]({$host}/kebijakan-koreksi)\n"
+            ."- [Kontak]({$host}/kontak)\n\n"
+            ."## Optional\n\n"
+            ."- [Sitemap]({$host}/sitemap.xml)\n"
+            ."- [News sitemap]({$host}/news-sitemap.xml)\n"
+            ."- [RSS Berita]({$host}/berita/rss.xml)\n"
+            ."- [Kebijakan Privasi]({$host}/kebijakan-privasi)\n"
+            ."- [Syarat & Ketentuan]({$host}/syarat-ketentuan)\n";
     }
 
     public function sitemap(Request $request): Response

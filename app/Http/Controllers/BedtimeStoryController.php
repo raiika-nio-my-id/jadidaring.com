@@ -7,6 +7,7 @@ use App\Services\BedtimeCache;
 use App\Services\BedtimeImage;
 use App\Services\TenantPath;
 use App\Support\Infinite;
+use App\Support\Seo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -105,18 +106,23 @@ class BedtimeStoryController extends Controller
             ->orderBy('published_at')
             ->first();
 
+        $lang = Seo::language(strip_tags((string) ($story['body'] ?? '')), $story['language'] ?? null);
         $jsonLd = [
             '@context' => 'https://schema.org',
-            '@type' => 'CreativeWork',
+            '@type' => 'ShortStory',
+            '@id' => $url.'#story',
             'headline' => $story['title'],
             'name' => $story['title'],
             'description' => $story['summary'],
-            'inLanguage' => $story['language'] ?: 'en',
+            'inLanguage' => $lang,
+            'genre' => 'Bedtime Story',
+            'audience' => ['@type' => 'PeopleAudience', 'audienceType' => 'Anak-anak dan keluarga', 'suggestedMinAge' => 3],
             'url' => $url,
-            'mainEntityOfPage' => $url,
+            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
             'datePublished' => $wita($story['published_at']),
             'dateModified' => $wita($story['updated_at']),
             'isAccessibleForFree' => true,
+            'wordCount' => Seo::wordCount((string) ($story['body'] ?? '')),
             'author' => [
                 '@type' => 'Person',
                 'name' => $story['author'],
@@ -129,12 +135,15 @@ class BedtimeStoryController extends Controller
                     'height' => 630,
                 ],
             ],
-            'publisher' => NewsController::publisher(),
+            'publisher' => Seo::publisher(),
+            'isPartOf' => ['@type' => 'CollectionPage', '@id' => $base.'/bed-time-stories', 'name' => 'Bed Time Stories'],
+            'speakable' => ['@type' => 'SpeakableSpecification', 'cssSelector' => ['.bedtime-article h1', '.bedtime-body > p:first-child']],
         ];
 
         if (! empty($story['adapter'])) {
             $jsonLd['creditText'] = 'Diceritakan ulang oleh '.$story['adapter'];
-            $jsonLd['isBasedOn'] = $story['author'].(! empty($story['author_origin']) ? ' ('.$story['author_origin'].')' : '');
+            $jsonLd['isBasedOn'] = ['@type' => 'CreativeWork', 'name' => $story['title'], 'author' => ['@type' => 'Person', 'name' => $story['author']]];
+            $jsonLd['contributor'] = ['@type' => 'Person', 'name' => $story['adapter']];
         }
 
         $breadcrumbLd = [
@@ -162,6 +171,7 @@ class BedtimeStoryController extends Controller
             'ogImageAlt' => $story['img']['alt'],
             'jsonLd' => $jsonLd,
             'breadcrumbLd' => $breadcrumbLd,
+            'storyLang' => $lang,
         ])->header('Last-Modified', Carbon::parse($story['updated_at'])->toRfc7231String());
     }
 

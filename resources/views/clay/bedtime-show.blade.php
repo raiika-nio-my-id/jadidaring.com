@@ -40,11 +40,11 @@
             @endif
         </figure>
 
-        @include('clay._tts', ['ttsKind' => 'cerita', 'ttsLang' => $story['language'] ?? 'id'])
+        @include('clay._tts', ['ttsKind' => 'cerita', 'ttsLang' => substr($storyLang ?? ($story['language'] ?? 'id'), 0, 2)])
 
         <div class="news-body bedtime-body" data-tts-body>
             @foreach ($story['paragraphs'] as $p)
-                <p lang="{{ $story['language'] }}">{{ $p }}</p>
+                <p lang="{{ $storyLang ?? $story['language'] }}">{{ $p }}</p>
             @endforeach
         </div>
 

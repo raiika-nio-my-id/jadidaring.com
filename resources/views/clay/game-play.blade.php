@@ -4,17 +4,18 @@
 @section('bodyclass', 'is-game-page')
 
 @push('head')
-    <script type="application/ld+json">{!! json_encode([chr(64).'context' => 'https://schema.org', chr(64).'graph' => [
-        ['@type' => 'VideoGame', '@id' => $canonicalUrl.'#game', 'name' => $game['shortTitle'], 'description' => $game['description'], 'url' => $canonicalUrl,
-            'inLanguage' => 'id-ID', 'genre' => 'Casual', 'gamePlatform' => 'Web browser', 'applicationCategory' => 'Game', 'operatingSystem' => 'Any',
-            'playMode' => 'MultiPlayer', 'isAccessibleForFree' => true,
-            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'IDR'],
-            'publisher' => ['@id' => 'https://jadidaring.com/#org'], 'isPartOf' => ['@id' => 'https://jadidaring.com/#website']],
+    <script type="application/ld+json">{!! \App\Support\Seo::json([chr(64).'context' => 'https://schema.org', chr(64).'graph' => [
+        array_filter(['@type' => 'VideoGame', '@id' => $canonicalUrl.'#game', 'name' => $game['shortTitle'], 'description' => $game['description'], 'url' => $canonicalUrl,
+            'image' => ! empty($gameImage) ? ['@type' => 'ImageObject', 'url' => $gameImage, 'width' => 640, 'height' => 337, 'caption' => 'Cuplikan gameplay '.$game['shortTitle']] : null,
+            'inLanguage' => 'id', 'genre' => 'Casual', 'gamePlatform' => 'Web browser', 'applicationCategory' => 'Game', 'operatingSystem' => 'Web Browser',
+            'playMode' => $playMode ?? 'SinglePlayer', 'isAccessibleForFree' => true,
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'IDR', 'availability' => 'https://schema.org/InStock', 'url' => $canonicalUrl],
+            'publisher' => ['@id' => \App\Support\Seo::orgId()], 'isPartOf' => ['@id' => \App\Support\Seo::siteId()]], fn ($v) => $v !== null),
         ['@type' => 'BreadcrumbList', 'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => 'https://jadidaring.com/'],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Game', 'item' => 'https://jadidaring.com/game'],
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => \App\Support\Seo::base().'/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Game', 'item' => \App\Support\Seo::base().'/game'],
             ['@type' => 'ListItem', 'position' => 3, 'name' => $game['shortTitle'], 'item' => $canonicalUrl]]],
-    ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    ]]) !!}</script>
     <style>
         body.is-game-page { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
         .is-game-page .clay-footer, .is-game-page .clay-bottom-nav { display: none !important; }

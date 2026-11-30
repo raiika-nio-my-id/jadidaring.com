@@ -50,6 +50,7 @@ Route::get('/curhatan/{post}/gambar', [CurhatanController::class, 'image'])->whe
 Route::get('/u/{username}', [CommunityController::class, 'show'])->where('username', '[a-z0-9_]{3,20}')->middleware('throttle:90,1')->name('community.show');
 $cached(Route::get('/syarat-ketentuan', [ClayController::class, 'terms'])->name('clay.terms'));
 $cached(Route::get('/robots.txt', [ClayController::class, 'robots'])->name('clay.robots'));
+$cached(Route::get('/llms.txt', [ClayController::class, 'llms'])->name('clay.llms'));
 $cached(Route::get('/sitemap.xml', [ClayController::class, 'sitemap'])->name('clay.sitemap'));
 
 // Feeds, images, static pages and the contact form.

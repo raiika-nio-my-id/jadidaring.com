@@ -9,6 +9,8 @@ use App\Services\NewsImage;
 use App\Services\TenantPath;
 use App\Support\BadWords;
 use App\Support\Infinite;
+use App\Support\NewsBody;
+use App\Support\Seo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -60,7 +62,7 @@ class NewsController extends Controller
             'relPrev' => $q === '' && ! $popular ? self::pageUrl('/berita', $pg['page'] - 1, $pg['page'] > 1) : null,
             'relNext' => $q === '' && ! $popular ? self::pageUrl('/berita', $pg['page'] + 1, $pg['page'] < $pg['pages']) : null,
             'metaTitle' => 'Berita Terkini Hari Ini: Politik, Saham, Teknologi'.($pg['page'] > 1 ? ' — Halaman '.$pg['page'] : '').' — Jadidaring',
-            'metaDescription' => 'Berita terkini hari ini seputar politik, ekonomi, IHSG & harga emas, game, gempa dan bencana, teknologi, serta kabar baik Indonesia. Setiap berita minimal dua sumber.',
+            'metaDescription' => 'Berita terkini hari ini seputar politik, ekonomi, IHSG & harga emas, game, gempa dan bencana, teknologi, serta kabar baik Indonesia. Setiap berita mencantumkan sumbernya.',
             'canonicalUrl' => 'https://'.TenantPath::host().($popular ? '/berita' : self::pageUrl('/berita', $pg['page'])),
             'topics' => ClayController::TOPICS,
             'articles' => $articles,
@@ -130,12 +132,12 @@ class NewsController extends Controller
             'relNext' => $plain ? self::pageUrl($base, $pg['page'] + 1, $pg['page'] < $pg['pages']) : null,
             'metaTitle' => 'Berita '.$name.' Terbaru Hari Ini'.($pg['page'] > 1 ? ' — Halaman '.$pg['page'] : '').' — Jadidaring',
             'metaDescription' => $topik === 'sosmed'
-                ? 'Tren sosial media hari ini: apa yang sedang ramai dan viral di media sosial Indonesia dan dunia, dirangkum ringkas dengan minimal dua sumber yang bisa diperiksa.'
+                ? 'Tren sosial media hari ini: apa yang sedang ramai dan viral di media sosial Indonesia dan dunia, dirangkum ringkas dengan sumber yang bisa diperiksa.'
                 : ($topik === 'kriminal'
-                    ? 'Berita kriminal dan hukum terbaru hari ini: kasus perundungan, kekerasan, penipuan, korupsi, hingga putusan pengadilan, ditulis ringkas dengan minimal dua sumber yang bisa diperiksa.'
+                    ? 'Berita kriminal dan hukum terbaru hari ini: kasus perundungan, kekerasan, penipuan, korupsi, hingga putusan pengadilan, ditulis ringkas dengan sumber yang bisa diperiksa.'
                     : ($topik === 'ekonomi'
-                    ? 'Berita ekonomi terbaru hari ini: UMR dan UMP, harga sembako dan BBM, pajak, inflasi, dan lapangan kerja, ditulis ringkas dengan minimal dua sumber yang bisa diperiksa.'
-                        : 'Berita '.$name.' terbaru hari ini di Jadidaring, ditulis ringkas dengan minimal dua sumber yang bisa diperiksa.')),
+                    ? 'Berita ekonomi terbaru hari ini: UMR dan UMP, harga sembako dan BBM, pajak, inflasi, dan lapangan kerja, ditulis ringkas dengan sumber yang bisa diperiksa.'
+                        : 'Berita '.$name.' terbaru hari ini di Jadidaring, ditulis ringkas dengan sumber yang bisa diperiksa.')),
             'canonicalUrl' => 'https://'.TenantPath::host().self::pageUrl($base, $pg['page']),
             'currentTopic' => $topik,
             'topicName' => $name,
@@ -200,30 +202,57 @@ class NewsController extends Controller
             'lastModified' => $data['updated_at'],
             'article' => $data,
             'topicName' => ClayController::TOPICS[$data['topic']],
-            'jsonLd' => [
-                '@context' => 'https://schema.org',
-                '@type' => 'NewsArticle',
-                'headline' => $data['title'],
-                'description' => $data['summary'],
-                'mainEntityOfPage' => $url,
-                'datePublished' => $wita($data['published_at']),
-                'dateModified' => $wita($data['updated_at']),
-                'isAccessibleForFree' => true,
-                'image' => [['@type' => 'ImageObject', 'url' => NewsImage::absolute($data['id'], 1200, $data['img']['v']), 'width' => 1200, 'height' => 630]],
-                'articleSection' => ClayController::TOPICS[$data['topic']],
-                'inLanguage' => 'id-ID',
-                'author' => ['@type' => 'Organization', 'name' => 'Redaksi Jaring', 'url' => 'https://'.TenantPath::host().'/redaksi'],
-                'publisher' => self::publisher(),
-                'citation' => array_map(fn (array $s): string => $s['url'], $data['sources']),
-            ],
+            'jsonLd' => self::articleLd($data, $url, $wita, $topicName),
         ])->header('Last-Modified', Carbon::parse($data['updated_at'])->toRfc7231String());
     }
 
     /** @return array<string, mixed> */
     public static function publisher(): array
     {
-        return ['@type' => 'Organization', 'name' => 'Jadidaring', 'url' => 'https://'.TenantPath::host().'/',
-            'logo' => ['@type' => 'ImageObject', 'url' => 'https://'.TenantPath::host().'/marketing/images/logo-512.png', 'width' => 512, 'height' => 512]];
+        return Seo::publisher();
+    }
+
+    /**
+     * NewsArticle for answer engines: speakable parts (headline, lead, "Poin penting" when the body has it),
+     * the real cited sources, section/keywords and word count of what is actually on the page.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private static function articleLd(array $data, string $url, callable $wita, string $topicName): array
+    {
+        $bodyHtml = NewsBody::render($data['paragraphs']);
+        $hasKeyPoints = str_contains($bodyHtml, 'class="news-keypoints"');
+        $sources = array_values(array_filter((array) $data['sources'], fn ($s): bool => is_array($s) && ! empty($s['url'])));
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'NewsArticle',
+            '@id' => $url.'#article',
+            'headline' => $data['title'],
+            'description' => $data['summary'],
+            'url' => $url,
+            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
+            'datePublished' => $wita($data['published_at']),
+            'dateModified' => $wita($data['updated_at']),
+            'isAccessibleForFree' => true,
+            'image' => [['@type' => 'ImageObject', 'url' => NewsImage::absolute($data['id'], 1200, $data['img']['v']), 'width' => 1200, 'height' => 630]],
+            'articleSection' => $topicName,
+            'keywords' => [$topicName, 'Berita '.$topicName, 'berita terkini', 'Indonesia'],
+            'about' => ['@type' => 'Thing', 'name' => $topicName],
+            'inLanguage' => 'id-ID',
+            'wordCount' => Seo::wordCount($data['summary'].' '.$bodyHtml),
+            'author' => Seo::newsDesk(),
+            'publisher' => Seo::publisher(),
+            'isPartOf' => ['@id' => Seo::siteId()],
+            'speakable' => ['@type' => 'SpeakableSpecification', 'cssSelector' => array_values(array_filter([
+                '.news-article h1', '.news-lead', $hasKeyPoints ? '.news-keypoints' : null,
+            ]))],
+            'citation' => array_map(fn (array $s): array => array_filter([
+                '@type' => 'CreativeWork', 'url' => (string) $s['url'], 'name' => isset($s['title']) ? (string) $s['title'] : null,
+                'publisher' => ! empty($s['domain']) ? ['@type' => 'Organization', 'name' => (string) $s['domain']] : null,
+            ]), $sources),
+        ];
     }
 
     public function comments(string $topik, string $slug): JsonResponse

@@ -114,7 +114,7 @@ class BedtimeStoriesTest extends TestCase
         $foundCreative = false;
         foreach ($matches[1] as $raw) {
             $j = json_decode($raw, true);
-            if (is_array($j) && ($j['@type'] ?? null) === 'CreativeWork') {
+            if (is_array($j) && ($j['@type'] ?? null) === 'ShortStory') {
                 $foundCreative = true;
                 $this->assertSame('https://schema.org', $j['@context']);
                 $this->assertSame('The Lion and the Mouse', $j['name']);
@@ -122,7 +122,7 @@ class BedtimeStoriesTest extends TestCase
                 $this->assertStringContainsString('Dongeng Anak Kecil', $j['creditText'] ?? '');
             }
         }
-        $this->assertTrue($foundCreative, 'CreativeWork JSON-LD not found');
+        $this->assertTrue($foundCreative, 'ShortStory JSON-LD not found');
     }
 
     public function test_show_links_to_the_previous_and_next_story_by_date(): void

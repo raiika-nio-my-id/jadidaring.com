@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\CompanyProfile;
+use App\Services\GameAnalytics;
 use App\Services\GameHub;
 use App\Services\GameHubCatalog;
+use App\Services\GameMasterKey;
 use App\Services\GitGames;
 use App\Services\JaRingMark;
 use App\Services\LegalNoticeInjector;
 use App\Services\MembersOnlyGames;
 use App\Services\PlayerNameBridge;
+use App\Services\Realtime;
 use App\Services\RealtimeBridge;
 use App\Services\SeoInjector;
 use App\Services\TenantPath;
@@ -37,7 +40,7 @@ class TenantController extends Controller
             $html = $catalog->apply($html, $request);
         }
 
-        $html = TenantPath::rewriteHtml(\App\Services\GameMasterKey::scrub((string) $html), $profile->subdomain);
+        $html = TenantPath::rewriteHtml(GameMasterKey::scrub((string) $html), $profile->subdomain);
         $html = $profile->hide_footer
             ? $html
             : $legalInjector->inject($html, $this->termsUrl($request, $profile));
@@ -66,7 +69,7 @@ class TenantController extends Controller
     public function showOwnHost(Request $request, LegalNoticeInjector $legalInjector, SeoInjector $seoInjector): Response
     {
         $profile = $this->ownHostProfile($request);
-        $html = \App\Services\GameMasterKey::scrub((string) $profile->html);
+        $html = GameMasterKey::scrub((string) $profile->html);
         $html = $profile->hide_footer ? $html : $legalInjector->inject($html, TenantPath::termsUrl($request, $profile->subdomain));
         $html = $seoInjector->inject($html, (string) TenantPath::ownHostUrl($profile->subdomain));
         $this->trackVisit($profile, $request);
@@ -141,8 +144,13 @@ class TenantController extends Controller
     private function gitGameShell(Request $request, CompanyProfile $profile): Response
     {
         $slug = $profile->subdomain;
-        $meta = GitGames::meta(GitGames::html($slug));
+        $gameHtml = GitGames::html($slug);
+        $meta = GitGames::meta($gameHtml);
         $canonical = rtrim(TenantPath::gameHomeUrl($request, $slug), '/');
+        // Real gameplay screenshot (public/images/games/{slug}.webp, 640x337) for rich results and link previews.
+        $preview = public_path('images/games/'.$slug.'.webp');
+        $image = is_file($preview) ? 'https://'.TenantPath::host().'/images/games/'.$slug.'.webp?v='.filemtime($preview) : null;
+        $multiplayer = in_array($slug, Realtime::games(), true) || str_contains($gameHtml, 'api/game');
         $query = $request->getQueryString();
         $this->trackVisit($profile, $request);
 
@@ -154,6 +162,12 @@ class TenantController extends Controller
             'metaTitle' => $meta['title'] !== '' ? $meta['title'] : 'Jadidaring',
             'metaDescription' => $meta['description'],
             'canonicalUrl' => $canonical,
+            'gameImage' => $image,
+            'ogImage' => $image,
+            'ogImageWidth' => 640,
+            'ogImageHeight' => 337,
+            'ogImageAlt' => $image !== null ? 'Cuplikan gameplay '.$meta['shortTitle'] : null,
+            'playMode' => $multiplayer ? 'MultiPlayer' : 'SinglePlayer',
         ], 200, [
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
@@ -185,7 +199,7 @@ class TenantController extends Controller
     private function gameDocument(Request $request, CompanyProfile $profile, string $source, bool $framed): string
     {
         $slug = $profile->subdomain;
-        $html = TenantPath::rewriteHtml(\App\Services\GameMasterKey::scrub($source), $slug);
+        $html = TenantPath::rewriteHtml(GameMasterKey::scrub($source), $slug);
         $html = $profile->hide_footer
             ? $html
             : app(LegalNoticeInjector::class)->inject($html, TenantPath::gameTermsUrl($request, $slug));
@@ -195,7 +209,7 @@ class TenantController extends Controller
         $html = $seo->normalizeGame($html);
         $html = app(PlayerNameBridge::class)->inject($html, MembersOnlyGames::user());
         $html = app(RealtimeBridge::class)->inject($html, $slug);
-        $html = $framed ? GitGames::frame($html, $slug) : app(\App\Services\GameAnalytics::class)->inject($html, $slug);
+        $html = $framed ? GitGames::frame($html, $slug) : app(GameAnalytics::class)->inject($html, $slug);
 
         if (MembersOnlyGames::applies($slug) && ! MembersOnlyGames::allows($request)) {
             $banner = MembersOnlyGames::banner('/masuk');

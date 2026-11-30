@@ -4,7 +4,7 @@
 @endphp
         <div class="clay-section__header">
             <div>
-                <h1 class="clay-section__title">Katalog Game Daring</h1>
+                <{{ $headingTag ?? 'h1' }} class="clay-section__title">Katalog Game Daring</{{ $headingTag ?? 'h1' }}>
                 <p style="color: var(--clay-ink-2); font-size: 15px; margin-top: 4px;">Mainkan aneka permainan peramban langsung tanpa instalasi.</p>
             </div>
 

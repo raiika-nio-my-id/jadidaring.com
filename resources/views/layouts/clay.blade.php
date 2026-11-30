@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $metaTitle ?? 'Jadidaring' }}</title>
-    <meta name="description" content="{{ $metaDescription ?? 'Platform game web, berita, dan komunitas digital Indonesia yang seru dan ringan.' }}">
+    <title>{{ \App\Support\Seo::title($metaTitle ?? null) }}</title>
+    <meta name="description" content="{{ \App\Support\Seo::description($metaDescription ?? 'Platform game web, berita, dan komunitas digital Indonesia yang seru dan ringan.') }}">
     @if(!empty($noindex))
     <meta name="robots" content="noindex,nofollow">
     @else
@@ -22,8 +22,8 @@
     @isset($ogImage)
         @if($ogImage)
     <meta property="og:image" content="{{ $ogImage }}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:image:width" content="{{ $ogImageWidth ?? 1200 }}">
+    <meta property="og:image:height" content="{{ $ogImageHeight ?? 630 }}">
     @if(!empty($ogImageType))<meta property="og:image:type" content="{{ $ogImageType }}">@endif
     @if(!empty($ogImageAlt))<meta property="og:image:alt" content="{{ $ogImageAlt }}">
     <meta name="twitter:image:alt" content="{{ $ogImageAlt }}">@endif
@@ -46,14 +46,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Jadidaring">
     <link rel="alternate" type="application/rss+xml" title="Berita Jadidaring" href="/berita/rss.xml">
-    <script type="application/ld+json">{!! json_encode([chr(64).'context' => 'https://schema.org', chr(64).'graph' => [
-        ['@type' => 'WebSite', '@id' => 'https://jadidaring.com/#website', 'name' => 'Jadidaring', 'url' => 'https://jadidaring.com/', 'inLanguage' => 'id-ID',
-            'publisher' => ['@id' => 'https://jadidaring.com/#org'],
-            'potentialAction' => ['@type' => 'SearchAction', 'target' => ['@type' => 'EntryPoint', 'urlTemplate' => 'https://jadidaring.com/berita?q={search_term_string}'], 'query-input' => 'required name=search_term_string']],
-        ['@type' => 'Organization', '@id' => 'https://jadidaring.com/#org', 'name' => 'Jadidaring', 'url' => 'https://jadidaring.com/',
-            'logo' => ['@type' => 'ImageObject', 'url' => 'https://jadidaring.com/marketing/images/logo-512.png', 'width' => 512, 'height' => 512],
-            'sameAs' => ['https://www.instagram.com/jadidaringnews/']],
-    ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\Seo::json([chr(64).'context' => 'https://schema.org', chr(64).'graph' => [\App\Support\Seo::website(), \App\Support\Seo::organization()]]) !!}</script>
     @include('partials.favicons')
 
     <link rel="preload" as="font" type="font/woff2" href="{{ \App\Support\AssetUrl::to('fonts/nunito-latin.woff2') }}" crossorigin>
@@ -185,10 +178,10 @@
 
     @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed'))
     {{-- Static parts of the nav targets, rendered from the same partials as the real pages; jd-vt.js clones one into the skeleton overlay so only the listing is skeleton. --}}
-    <template id="jd-sk-berita"><div class="clay-section"><div><div class="clay-section__header"><h1 class="clay-section__title">Berita Terkini</h1></div></div>@include('clay._berita-controls', ['q' => '', 'popular' => false, 'currentTopic' => null, 'topics' => \App\Http\Controllers\ClayController::TOPICS])<div class="news-grid" data-sk></div></div></template>
-    <template id="jd-sk-bedtime"><div class="clay-section"><div><div class="clay-section__header"><h1 class="clay-section__title">Bed Time Stories</h1><p class="clay-section__subtitle" style="flex-basis:100%;margin-top:0;color:var(--clay-ink-2);font-size:1.05rem;">Dongeng klasik pengantar tidur dari penulis aslinya, diceritakan ulang oleh Dongeng Anak Kecil.</p></div></div><div class="news-grid" data-sk></div></div></template>
-    <template id="jd-sk-game"><div class="clay-section">@include('clay._game-head', ['sort' => 'views'])<div class="game-grid" data-sk></div></div></template>
-    <template id="jd-sk-komunitas"><div class="clay-section ch-page">@include('clay._komunitas-feed-head')@include('clay._komunitas-tabs', ['tab' => 'terbaru'])@auth<a class="ch-cta" href="#" tabindex="-1"><span aria-hidden="true">✏️</span> Lagi mikirin apa? Tulis di profilmu</a>@endauth<div class="ch-list ch-list--feed" data-sk></div></div></template>
+    <template id="jd-sk-berita"><div class="clay-section"><div><div class="clay-section__header"><div class="clay-section__title">Berita Terkini</div></div></div>@include('clay._berita-controls', ['q' => '', 'popular' => false, 'currentTopic' => null, 'topics' => \App\Http\Controllers\ClayController::TOPICS])<div class="news-grid" data-sk></div></div></template>
+    <template id="jd-sk-bedtime"><div class="clay-section"><div><div class="clay-section__header"><div class="clay-section__title">Bed Time Stories</div><p class="clay-section__subtitle" style="flex-basis:100%;margin-top:0;color:var(--clay-ink-2);font-size:1.05rem;">Dongeng klasik pengantar tidur dari penulis aslinya, diceritakan ulang oleh Dongeng Anak Kecil.</p></div></div><div class="news-grid" data-sk></div></div></template>
+    <template id="jd-sk-game"><div class="clay-section">@include('clay._game-head', ['sort' => 'views', 'headingTag' => 'div'])<div class="game-grid" data-sk></div></div></template>
+    <template id="jd-sk-komunitas"><div class="clay-section ch-page">@include('clay._komunitas-feed-head', ['headingTag' => 'div'])@include('clay._komunitas-tabs', ['tab' => 'terbaru'])@auth<a class="ch-cta" href="#" tabindex="-1"><span aria-hidden="true">✏️</span> Lagi mikirin apa? Tulis di profilmu</a>@endauth<div class="ch-list ch-list--feed" data-sk></div></div></template>
     @auth<template id="jd-sk-profil"><div class="member-page">@include('clay._profile-bar', ['isOwner' => true])<div data-sk></div></div></template>@endauth
     @endunless
     @include('partials.ga4-consent')

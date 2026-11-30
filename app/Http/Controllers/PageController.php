@@ -18,7 +18,7 @@ class PageController extends Controller
     /** path => last edited date (real content dates, used by the sitemap). */
     public const PAGES = [
         'tentang' => '2026-11-26',
-        'kebijakan-redaksi' => '2026-11-26',
+        'kebijakan-redaksi' => '2026-11-30',
         'kebijakan-privasi' => '2026-11-19',
         'kontak' => '2026-11-26',
         'redaksi' => '2026-11-26',
@@ -32,7 +32,7 @@ class PageController extends Controller
 
     public function redaksi(): View
     {
-        return $this->page('redaksi', 'Kebijakan Redaksi', 'Kebijakan redaksi Jadidaring: aturan sumber minimal dua media independen, koreksi, dan keterbukaan soal penulisan berbantuan AI.');
+        return $this->page('redaksi', 'Kebijakan Redaksi', 'Kebijakan redaksi Jadidaring: aturan sumber yang bisa diperiksa, koreksi, dan keterbukaan soal penulisan berbantuan AI.');
     }
 
     public function privasi(): View
