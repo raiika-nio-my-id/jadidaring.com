@@ -1,1 +1,1277 @@
-!function(a){"use strict";const t=["Budi Santoso","Agus Wijaya","Rudi Hartono","Dedi Kurniawan","Andi Pratama","Fajar Nugroho","Hendra Saputra","Yusuf Maulana","Rizki Firmansyah","Bagus Setiawan","Eko Prasetyo","Tono Rahayu"],e=["Siti Aminah","Dewi Lestari","Rina Marlina","Ayu Puspita","Fitri Handayani","Nurul Aulia","Maya Sari","Lina Wulandari","Putri Anggraini","Anisa Rahma","Kartika Dewi","Yuli Astuti"],n=["Pocong Kawin","Kuntilanak Pasar","Genderuwo Kasir","Tuyul Member","Sundel Bolong","Wewe Gombel","Leak Minimarket","Hantu Kulkas"],i=[{id:"indomie",icon:"🍜",name:"Indomie",price:3500},{id:"tehbotol",icon:"🧋",name:"Teh Botol",price:5e3},{id:"chitato",icon:"🥔",name:"Chitato",price:1e4},{id:"beras",icon:"🍚",name:"Beras 1kg",price:15e3},{id:"sabun",icon:"🧼",name:"Sabun",price:8e3},{id:"rokok",icon:"🚬",name:"Rokok",price:25e3},{id:"susu",icon:"🥛",name:"Susu UHT",price:12e3},{id:"air",icon:"💧",name:"Air mineral",price:3e3}],o=[{id:"tanah",icon:"🪦",name:"Tanah kuburan",price:0,weird:!0},{id:"kepala",icon:"🐔",name:"Kepala ayam hidup",price:0,weird:!0},{id:"dupa",icon:"🕯️",name:"Dupa aneh",price:0,weird:!0},{id:"kuku",icon:"💅",name:"Kuku panjang",price:0,weird:!0}],s=[{id:"nama_ktp",label:"Nama KTP aneh",tip:"Nama di KTP beda dengan nama yang dia sebut / nama hantu.",look:'Bandingkan ucapan "Saya Pak/Bu …" dengan Nama di KTP.'},{id:"tgl_lahir",label:"Tgl lahir aneh",tip:"Tanggal lahir mustahil (31 Februari, tahun 1899 atau 3025).",look:"Baris Tgl lahir di KTP."},{id:"gender_ktp",label:"Gender KTP salah",tip:'Dia memperkenalkan diri "Pak" tapi KTP PEREMPUAN, atau "Bu" tapi KTP LAKI-LAKI.',look:"Sapaan (Pak/Bu) vs baris JK di KTP."},{id:"status_ktp",label:"Status KTP aneh",tip:"Status bukan BELUM KAWIN / KAWIN / CERAI HIDUP (mis. HANTU, POCONG, —).",look:"Baris Status di KTP."},{id:"foto_wajah",label:"Foto ≠ wajah",tip:"Foto KTP beda warna rambut/kulit/baju dengan orangnya.",look:'Foto KTP vs gambar pelanggan + baris "Foto KTP".'},{id:"uang_palsu",label:"Uang palsu",tip:"Uang tanpa benang pengaman / gambar luntur. Tolak uangnya.",look:'Baris Uang (tunai). Di panel bayar: tombol "Tolak uang".'},{id:"kaki_melayang",label:"Kaki melayang",tip:"Kaki tidak napak lantai.",look:"Gambar pelanggan + baris Kaki."},{id:"bayangan_hilang",label:"Tanpa bayangan",tip:"Tidak ada bayangan di lantai.",look:"Bawah kaki di gambar + baris Bayangan."},{id:"mata_merah",label:"Mata merah",tip:"Mata menyala merah.",look:"Wajah di gambar + baris Mata."},{id:"pantulan_hilang",label:"Tanpa pantulan",tip:"Kaca kulkas tidak memantulkan dia.",look:"Strip kaca kanan gambar + baris Pantulan."},{id:"keranjang_aneh",label:"Keranjang aneh",tip:"Ada barang yang tidak dijual (tanah kuburan, dupa…).",look:"Baris Keranjang."},{id:"jam_mundur",label:"Jam mundur",tip:"Jam toko berjalan mundur selama dia di toko.",look:"Jam di HUD (⏪) + baris Jam toko."},{id:"suhu_dingin",label:"Suhu dingin",tip:"Udara mendadak dingin di dekatnya (takut naik).",look:'Judul panel "UDARA DINGIN" + baris Suhu.'},{id:"harga_aneh",label:"Harga coret aneh",tip:"Label harga dicoret jadi angka aneh (Rp666…). Kalau QRIS, nominal diterima jadi beda.",look:"Baris Keranjang (label coret) + QRIS Diterima vs Harus bayar."},{id:"pocong_wrap",folk:1,lk:"pocong",ln:"body",w:"TERBUNGKUS kain kafan, jalan melompat",label:"Pocong",tip:"Badan terbalut kain pucat, ada ikatan di ubun-ubun, jalannya melompat.",look:"Kain & lompatan di gambar + baris Postur."},{id:"kunti_hair",folk:1,lk:"kunti",ln:"voice",w:'TERTAWA melengking "hihihi"',label:"Kuntilanak",tip:"Rambut panjang menutupi wajah, tawanya melengking.",look:"Wajah tertutup rambut di gambar + baris Suara."},{id:"genderuwo_bulk",folk:1,lk:"besar",ln:"body",w:"RAKSASA, bayangan kebesaran",label:"Genderuwo",tip:"Badan kebesaran & gelap, sapaannya berat menggeram.",look:"Ukuran badan + bayangan di gambar + baris Postur."},{id:"tuyul_coin",folk:1,lk:"tuyul",ln:"body",w:"SEUKURAN ANAK, koin lengket",label:"Tuyul",tip:"Seukuran anak, kepala plontos, bayar koin lengket; barang di rak hilang sebelum dia antri.",look:"Ukuran badan di gambar + baris Postur + rak berkurang."},{id:"ktp_foto_glitch",folk:1,ln:"photo",w:"foto BERKEDIP / glitch",label:"Foto KTP glitch",tip:"Pas-foto KTP berkedip dan bergaris seperti sinyal rusak.",look:"Foto KTP (garis glitch) + baris Foto KTP."},{id:"qris_ghost",folk:1,ln:"money",w:"LED EDC MERAH berkedip",label:"QRIS hantu",tip:"Lampu EDC merah berkedip; Diterima ≠ total keranjang. Tekan Nominal salah / Tolak.",look:"Baris Bayar + LED EDC + QRIS Diterima vs Harus bayar."},{id:"uang_basah",folk:1,ln:"money",w:"uang BASAH, pita warna salah, seri 000000",label:"Uang basah",tip:"Uang basah dingin, pita warna salah, nomor seri mustahil. Tolak uangnya.",look:"Baris Uang (tunai). Di panel bayar: Tolak uang."},{id:"sku_salah_harga",folk:1,ln:"claim",w:"BEDA dengan layar kasir",label:"Total diucap salah",tip:"Total yang dia sebut tidak sama dengan total di kasir.",look:'Baris "Dia sebut total".'},{id:"pocong_malam",folk:1,malam:1,lk:"pocong",ln:"smell",w:"MELATI busuk + tanah kubur",label:"Pocong Malam",tip:"Malam Anomali: kain kafan + bau melati busuk.",look:"Kain di gambar + baris Bau."},{id:"kunti_malam",folk:1,malam:1,lk:"kunti",ln:"smell",w:"KAMBOJA menyengat",label:"Kunti Malam",tip:"Malam Anomali: rambut menutup wajah + wangi bunga kamboja.",look:"Rambut di wajah + baris Bau."},{id:"genderuwo_malam",folk:1,malam:1,lk:"besar",ln:"smell",w:"KEMENYAN pekat",label:"Genderuwo Malam",tip:"Malam Anomali: badan raksasa + bau kemenyan.",look:"Ukuran badan + baris Bau."},{id:"tuyul_malam",folk:1,malam:1,lk:"tuyul",ln:"smell",w:"KOIN BASI & lumpur",label:"Tuyul Malam",tip:"Malam Anomali: seukuran anak + bau koin basi.",look:"Ukuran badan + baris Bau."}],r=s.filter(a=>a.folk),l=a=>s.find(t=>t.id===a)||{},u=["uang_palsu","uang_basah"];function c(a){return a.isTut?"":a.won?a.folkMissed>=2?"dipanggil":a.missed||a.falseReject?a.rep<60||a.missed>=3?"disegel":"kasir":"bersih":"takut"===a.loseWhy?"dipanggil":"tutup"}const k=["BELUM KAWIN","KAWIN","CERAI HIDUP"],p=[2e4,5e4,1e5],d=[500,1e3,2e3,5e3,1e4,2e4,5e4],h=[666,13,4444,1],g=(a,t,e)=>a<t?t:a>e?e:a;function f(a){let t=a>>>0||1;return()=>{t=t+1831565813>>>0;let a=t;return a=Math.imul(a^a>>>15,1|a),a^=a+Math.imul(a^a>>>7,61|a),((a^a>>>14)>>>0)/4294967296}}function m(a,t){return t[a()*t.length|0]}function b(a){return"Rp"+Math.round(a).toLocaleString("id-ID")}const y=(a,t,e,n,i,o,s)=>({n:a,key:t,label:e,ghostRate:n,anomalies:i,cap:o,gap:s}),v={latihan:{label:"Latihan",customers:6,ghostRate:.35,anomalies:[1,1],soft:!0,clockStart:21,clockEnd:23,patience:90,tip:!0,acts:[y(6,"latihan","Latihan",.35,[1,1],3,[4,7])]},biasa:{label:"Shift Biasa",customers:32,ghostRate:.4,anomalies:[1,2],soft:!1,clockStart:22,clockEnd:30,patience:60,tip:!1,acts:[y(8,"buka","Buka",.3,[1,1],2,[3,5]),y(9,"ramai","Ramai",.38,[1,2],3,[1.5,3.5]),y(9,"spike","Anomali Spike",.55,[1,2],3,[2,4]),y(6,"tutup","Tutup",.45,[2,2],2,[3,5])]},malam:{label:"Malam Anomali",customers:33,ghostRate:.58,anomalies:[1,3],soft:!1,clockStart:23,clockEnd:30,patience:45,tip:!1,acts:[y(7,"buka","Buka",.45,[1,2],2,[3,5]),y(10,"ramai","Ramai",.55,[1,3],3,[1.2,3]),y(10,"spike","Anomali Spike",.7,[2,3],3,[1.5,3.5]),y(6,"tutup","Tutup",.6,[2,3],2,[2.5,4.5])]},tut:{label:"Tutorial",customers:5,ghostRate:0,anomalies:[1,1],soft:!0,restockEvery:99,clockStart:21,tip:!0}},T={A:{ghost:!1,gender:"L",pay:"cash",basket:["beras","indomie"],bill:2e4},B:{ghost:!0,anomalies:["kaki_melayang"],pay:"qris"},C:{ghost:!1,gender:"P",pay:"qris",basket:["susu","air"]},D:{ghost:!0,anomalies:["harga_aneh"],pay:"qris",basket:["chitato","tehbotol"]},E:{ghost:!0,anomalies:["gender_ktp"],pay:"cash",basket:["sabun"]}},w=[{id:"move",ok:"moved",text:"Pelajaran 1 · Gerak: geser joystick kiri (atau WASD) untuk jalan di toko."},{id:"restock",ok:"restocked",text:"Pelajaran 2 · Restok: jalan ke rak yang ada label KOSONG (atau ketuk raknya). Di depan rak tekan 📦 Restok → pilih produk (mis. Teh Botol) → ketuk tiap slot kosong ＋ → Selesai restok."},{id:"inspect",cust:"A",ok:"passHuman",text:"Pelajaran 3 · Inspeksi di kasir: tunggu pelanggan antri, berdiri di depan meja kasir lalu tekan 🔍 Periksa (atau ketuk pelanggan antrian depan). Sapaan cocok dengan KTP, semua baris normal → tekan ✓ Loloskan."},{id:"cash",ok:"paidHuman",text:'Pelajaran 4 · Tunai: tekan pecahan (ada Rp500) sampai "Kembalian kamu" = kembalian yang benar, lalu Serahkan. Salah? Panel tetap terbuka — tekan Reset lalu coba lagi. Ragu? ← Cek lagi kembali ke inspeksi (tanda tetap), bisa Tolak.'},{id:"reject",cust:"B",ok:"caught",text:'Pelajaran 5 · Anomali: pelanggan ini KAKI MELAYANG. Tandai chip "Kaki melayang" (bonus skor) lalu ✖ Tolak (Hantu).'},{id:"meters",ok:"ack",auto:9,text:'Pelajaran 6 · Meter (kiri atas): TAKUT naik kalau hantu lolos / dekat hantu dingin — 100 = kamu kabur (gagal). REPUTASI turun kalau salah tolak / rak kosong — 0 = toko tutup. Tekan "Mengerti".'},{id:"qris",cust:"C",ok:"paidHuman",text:'Pelajaran 7 · QRIS: periksa & loloskan. Di panel QRIS bandingkan "Harus bayar" vs "Diterima EDC". Sama → ✓ Konfirmasi QRIS.'},{id:"qrisWrong",cust:"D",ok:"caught",text:'Pelajaran 8 · Nominal salah: label harga di keranjang dicoret aneh. Tolak saat inspeksi, ATAU loloskan lalu di QRIS lihat "Diterima" ≠ "Harus bayar" → tekan Nominal salah.'},{id:"gender",cust:"E",ok:"caught",text:'Pelajaran 9 · Gender KTP: bandingkan sapaan "Saya Pak/Bu …" dengan baris JK di KTP. Tidak cocok → ✖ Tolak (Hantu).'},{id:"end",ok:"win",text:"Selesai! Semua pelanggan dilayani = shift berakhir."}],S=a=>i.find(t=>t.id===a);function A(a){let t=2166136261;for(let e=0;e<a.length;e++)t^=a.charCodeAt(e),t=Math.imul(t,16777619);return t>>>0}const P={foot:["sneaker","sandal","boots"],bottom:["rok","jeans","pendek","olahraga"],top:["olahraga","bikini","kemeja","polisi"],hair:["panjang","lurus","keriting","botak","hijab"],glasses:["none","hitam","kotak","bulat"],mask:["off","on"]},M=["#7a3a5a","#2f4f7a","#5a6a3a","#c9a27a","#3a2a40","#a04a3a"];function x(a,t){return t[a()*t.length|0]}const K={panjang:["gondrong","panjang"],lurus:["cepak","bob"],keriting:["ikal","ikal"],botak:["botak"],hijab:["hijab","hijab"]};function j(a,t,e){const n="P"===a.gender;return!(("rok"===e||"bikini"===e||"hijab"===e)&&!n||"botak"===e&&n)}function R(a){return[a.foot,a.bottom,a.top,a.hair,a.glasses,a.mask].join("|")}function I(a,r,c,d,g){const b=d?!!d.ghost:a()<r.ghostRate,y=d&&d.gender?d.gender:a()<.5?"L":"P",v=m(a,"L"===y?t:e),T=function(a,t){return{skin:m(a,["#c68a5a","#a86c43","#d49a6a","#8c5634","#e0b090"]),hair:m(a,["#1a1210","#3a2418","#5a3a20","#0d0d0d","#6a4a30"]),shirt:m(a,["#2f6fb8","#c0392b","#2e8b57","#e67e22","#6d3fa0","#1f2a44","#ffffff","#f2c14e"]),gender:t,hat:a()<.2}}(a,y),w=Object.assign({},T),K=[];let j=v,R="",I=m(a,k),_=y;const D=18+(40*a()|0),B=2026-D,E=1+(12*a()|0),U=1+(28*a()|0);R=String(U).padStart(2,"0")+"-"+String(E).padStart(2,"0")+"-"+B;const N=v.split(" ")[0];let L="",G=!1,q=!1,C=!1,H=!1,O=!1,F=!1,W=!1,Q=!1,J=[];if(d&&d.basket)J=d.basket.map(S);else{const t=1+(3*a()|0);for(let e=0;e<t;e++)J.push(m(a,i))}if(b){if(d&&d.anomalies)d.anomalies.forEach(a=>K.push(a));else{const t=r.anomalies[0]+(a()*(r.anomalies[1]-r.anomalies[0]+1)|0),e=s.filter(a=>!a.malam||"malam"===g).map(a=>a.id);for(let t=e.length-1;t>0;t--){const n=a()*(t+1)|0,i=e[t];e[t]=e[n],e[n]=i}for(const a of e){if(K.length>=t)break;("qris_ghost"===a||K.includes("qris_ghost"))&&(u.includes(a)||K.some(a=>u.includes(a)))||K.push(a)}}K.forEach(t=>{"nama_ktp"===t&&(j=m(a,n)),"tgl_lahir"===t&&(R=a()<.5?"31-02-1899":"01-01-3025"),"gender_ktp"===t&&(_="L"===y?"P":"L"),"status_ktp"===t&&(I=m(a,["HANTU","—","MENINGGAL","POCONG"])),"ktp_foto_glitch"===t&&(w.glitch=!0),"foto_wajah"===t&&(w.hair="#0ff",w.shirt="#111",w.skin="#6a2030",w.wrong=!0),"uang_palsu"===t&&(O=!0),"kaki_melayang"===t&&(G=!0),"bayangan_hilang"===t&&(q=!0),"mata_merah"===t&&(C=!0),"pantulan_hilang"===t&&(H=!0),"keranjang_aneh"===t&&(J=[m(a,o),J[0]||m(a,i)]),"jam_mundur"===t&&(W=!0),"suhu_dingin"===t&&(F=!0),"harga_aneh"===t&&(Q=!0)}),K.forEach(a=>{const t=l(a);t.lk&&!L&&(L=t.lk)})}const Y=J.map(a=>({id:a.id,icon:a.icon,name:a.name,price:a.price,weird:!!a.weird,tag:null}));if(Q){const t=Y.find(a=>!a.weird);t&&(t.tag=m(a,h))}const z=J.reduce((a,t)=>a+(t.price||0),0);let $=d&&d.pay?d.pay:a()<.55?"cash":"qris";const V=a=>K.includes(a),X=V("uang_basah"),Z=V("qris_ghost");(O||X)&&($="cash"),Z&&($="qris");let aa=0;if("cash"===$){const t=p.filter(a=>a>=z);aa=d&&d.bill?d.bill:t[a()<.7?0:Math.min(1,t.length-1)]}let ta=z;if("qris"===$&&Q){const a=Y.find(a=>null!=a.tag);a&&(ta=z-a.price+a.tag)}Z&&(ta+=6e3);const ea=V("sku_salah_harga")?z+(z>5e3&&1&A(v)?-2500:5e3):z;return T.face=function(a,t,e){const n=f(A(a)),i="P"===t,o=e<30?"muda":e<45?"dewasa":"tua",s=n(),r=i?s<.3?"hijab":s<.55?"panjang":s<.8?"lurus":"keriting":s<("tua"===o?.35:.14)?"botak":s<.55?"lurus":s<.82?"keriting":"panjang",l="lurus"===r?i?"bob":x(n,["cepak","belah","jabrik"]):"panjang"===r?i?x(n,["panjang","kuncir"]):"gondrong":"keriting"===r?"ikal":r,u=x(n,i?["olahraga","bikini","kemeja","kemeja","polisi"]:["olahraga","olahraga","kemeja","kemeja","kemeja","polisi"]);return{band:o,hair:r,cut:l,top:u,bottom:"olahraga"===u&&n()<.6?"olahraga":x(n,i?P.bottom:["jeans","pendek","olahraga"]),foot:"polisi"===u&&n()<.6?"boots":x(n,P.foot),glasses:n()<("tua"===o?.4:.58)?"none":x(n,["hitam","kotak","bulat"]),mask:n()<.22?"on":"off",eye:["bulat","sipit","lebar"][3*n()|0],brow:n()<.5?1.6:2.6,nose:["kecil","mancung","lebar"][3*n()|0],mouth:["senyum","datar","tebal"][3*n()|0],stache:!i&&"muda"!==o&&n()<.5,skirt:4*n()|0,hijabCol:M[n()*M.length|0],tall:.92+.16*n(),wide:.9+.22*n(),blush:i&&n()<.5}}(v+"|"+R+"|"+c+"|"+y,y,D),T.age=D,w.face=T.face,w.age=D,{id:c,isGhost:b,anomalies:K,name:j,spoken:N,sapaan:"L"===y?"Pak":"Bu",dob:R,status:I,ktpGender:_,gender:y,traits:T,photoTraits:w,floatFeet:G,noShadow:q,redEyes:C,noReflect:H,fakeMoney:O,cold:F,clockBack:W,weirdPrice:Q,basket:J,tags:Y,total:z,pay:$,bill:aa,qrisReceived:ta,lk:L,wet:X,qg:Z,claim:ea,thief:"tuyul"===L,glitch:V("ktp_foto_glitch"),folk:K.some(a=>l(a).folk),mm:"malam"===g||K.some(a=>l(a).malam),u:2,v:4,state:"queue",served:!1}}function _(a,t,e){a.tip=t,a.tipT=null==e?4:e,a.tipPh=a.phase}function D(a,t,e,n){a.fx={kind:t,text:e,t:"act"===t?3:1.6},a.tip="",a.tipT=0,n&&(a.flash=.35,a.flashKind=n)}function B(a,t){a.fx&&(a.fx.t-=t,a.fx.t<=0&&(a.fx=null)),a.flash>0&&(a.flash-=t),a.edc&&a.edc.t>0&&(a.edc.t-=t,a.edc.t<=0&&(a.edc.s="idle")),a.drawer>0&&(a.drawer-=t);for(const e of a.shelf)e.fx>0&&(e.fx-=t)}function E(a){return a.isTut?w[a.tutStep]:null}function U(a,t){const e=E(a);e&&"end"!==e.id&&(a.lessons[e.id]=t,a.tutStep++,function(a){const t=E(a);t&&(a.tutStepT=0,t.cust&&(a.tutSpawnAt=a.t+1),"end"===t.id&&(a.lessons.end=!0,ka(a)))}(a))}function N(a,t,e){const n=E(a);if(!n)return;const i=n.cust||("cash"===n.id?"A":null),o=!!e&&!!i&&e.tutKey===i;n.ok!==t||i&&!o?!o||"falseReject"!==t&&"ghostpay"!==t||(a.tutRetry++,a.tutSpawnAt=a.t+1.5,a.fx?(a.fx.text+=" · Pelanggan yang sama datang lagi — coba lagi",a.fx.t=2.8):_(a,"Belum tepat — pelanggan yang sama datang lagi. Coba lagi (atau tekan Lewati).",5)):U(a,!0)}function L(a){const t=E(a);t&&"ack"===t.ok&&U(a,!0)}const G=a=>a.u>.35;function q(a){const t=a.active.filter(a=>!a.served&&"gone"!==a.state&&G(a)),e=t.filter(a=>"queue"===a.state);return(e.length?e:t).sort((a,t)=>(a.qi||0)-(t.qi||0)||a.arrive-t.arrive)[0]||null}const C=[1.1,4.8,3.9,6.1];function H(a){const t=C;return a.px>t[0]&&a.px<t[2]&&a.py>t[1]&&a.py<t[3]}function O(a){const t=q(a);return t&&"queue"===t.state?t:null}const F=[[.3,1,1.2,1.7],[.3,2,1.2,2.7],[5.2,.8,6.8,1.35],[5.2,2,6.8,2.55],[1.4,6.2,3.6,7.1]],W=.26;function Q(a,t){for(const e of F)if(a>e[0]-W&&a<e[2]+W&&t>e[1]-W&&t<e[3]+W)return!0;return!1}const J=[-.7,4.6],Y=[.9,4.6],z=[{at:[5.9,1.75],via:[4.7,1.75],face:-Math.PI/2,what:"rak"},{at:[5.9,3],via:null,face:-Math.PI/2,what:"rak"},{at:[.8,3.15],via:null,face:-Math.PI/2,what:"kulkas"},{at:[6.4,3],via:null,face:-Math.PI/2,what:"rak"},{at:[.8,3.15],via:null,face:-Math.PI/2,what:"kulkas"}];function $(a){return[2.3+a%7*.55,4.45+.5*Math.floor(a/7)]}function V(a,t){const e=f(A("b"+a.id+a.name)),n=z[e()*z.length|0];a.u=J[0],a.v=J[1],a.state="enter",a.browse=n,a.browseT=null!=t?t:3+2.5*e(),a.path=[Y.slice()].concat(n.via?[n.via.slice()]:[],[n.at.slice()]),a.walkPh=0,a.moving=!1,a.facing=0,a.browsed=!1}const X=[{b:[5.2,.8,6.8,1.35],slots:[0,1,2,3],at:[4.72,1.08],name:"Rak atas"},{b:[5.2,2,6.8,2.55],slots:[4,5,6,7],at:[6,2.95],name:"Rak bawah"}],Z=.85;function aa(a,t){const e=t.b,n=Math.max(e[0]-a.px,0,a.px-e[2]),i=Math.max(e[1]-a.py,0,a.py-e[3]);return Math.hypot(n,i)}function ta(a,t){return t.slots.filter(t=>a.shelf[t]&&a.shelf[t].empty).length}function ea(a,t){let e=-1,n=9;return X.forEach((i,o)=>{const s=aa(a,i);if(s>Z||t&&!ta(a,i))return;const r=s-(ta(a,i)?1:0);r<n&&(n=r,e=o)}),e}function na(a){return a.shelf.filter(a=>!a.empty).length}function ia(a){return a.active.filter(a=>!a.served).length}function oa(a){return a.cfg.acts?a.cfg.acts[Math.min(a.actIdx,a.cfg.acts.length-1)]:null}function sa(a){const t=oa(a).gap;return t[0]+a.gr()*(t[1]-t[0])}function ra(a,t,e){let n=0;if(e)for(const i of e){if(n>=t)break;const e=a.shelf.find(a=>!a.empty&&a.product.id===i);e&&(e.empty=!0,n++)}for(let i=a.shelf.length-1;i>=0&&n<t&&!e;i--){const t=a.shelf[(5*i+a.served)%a.shelf.length];t.empty||(t.empty=!0,n++)}return n}function la(a,t){!a.isTut&&a.cfg.acts&&(ra(a,2,t.basket.filter(a=>!a.weird).map(a=>a.id))||ra(a,1))}function ua(a,t,e){t.served=!0,t.state="gone",a.served++,t===a.current&&(a.current=null,a.phase="play",a.markedList=[],a.payGiven=0),a.active=a.active.filter(a=>a!==t),e&&!a.isTut&&(t.state="leave",t.path=[Y.slice(),J.slice()],a.exiting.push(t)),a.over||a.cfg.acts&&(a.nextSpawnAt=Math.max(a.nextSpawnAt,a.t+sa(a)))}function ca(a,t){return a.payMistakes++,a.isTut||(a.rep=g(a.rep-6,0,100),a.score=Math.max(0,a.score-20)),a.ev.push({t:"miss"}),a.current&&"qris"===a.current.pay&&(a.edc={s:"bad",t:1.4}),{done:!1,good:!1,msg:t}}function ka(a){a.over||(a.over=!0,a.won=!0,a.phase="over",a.clockSpan&&(a.clock=a.clockStart+a.clockSpan),a.score+=Math.floor(.5*a.rep)+Math.floor(.25*(100-a.fear))+25*a.caught,a.perfect=!a.isTut&&0===a.missed&&0===a.falseReject&&0===a.payMistakes&&!a.left&&!a.vanished&&a.served>0,a.perfect&&(a.score+=150),a.ev.push({t:a.perfect?"perfect":"win"}),a.ending=c(a))}function pa(a,t){a.over||(a.over=!0,a.won=!1,a.loseWhy=t,a.phase="over",a.ev.push({t:"lose"}),a.ending=c(a))}function da(a){const t=(a.clock%86400+86400)%86400,e=Math.floor(t/3600),n=Math.floor(t%3600/60);return String(e).padStart(2,"0")+":"+String(n).padStart(2,"0")}a.AM={PRODUCTS:i,WEIRD:o,ANOMALIES:s,MODES:v,DENOMS:d,BILLS:p,TUT_STEPS:w,TUT_CUST:T,money:b,create:function(a,t){const e=v[(t=t||{}).mode]?t.mode:"biasa",n=v[e],o=f(a),s="tut"===e,r=function(a,t){const e=[];for(let n=0;n<8;n++){const o=m(a,i);e.push({id:n,product:o,empty:null==t?a()<.15:n<t})}return e}(o,s?3:null),l=[];return s||n.acts.forEach((a,t)=>{for(let n=0;n<a.n;n++){const n=I(o,a,l.length,null,e);n.act=t,l.push(n)}}),function(a){if(a.length<12)return;const t=a=>a.traits.face,e=(a,e,n)=>{t(a)[e]=n,"hair"===e&&(t(a).cut=K[n]["P"===a.gender?1:0])},n=new Set,i=Object.keys(P),o=(a,t)=>i.filter(e=>a[e]!==t[e]).length;a.forEach((e,i)=>{const s=t(e),r=P.glasses.indexOf(s.glasses),l=P.foot.indexOf(s.foot),u=s.mask,c=a.slice(Math.max(0,i-3),i).map(t);for(let a=0;a<24&&(n.has(R(s))||c.some(a=>o(s,a)<2));a++)s.glasses=P.glasses[(r+a+1)%4],s.foot=P.foot[(l+(a+1>>2))%3],s.mask=a>=11?"on"===u?"off":"on":u;n.add(R(s))});for(const n in P)for(const i of P[n]){if(a.some(a=>t(a)[n]===i))continue;const o={};a.forEach(a=>o[t(a)[n]]=(o[t(a)[n]]||0)+1);const s=a.find(e=>o[t(e)[n]]>1&&j(e,0,i)&&!a.some(a=>t(a)[n]===i));s&&e(s,n,i)}}(l),{seed:a,mode:e,cfg:n,r:o,t:0,clock:3600*n.clockStart,px:3.2,py:5.2,pFacing:0,vx:0,vy:0,walked:0,shelf:r,customers:l,idx:0,active:[],total:n.customers,current:null,phase:"play",fear:0,rep:100,score:0,money:0,stockUrge:0,restockDue:!1,milestones:{},served:0,caught:0,missed:0,falseReject:0,correctPass:0,payMistakes:0,tip:"",tipT:0,tut:!!t.tut||n.tip,isTut:s,tutStep:0,lessons:{},tutSpawnAt:-1,tutCust:null,tutStepT:0,tutRetry:0,over:!1,won:!1,perfect:!1,loseWhy:"",payGiven:0,selectedProduct:i[0].id,restockFilled:0,markedList:[],clockSkew:0,flash:0,flashKind:"",shake:0,ev:[],fx:null,tipPh:"play",edc:{s:"idle",t:0},drawer:0,bump:!1,pMoving:!1,pWalk:0,stats:{restocks:0,inspects:0,fills:0},folkCaught:0,folkMissed:0,ending:"",gr:f((1540483477^a)>>>0),actIdx:0,actBreak:null,actDoneAt:-1,nextSpawnAt:1.2,left:0,vanished:0,exiting:[],clockStart:3600*n.clockStart,clockSpan:n.clockEnd?3600*(n.clockEnd-n.clockStart):0,sinceProg:0,lastProg:0,restockWarned:!1,maxInStore:0}},step:function(a,t,e){if(a.over)return;a.t+=t,a.tipT>0&&(a.tipT-=t),a.shake>0&&(a.shake-=t),e||B(a,t);const n=a.active.some(a=>a.clockBack&&!a.served);if(a.clockSkew=n?1:0,function(a,t,e){if(!a.clockSpan)return void(a.clock+=60*t*(e?-2.5:1));const n=Math.min(1,(a.served+(a.current?.5:0))/a.total);n!==a.lastProg?(a.lastProg=n,a.sinceProg=0):a.sinceProg+=t;const i=a.clockSpan/a.total,o=a.clockStart+a.clockSpan*n+Math.min(.45*i,8*a.sinceProg);e?a.clock-=150*t:o>a.clock&&(a.clock+=Math.min(o-a.clock,240*t))}(a,t,n),function(a){if(a.isTut)return void(a.tutSpawnAt>=0&&a.t>=a.tutSpawnAt&&(a.tutSpawnAt=-1,function(a){const t=E(a);if(!t||!t.cust)return;const e=t.cust,n=I(f(31*a.seed+e.charCodeAt(0)),a.cfg,a.customers.length,T[e]);n.tutKey=e,n.arrive=a.t,V(n,1.5),a.customers.push(n),a.active.push(n),a.idx=a.customers.length,a.tutCust=n}(a)));const t=a.cfg.acts;if(a.actBreak){const e=a.actBreak;if("play"===a.phase&&(na(a)===a.shelf.length||a.t>=e.until)){a.actBreak=null,a.nextSpawnAt=a.t+1.2;const e=oa(a);D(a,"act","BABAK "+(a.actIdx+1)+"/"+t.length+" · "+e.label.toUpperCase()+" · "+da(a)+(a.actIdx===t.length-1?" · akhir shift ditentukan sekarang":"")),a.ev.push({t:"act"})}return}if(a.idx>=a.customers.length)return;const e=a.customers[a.idx];if(e.act!==a.actIdx){if(ia(a)||a.current)return void(a.actDoneAt=-1);if(a.actDoneAt<0)return void(a.actDoneAt=a.t);if(a.t-a.actDoneAt<1.8)return;return a.actDoneAt=-1,a.actIdx=e.act,ra(a,a.actIdx>=t.length-1?2:3),a.actBreak={until:a.t+16},D(a,"act","Babak "+a.actIdx+" selesai · RESTOK rak dulu — "+oa(a).label+" segera mulai"),void a.ev.push({t:"restockneed"})}const n=oa(a);if(ia(a)>=n.cap||a.t<a.nextSpawnAt)return;const i=a.customers[a.idx++];i.arrive=a.t,V(i),a.active.push(i),a.nextSpawnAt=a.t+sa(a),a.maxInStore=Math.max(a.maxInStore,ia(a)),a.tut&&0===a.served&&_(a,"Pelanggan datang. Biar dia belanja lalu antri — layani di meja kasir (🔍 Periksa).",5)}(a),a.isTut){a.tutStepT+=t;const e=E(a);e&&e.auto&&a.tutStepT>=e.auto&&L(a)}let i=0;if(a.active.forEach(e=>{e.served||function(a,t,e,n){const i=t.u,o=t.v;if("enter"===t.state||"toQueue"===t.state){const a=t.path[0];if(a){const n=a[0]-t.u,i=a[1]-t.v,o=Math.hypot(n,i);if(o<.05)t.path.shift();else{const a=Math.min(1,1.7*e/o);t.u+=n*a,t.v+=i*a}}t.path.length||("enter"===t.state?(t.state="browse",t.facing=t.browse.face):t.state="queue")}else if("browse"===t.state){if(t.browseT-=e,t.browsed=!0,t.browseT<=0){if(t.thief&&!t.stole&&!a.isTut){t.stole=1;const e=a.shelf.find(a=>!a.empty);e&&(e.empty=!0,e.fx=.7,"play"!==a.phase||a.fx||D(a,"bad","🪙 Barang di rak hilang sendiri…"))}const e=$(n);t.state="toQueue",t.path=(t.browse.via?[t.browse.via.slice()]:[]).concat([e])}}else if("queue"===t.state){const a=$(n);t.u+=(a[0]-t.u)*Math.min(1,1.5*e),t.v+=(a[1]-t.v)*Math.min(1,1.5*e)}const s=t.u-i,r=t.v-o,l=Math.hypot(s,r);t.moving=l>.15*e,t.moving?(t.facing=Math.atan2(r,s),t.walkPh=(t.walkPh||0)+9*l):"queue"===t.state&&(t.facing=Math.PI/4),t.qi=n}(a,e,t,i++)}),function(a,t){for(const e of a.exiting){const a=e.path[0];if(!a){e.state="out";continue}const n=a[0]-e.u,i=a[1]-e.v,o=Math.hypot(n,i);if(o<.05){e.path.shift();continue}const s=Math.min(1,1.9*t/o);e.u+=n*s,e.v+=i*s,e.moving=!0,e.facing=Math.atan2(i,n),e.walkPh=(e.walkPh||0)+o*s*9}a.exiting=a.exiting.filter(a=>"out"!==a.state)}(a,t),function(a,t,e){if(!a.isTut&&a.cfg.patience){"play"!==a.phase&&e&&(t=.5*e);for(const e of a.active.slice())e.served||e===a.current||"queue"!==e.state||(null==e.pat&&(e.pat=a.cfg.patience,e.patMax=a.cfg.patience),e.pat-=t,e.pat>0||(e.isGhost?(a.vanished++,a.fear=g(a.fear+14,0,100),D(a,"bad","👻 "+e.sapaan+" "+e.spoken+" menghilang… tidak diperiksa · takut naik"),a.ev.push({t:"ghostpay"})):(a.left++,a.rep=g(a.rep-(a.cfg.soft?4:"biasa"===a.mode&&0===a.actIdx?6:9),0,100),D(a,"bad","😤 "+e.sapaan+" "+e.spoken+" pergi — kelamaan antri · reputasi turun"),a.ev.push({t:"false"})),ua(a,e,!e.isGhost)))}}(a,t,e),"play"===a.phase){const e=2.4,n=a.px,i=a.py;!function(a,t,e){let n=g(a.px+t,.6,7.2),i=g(a.py+e,.8,7.8),o=!1;Q(n,a.py)&&(n=a.px,o=!0),Q(n,i)&&(i=a.py,o=!0),a.px=n,a.py=i,a.bump=o}(a,a.vx*e*t,a.vy*e*t);const o=Math.hypot(a.px-n,a.py-i);a.walked+=o,a.pMoving=o>.2*t,a.pMoving&&(a.pWalk=(a.pWalk||0)+9*o),a.isTut&&a.walked>.8&&N(a,"moved"),function(a,t){const e=a.shelf.length-na(a);if(!e)return a.restockDue=!1,a.restockWarned=!1,void(a.stockUrge=Math.max(0,a.stockUrge-t));e>=3&&(a.restockDue=!0),a.restockDue&&!a.restockWarned&&(a.restockWarned=!0,a.ev.push({t:"restockneed"}),a.fx||_(a,"Waktunya restok! Jalan ke rak KOSONG ("+na(a)+"/8 terisi)",3)),a.stockUrge+=t;const n="biasa"===a.mode&&0===a.actIdx;if(a.isTut||a.stockUrge<=(n?20:12)||n&&e<2)return;const i=a.cfg.soft?.5:n?.6:1;a.rep=g(a.rep-.2*t*e*i,0,100),"malam"===a.mode&&(a.fear=g(a.fear+.08*t*e,0,100)),a.tut&&a.tipT<=0&&!a.fx&&_(a,"Rak kosong kelamaan — reputasi turun! Jalan ke rak lalu 📦 Restok.",3)}(a,t);for(const e of a.active)e.cold&&!e.served&&Math.hypot(e.u-a.px,e.v-a.py)<1.8&&(a.fear=g(a.fear+3*t,0,100));a.isTut&&(a.fear=Math.min(a.fear,90),a.rep=Math.max(a.rep,10)),a.fear>=100&&pa(a,"takut"),a.rep<=0&&pa(a,"reputasi"),!a.isTut&&!a.over&&a.idx>=a.customers.length&&a.active.every(a=>a.served||"gone"===a.state)&&a.served>=a.total&&ka(a)}},setInput:function(a,t,e){const n=Math.hypot(t,e)||1;a.vx=t/n,a.vy=e/n,(t||e)&&(a.pFacing=Math.atan2(e,t)),t||e||(a.vx=0,a.vy=0)},nearestCustomer:function(a){let t=null,e=9;for(const n of a.active){if(n.served||"gone"===n.state||!G(n))continue;const i=Math.hypot(n.u-a.px,n.v-a.py)-("queue"===n.state?.05:0);i<e&&(e=i,t=n)}return e<1.6?t:null},inReach:function(a,t){return!!t&&!t.served&&G(t)&&Math.hypot(t.u-a.px,t.v-a.py)<1.6},openInspect:function(a,t){return!(!t||"play"!==a.phase||(a.current=t,a.phase="inspect",a.markedList=[],a.stats.inspects++,a.tip="",a.tipT=0,a.ev.push({t:"inspect"}),a.tut&&!a.isTut&&_(a,"Bandingkan sapaan & KTP, cek tiap baris bukti. Tandai anomali lalu Loloskan atau Tolak.",5),0))},cancelInspect:function(a){"inspect"===a.phase&&(a.phase="play",a.current=null,a.markedList=[])},toggleMark:function(a,t){if("inspect"!==a.phase)return;const e=a.markedList.indexOf(t);e>=0?a.markedList.splice(e,1):a.markedList.push(t)},decide:function(a,t){const e=a.current;if(e&&"inspect"===a.phase)if(t)if(e.isGhost){const t=a.markedList.filter(a=>e.anomalies.indexOf(a)>=0).length;a.caught++,a.score+=120+30*e.anomalies.length+15*t,a.fear=g(a.fear-8,0,100),e.folk&&a.folkCaught++,a.ev.push({t:"catch"}),D(a,"good","👻 HANTU TERTANGKAP!"+(t?" +catatan "+t:""),"catch"),ua(a,e),N(a,"caught",e)}else a.falseReject++,a.score=Math.max(0,a.score-80),a.rep=g(a.rep-18,0,100),a.ev.push({t:"false"}),D(a,"bad","✖ SALAH TOLAK — dia manusia · reputasi turun"),ua(a,e,!0),N(a,"falseReject",e);else a.phase="pay",a.payGiven=0,a.tip="",a.tipT=0,a.edc={s:"qris"===e.pay?"wait":"idle",t:0},e.isGhost||e.passed||(e.passed=!0,a.correctPass++,N(a,"passHuman",e))},confirmPay:function(a,t){const e=a.current;if(!e||"pay"!==a.phase)return{done:!1,good:!1,msg:""};if(!t){if("cash"===e.pay?e.fakeMoney||e.wet:e.qrisReceived!==e.total){a.caught++,e.folk&&a.folkCaught++,a.score+=100,a.fear=g(a.fear-8,0,100),a.ev.push({t:"catch"});const t="cash"===e.pay?(e.wet&&!e.fakeMoney?"Uang basah":"Uang palsu")+" ditolak — hantu kabur!":"Nominal salah ditolak — hantu kabur!";return"qris"===e.pay&&(a.edc={s:"bad",t:1.4}),D(a,"good","👻 "+t,"catch"),ua(a,e),N(a,"caught",e),{done:!0,good:!0,msg:t}}return ca(a,"cash"===e.pay?"Uangnya asli — jangan ditolak. Hitung kembaliannya.":"Nominal sudah sama — tekan Konfirmasi QRIS.")}if("cash"===e.pay){const t=e.bill-e.total;if(a.payGiven!==t)return ca(a,"Kembalian salah: kamu kasih "+b(a.payGiven)+", harusnya "+b(t)+". Tekan Reset lalu coba lagi.")}if(e.isGhost){a.missed++,e.folk&&a.folkMissed++,a.fear=g(a.fear+(e.fakeMoney?28:32),0,100),a.score=Math.max(0,a.score-50),a.ev.push({t:"ghostpay"}),a.shake=.6;const t=e.fakeMoney?"Uang palsu dari hantu! Takut naik.":"Kamu meloloskan hantu… Takut naik.";return D(a,"bad","😱 "+t),la(a,e),ua(a,e,!0),N(a,"ghostpay",e),a.isTut&&(a.fear=Math.min(a.fear,90)),{done:!0,good:!1,msg:t}}a.score+=80,a.money+=e.total,a.rep=g(a.rep+3,0,100),a.ev.push({t:"payok"});const n="Pembayaran beres. +"+b(e.total);return"qris"===e.pay?a.edc={s:"ok",t:1.6}:a.drawer=.9,D(a,"good","💰 "+n,"pay"),la(a,e),ua(a,e,!0),N(a,"paidHuman",e),{done:!0,good:!0,msg:n}},addChange:function(a,t){"pay"===a.phase&&(a.payGiven+=t)},clearChange:function(a){a.payGiven=0},openRestock:function(a,t){if("restock"===a.phase)return!0;if("play"!==a.phase)return!1;const e=null!=t&&aa(a,X[t])<=Z?t:ea(a,!0);return!(e<0||(a.restockUnit=e,a.phase="restock",a.restockFilled=0,a.tip="",a.tipT=0,i.some(t=>t.id===a.selectedProduct)||(a.selectedProduct=i[0].id),0))},selectProduct:function(a,t){"restock"===a.phase&&i.some(a=>a.id===t)&&(a.selectedProduct=t)},closeRestock:function(a){if("restock"!==a.phase)return{filled:0,full:!1};a.phase="play";const t=a.restockFilled,e=na(a)===a.shelf.length;return a.restockFilled=0,t>0&&(a.stats.restocks++,a.stockUrge=0,e&&(a.score+=15,a.ev.push({t:"restock"}),D(a,"good","📦 Rak penuh! +15"))),e?(a.restockDue=!1,N(a,"restocked")):(a.tut||t)&&_(a,ta(a,X[a.restockUnit])?"Rak ini masih ada slot kosong — isi semuanya.":"Rak lain masih kosong — jalan ke sana lalu 📦 Restok.",4),{filled:t,full:e}},fillSlot:function(a,t){if("restock"!==a.phase)return!1;const e=a.shelf.find(a=>a.id===t);if(!e||!e.empty||X[a.restockUnit].slots.indexOf(t)<0)return!1;const n=i.find(t=>t.id===a.selectedProduct)||i[0];return e.product=n,e.empty=!1,e.fx=.7,a.score+=5,a.restockFilled++,a.stats.fills++,a.ev.push({t:"fill"}),!0},scoreOf:function(a){return Math.max(0,Math.floor(a.score))},clockLabel:da,stockRatio:function(a){const t=a.shelf.length||1;return a.shelf.filter(a=>!a.empty).length/t},stockCount:na,tip:_,fx:D,clamp:g,makeCustomer:I,backToInspect:function(a){return!(!a.current||"pay"!==a.phase||(a.phase="inspect",a.payGiven=0,a.edc={s:"idle",t:0},a.tip="",a.tipT=0,0))},mul:f,screenToWorld:function(a,t){if(!a&&!t)return[0,0];const e=a/.866,n=t/.5;return[(e+n)/2,(n-e)/2]},tickFx:B,frontCustomer:q,atKasir:H,servable:O,kasirGate:function(a,t){const e=O(a);return t&&"queue"!==t.state?"browse":e?t&&t!==e?"notfront":H(a)?"":"far":"none"},KASIR:[2.5,5.6],UNITS:X,NEAR:Z,nearUnit:ea,emptyUnit:function(a){let t=-1,e=99;return X.forEach((n,i)=>{if(!ta(a,n))return;const o=Math.hypot(n.at[0]-a.px,n.at[1]-a.py);o<e&&(e=o,t=i)}),t},unitEmpty:ta,SOLIDS:F,blocked:Q,queueSlot:$,DOOR:J,faceSig:function(a){return[a.band,a.cut,a.eye,a.nose,a.mouth,a.stache,a.glasses,a.mask].join("|")},wardSig:R,WARD:P,REACH:1.6,PR:W,evidence:function(a){const t={says:("besar"===a.lk?"Hrrrm… malam, saya ":"kunti"===a.lk?"Hihi… malam, saya ":"Malam, saya ")+a.sapaan+" "+a.spoken+".",sapaan:a.sapaan,saysName:a.spoken,ktp:{name:a.name,dob:a.dob,jk:"L"===a.ktpGender?"LAKI-LAKI":"PEREMPUAN",status:a.status},photo:{skin:a.photoTraits.skin,hair:a.photoTraits.hair,shirt:a.photoTraits.shirt,gender:a.photoTraits.gender},face:{skin:a.traits.skin,hair:a.traits.hair,shirt:a.traits.shirt,gender:a.traits.gender},lines:[{k:"photo",label:"Foto KTP",v:a.photoTraits.wrong?"BEDA dengan wajah":"cocok dengan wajah",bad:!!a.photoTraits.wrong},{k:"feet",label:"Kaki",v:a.floatFeet?"MELAYANG":"napak lantai",bad:a.floatFeet},{k:"shadow",label:"Bayangan",v:a.noShadow?"TIDAK ADA":"ada",bad:a.noShadow},{k:"eyes",label:"Mata",v:a.redEyes?"MERAH menyala":"normal",bad:a.redEyes},{k:"reflect",label:"Pantulan kulkas",v:a.noReflect?"TIDAK ADA":"ada",bad:a.noReflect},{k:"temp",label:"Suhu",v:a.cold?"DINGIN mendadak":"biasa",bad:a.cold},{k:"clock",label:"Jam toko",v:a.clockBack?"MUNDUR ⏪":"normal",bad:a.clockBack},{k:"money",label:"cash"===a.pay?"Uang":"Bayar",v:"cash"===a.pay?b(a.bill)+(a.fakeMoney?" · TANPA benang pengaman, gambar luntur":" · benang pengaman ada"):"QRIS",bad:a.fakeMoney},{k:"body",label:"Postur",v:"biasa"},{k:"voice",label:"Suara",v:"biasa"},{k:"claim",label:"Dia sebut total",v:b(null==a.claim?a.total:a.claim)}].concat(a.mm?[{k:"smell",label:"Bau",v:"biasa"}]:[]),basket:a.tags.map(a=>({icon:a.icon,name:a.name,weird:a.weird,label:a.weird?"tidak dijual di toko":null!=a.tag?"~"+b(a.price)+"~ → "+b(a.tag):b(a.price),oddTag:null!=a.tag})),pay:a.pay,total:a.total,bill:a.bill,change:"cash"===a.pay?a.bill-a.total:0,qris:"qris"===a.pay?{required:a.total,received:a.qrisReceived}:null};for(const e of a.anomalies){const a=l(e),n=a.ln&&t.lines.find(t=>t.k===a.ln);n&&(n.v="biasa"===n.v?a.w:n.v+" · "+a.w,n.bad=!0)}return t},observe:function(a){const t=[];a.ktp.name.split(" ")[0]!==a.saysName&&t.push("nama_ktp");const e=/^(\d\d)-(\d\d)-(\d{4})$/.exec(a.ktp.dob);(!e||+e[3]<1900||+e[3]>2026||2===+e[2]&&+e[1]>29)&&t.push("tgl_lahir"),"Pak"===a.sapaan!=("LAKI-LAKI"===a.ktp.jk)&&t.push("gender_ktp"),k.indexOf(a.ktp.status)<0&&t.push("status_ktp"),a.photo.skin===a.face.skin&&a.photo.hair===a.face.hair&&a.photo.shirt===a.face.shirt||t.push("foto_wajah");const n=t=>a.lines.find(a=>a.k===t).v;/TANPA benang/.test(n("money"))&&t.push("uang_palsu"),"MELAYANG"===n("feet")&&t.push("kaki_melayang"),"TIDAK ADA"===n("shadow")&&t.push("bayangan_hilang"),/MERAH/.test(n("eyes"))&&t.push("mata_merah"),"TIDAK ADA"===n("reflect")&&t.push("pantulan_hilang"),a.basket.some(a=>a.weird)&&t.push("keranjang_aneh"),/MUNDUR/.test(n("clock"))&&t.push("jam_mundur"),/DINGIN/.test(n("temp"))&&t.push("suhu_dingin"),a.basket.some(a=>a.oddTag)&&t.push("harga_aneh");for(const e of r){const n=a.lines.find(a=>a.k===e.ln);n&&n.v.includes(e.w)&&t.push(e.id)}return t},payable:function(a){if(a<0)return!1;let t=a;for(let a=d.length-1;a>=0;a--)t-=Math.floor(t/d[a])*d[a];return 0===t},startPlan:function(a,t,e){const n=v[a]?a:"biasa";return{mode:n,offerTut:"biasa"===n&&!t&&!e}},lessonText:function(a){const t=E(a);return t?t.text:""},tutSkip:function(a){const t=E(a);t&&"end"!==t.id&&U(a,"skip")},tutAck:L,tutComplete:function(a){return w.every(t=>!0===a.lessons[t.id])},tutCur:E,inStore:ia,curAct:oa,buyFromShelf:la,FOLK:r,ENDINGS:[{id:"bersih",icon:"🌅",name:"Shift Bersih",flavor:"Subuh datang tanpa satu hantu pun lolos. Rak rapi, KTP beres."},{id:"kasir",icon:"🏅",name:"Kasir Bulan Ini",flavor:"Ada yang lolos, tapi toko tetap ramai. Fotomu dipajang di dekat kasir."},{id:"disegel",icon:"🚧",name:"Toko Disegel",flavor:"Terlalu banyak yang aneh lolos. Pagi ini pintu toko disegel garis kuning."},{id:"dipanggil",icon:"🕯️",name:"Dipanggil Yang Lain",flavor:"Mereka sudah hafal namamu. Dari lorong kulkas ada yang memanggil…"},{id:"tutup",icon:"🔒",name:"Tutup Awal",flavor:"Reputasi habis. Lampu toko dimatikan sebelum subuh."}],endingOf:c}}("undefined"!=typeof window?window:global);
+(function(root){
+'use strict';
+var NAMES_M=[
+'Budi Santoso','Agus Wijaya','Rudi Hartono','Dedi Kurniawan',
+'Andi Pratama','Fajar Nugroho','Hendra Saputra','Yusuf Maulana',
+'Rizki Firmansyah','Bagus Setiawan','Eko Prasetyo','Tono Rahayu'
+];
+var NAMES_F=[
+'Siti Aminah','Dewi Lestari','Rina Marlina','Ayu Puspita',
+'Fitri Handayani','Nurul Aulia','Maya Sari','Lina Wulandari',
+'Putri Anggraini','Anisa Rahma','Kartika Dewi','Yuli Astuti'
+];
+var GHOST_NAMES=[
+'Pocong Kawin','Kuntilanak Pasar','Genderuwo Kasir','Tuyul Member',
+'Sundel Bolong','Wewe Gombel','Leak Minimarket','Penunggu Kulkas'
+];
+var PRODUCTS=[
+{id:'indomie',icon:'🍜',name:'Indomie',price:3500},
+{id:'tehbotol',icon:'🧋',name:'Teh Botol',price:5000},
+{id:'chitato',icon:'🥔',name:'Chitato',price:10000},
+{id:'beras',icon:'🍚',name:'Beras 1kg',price:15000},
+{id:'sabun',icon:'🧼',name:'Sabun',price:8000},
+{id:'rokok',icon:'🚬',name:'Rokok',price:25000},
+{id:'susu',icon:'🥛',name:'Susu UHT',price:12000},
+{id:'air',icon:'💧',name:'Air mineral',price:3000}
+];
+var WEIRD=[
+{id:'tanah',icon:'🪦',name:'Tanah kuburan',price:0,weird:true},
+{id:'kepala',icon:'🐔',name:'Kepala ayam hidup',price:0,weird:true},
+{id:'dupa',icon:'🕯️',name:'Dupa hitam',price:0,weird:true},
+{id:'kuku',icon:'💅',name:'Kuku panjang',price:0,weird:true}
+];
+var VALID_STATUS=['BELUM KAWIN','KAWIN','CERAI HIDUP'];
+var BILLS=[20000,50000,100000];
+var WEIRD_TAGS=[666,13,4444,1];
+var TANYA_QA=[
+{q:'Mau ke mana malam-malam?',h:'Pulang kerja, Mas.',g:'Pulang... ke kuburan.'},
+{q:'Tahun berapa sekarang?',h:'2026 lah.',g:'1965... eh, sekarang ya?'},
+{q:'Rumahnya di mana?',h:'Gang sebelah.',g:'Di bawah beringin belakang toko.'}
+];
+var TOOLS_BY_NIGHT={
+1:['ktp'],
+2:['ktp','kulkas'],
+3:['ktp','kulkas','uv'],
+4:['ktp','kulkas','uv','jam'],
+5:['ktp','kulkas','uv','jam','dupa']
+};
+var ANOMALIES=[
+{id:'nama_ktp',night:1,label:'Nama KTP aneh',tip:'Nama di KTP beda dengan nama yang dia sebut atau nama hantu.',look:'Bandingkan ucapan "Saya Pak/Bu ..." dengan kolom Nama di KTP.'},
+{id:'tgl_lahir',night:1,label:'Tgl lahir mustahil',tip:'Tanggal lahir tidak masuk akal (mis. 31 Februari atau tahun 1899 / 3025).',look:'Kolom Tgl lahir di KTP.'},
+{id:'gender_ktp',night:1,label:'JK KTP salah',tip:'Sapaan Pak/Bu tidak cocok dengan jenis kelamin di KTP.',look:'Sapaan ucapan vs kolom JK di KTP.'},
+{id:'status_ktp',night:1,label:'Status KTP aneh',tip:'Status bukan BELUM KAWIN / KAWIN / CERAI HIDUP (mis. MENINGGAL, HANTU).',look:'Kolom Status di KTP.'},
+{id:'foto_wajah',night:1,label:'Foto ≠ wajah',tip:'Foto KTP berbeda rambut, warna kulit, atau baju dari orangnya.',look:'Pas-foto KTP vs wajah pelanggan di konter.'},
+{id:'pantulan_hilang',night:2,label:'Tanpa pantulan',tip:'Kaca kulkas di kanan tidak memantulkan sosoknya.',look:'Kaca kulkas sebelah kanan di layar.'},
+{id:'kaki_melayang',night:2,label:'Kaki melayang',tip:'Kaki pelanggan mengambang tidak menyentuh lantai.',look:'Area kaki di bawah sorotan lampu.'},
+{id:'bayangan_hilang',night:2,label:'Tanpa bayangan',tip:'Tidak ada bayangan di lantai meski lampu sorot menyala.',look:'Lantai tepat di bawah kaki pelanggan.'},
+{id:'mata_merah',night:2,label:'Mata merah',tip:'Kedua matanya menyala merah.',look:'Wajah pelanggan di layar.'},
+{id:'uang_palsu',night:3,label:'Uang palsu',tip:'Disinari senter UV, tidak ada benang pengaman dan gambar luntur.',look:'Nyalakan 🔦 Senter UV pada uang kertas.'},
+{id:'uang_basah',night:3,label:'Uang basah (000000)',tip:'Uang meneteskan air; di bawah UV nomor serinya 000000.',look:'Tetesan air di uang + nomor seri UV.'},
+{id:'qris_ghost',night:3,label:'QRIS hantu',tip:'Lampu LED EDC berkedip merah dan nominal diterima beda dari total.',look:'Mesin EDC: lampu LED merah & angka Diterima.'},
+{id:'harga_aneh',night:3,label:'Harga coret aneh',tip:'Label harga di struk dicoret jadi angka janggal (Rp666, Rp13...).',look:'Daftar belanja di Struk (coretan harga).'},
+{id:'keranjang_aneh',night:3,label:'Barang terlarang',tip:'Ada barang yang tidak dijual di toko (tanah kuburan, dupa, kuku).',look:'Daftar item pada Struk.'},
+{id:'sku_salah_harga',night:3,label:'Total diucap salah',tip:'Total belanja yang dia sebut tidak sama dengan total di struk.',look:'Baris "Dia sebut" di bawah Total struk.'},
+{id:'jam_mundur',night:4,label:'Jam mundur',tip:'Jarum detik jam dinding berputar mundur dengan semu merah.',look:'Jam dinding di latar belakang.'},
+{id:'suhu_dingin',night:4,label:'Suhu beku (4-9°C)',tip:'Termometer turun drastis ke 4-9°C disertai embun biru dingin.',look:'Termometer dinding di sebelah kulkas.'},
+{id:'jawab_aneh',night:4,label:'Jawaban janggal',tip:'Saat ditanya lewat 💬 Tanya, jawabannya mengerikan / tidak wajar.',look:'Tekan 💬 Tanya lalu baca balon ucapannya.'},
+{id:'pocong_wrap',night:5,folk:1,lk:'pocong',label:'Pocong',tip:'Badan terbalut kain kafan pucat dengan ikatan di kepala.',look:'Sosok terbungkus kain putih di konter.'},
+{id:'kunti_hair',night:5,folk:1,lk:'kunti',label:'Kuntilanak',tip:'Rambut panjang menjuntai menutupi wajah dan sering terkikik.',look:'Wajah tertutup tirai rambut.'},
+{id:'genderuwo_bulk',night:5,folk:1,lk:'besar',label:'Genderuwo',tip:'Tubuh raksasa gelap memenuhi konter dengan sapaan menggeram.',look:'Postur raksasa pelanggan.'},
+{id:'tuyul_coin',night:5,folk:1,lk:'tuyul',label:'Tuyul',tip:'Sosok seukuran anak kecil berkepala plontos dengan koin lengket.',look:'Ukuran tubuh kerdil dan kepala plontos.'},
+{id:'ktp_foto_glitch',night:5,folk:1,label:'Foto KTP glitch',tip:'Pas-foto KTP berkedip dan bergaris rusak seperti sinyal terganggu.',look:'Pas-foto di kartu KTP.'},
+{id:'pocong_malam',night:5,folk:1,lk:'pocong',label:'Pocong (Bau Melati)',tip:'Sosok berkafan disertai bau melati busuk dan tanah kubur saat dupa nyala.',look:'Sosok berkafan + nyalakan 🪔 Dupa.'},
+{id:'kunti_malam',night:5,folk:1,lk:'kunti',label:'Kuntilanak (Bau Kamboja)',tip:'Rambut menutupi wajah disertai bau bunga kamboja menyengat saat dupa nyala.',look:'Tirai rambut + nyalakan 🪔 Dupa.'},
+{id:'genderuwo_malam',night:5,folk:1,lk:'besar',label:'Genderuwo (Bau Kemenyan)',tip:'Tubuh raksasa disertai bau kemenyan pekat saat dupa nyala.',look:'Postur raksasa + nyalakan 🪔 Dupa.'},
+{id:'tuyul_malam',night:5,folk:1,lk:'tuyul',label:'Tuyul (Bau Koin Basi)',tip:'Sosok seukuran anak disertai bau koin basi & lumpur saat dupa nyala.',look:'Postur kecil + nyalakan 🪔 Dupa.'}
+];
+var CASHY=['uang_palsu','uang_basah'];
+var NIGHTS=[
+{
+n:1,key:'senin',day:'Senin',title:'Meja KTP',tool:'ktp',
+newTools:'Cek KTP & Foto',customers:8,ghostRate:0.4,patience:45,
+script:[
+{ghost:false,sig:'bu_sri',gender:'P',pay:'cash',basket:['beras','indomie']},
+{ghost:false,gender:'L',pay:'cash',basket:['tehbotol','chitato']},
+{ghost:true,anomalies:['status_ktp'],forceStatus:'MENINGGAL',gender:'L'}
+],
+memo:{
+title:'Catatan · Malam Senin',
+body:[
+'Selamat datang, kasir baru. Cukup cek KTP: nama = yang dia sebut, tgl lahir masuk akal, JK cocok sapaan Pak/Bu, status wajar, foto = orangnya.',
+'Kasir lama, Mas Yudi, ... sudah tidak masuk sejak Jumat Kliwon kemarin.'
+],
+tool:{icon:'🪪',name:'Pemeriksa KTP',how:'Bandingkan ucapan pelanggan, wajahnya, dan data di kartu KTP. Ketuk bagian janggal untuk menandai.'}
+},
+news:'KORAN PAGI: Warga sekitar masih membicarakan Mas Yudi, kasir shift malam yang belum juga ditemukan sejak pekan lalu.'
+},
+{
+n:2,key:'selasa',day:'Selasa',title:'Kulkas & Sorot',tool:'kulkas',
+newTools:'Kaca Kulkas & Lampu Sorot',customers:9,ghostRate:0.45,patience:40,
+script:[
+{ghost:false,sig:'mas_joko',gender:'L',pay:'cash',basket:['air','rokok']},
+{ghost:true,anomalies:['pantulan_hilang'],gender:'P'}
+],
+memo:{
+title:'Catatan · Malam Selasa',
+body:[
+'Aku taruh kulkas kaca di sini, dan lampu sorot baru.',
+'Lihat pantulannya, kakinya, bayangannya, matanya. KTP bisa dipalsukan, kaca dan lampu tidak.'
+],
+tool:{icon:'🧊',name:'Kulkas Kaca & Lampu Sorot',how:'Cek pantulan di kaca kulkas (kanan), kaki dan bayangan di bawah sorotan lampu, serta warna mata.'}
+},
+news:'KORAN PAGI: Teknisi kulkas mengaku menggigil saat memasang pintu kaca minimarket 24 jam semalam.'
+},
+{
+n:3,key:'rabu',day:'Rabu',title:'UV & Pembayaran',tool:'uv',
+newTools:'Senter UV & Mesin EDC',customers:10,ghostRate:0.5,patience:38,
+script:[
+{ghost:false,sig:'bu_sri',gender:'P',pay:'cash',basket:['susu','sabun']},
+{ghost:true,anomalies:['uang_palsu'],pay:'cash',gender:'L'}
+],
+memo:{
+title:'Catatan · Malam Rabu',
+body:[
+'Mulai malam ini cek juga uang tunai dan mesin EDC QRIS. Banyak yang bayar pakai uang palsu atau nominal aneh.',
+'Pakai senter UV untuk cek benang pengaman dan nomor seri uang. Cocokkan juga struk dengan total yang dia sebut.'
+],
+tool:{icon:'🔦',name:'Senter UV & Mesin EDC',how:'Nyalakan 🔦 Senter UV untuk memeriksa uang. Cek LED EDC, tag harga coret, barang aneh, dan total ucapan.'}
+},
+news:'KORAN PAGI: Pedagang warung pagi heboh menemukan uang kertas yang berubah menjadi daun pisang kering.'
+},
+{
+n:4,key:'kamis',day:'Kamis',title:'Jam, Suhu & Tanya',tool:'jam',
+newTools:'Jam, Termometer & Tanya',customers:10,ghostRate:0.5,patience:36,
+script:[
+{ghost:true,anomalies:['jam_mundur'],gender:'L'},
+{ghost:false,sig:'mas_joko',gender:'L',pay:'qris',basket:['indomie','tehbotol']},
+{ghost:true,anomalies:['jawab_aneh'],gender:'P'}
+],
+memo:{
+title:'Catatan · Malam Kamis',
+body:[
+'Jam dinding dan termometer sudah terpasang. Kalau jarum jam mundur atau suhu turun di bawah 10°C, langsung tolak.',
+'Kalau ragu, tekan Tanya sekali per pelanggan — dengarkan jawabannya baik-baik.'
+],
+tool:{icon:'🕰️',name:'Jam, Termometer & Tanya',how:'Amati putaran jarum jam & suhu ruangan. Tekan 💬 Tanya (sekali/pelanggan, -3 dtk sabar) untuk menguji mereka.'}
+},
+news:'KORAN PAGI: Warga mengeluh suhu di depan minimarket sempat sedingin lemari es pada pukul dua dini hari.'
+},
+{
+n:5,key:'jumat',day:'Jumat Kliwon',title:'Penunggu 03.33',tool:'dupa',
+newTools:'Dupa Kemenyan',customers:8,ghostRate:0.6,patience:34,hasBoss:true,
+script:[
+{ghost:true,anomalies:['pocong_malam'],gender:'L'},
+{ghost:false,sig:'bu_sri',gender:'P',pay:'cash',basket:['beras','susu']},
+{ghost:true,anomalies:['kunti_hair'],gender:'P'}
+],
+memo:{
+title:'Catatan Sobek · Jumat Kliwon',
+torn:true,
+body:[
+'...JANGAN LAYANI YANG MENYAMAR JADI AKU. Tutup toko jam 03.33...',
+'Nyalakan dupa di meja kalau merasa ada bau melati, kamboja, kemenyan, atau koin basi.'
+],
+tool:{icon:'🪔',name:'Dupa Kemenyan',how:'Ketuk 🪔 Dupa untuk mencium aroma ghaib pelanggan. Bertahan sampai pukul 03.33!'}
+},
+news:'KORAN PAGI: Minimarket ujung jalan akhirnya kembali buka saat matahari terbit setelah malam Jumat Kliwon yang mencekam.'
+}
+];
+var ENDINGS=[
+{id:'sejati',icon:'🌅',name:'Subuh Sejati',flavor:'Mentari pagi menyinari kulkas kaca — di rak dalam ditemukan tanda pengenal Mas Yudi. Pak Darto yang asli datang: "Kamu kasir pertama yang bertahan sampai subuh."'},
+{id:'subuh',icon:'🌤️',name:'Subuh Datang',flavor:'Fajar akhirnya tiba. Ada beberapa yang lolos di malam mencekam, tapi minimarket selamat melewati 03.33.'},
+{id:'disegel',icon:'🚧',name:'Toko Disegel',flavor:'Terlalu banyak yang aneh terlanjur dilayani. Pagi ini garis kuning melingkari pintu minimarket.'},
+{id:'dipanggil',icon:'🕯️',name:'Kasir Baru',flavor:'Besok malam, kamu yang berdiri di balik kaca kulkas.'}
+];
+var SIGNATURES={
+pak_darto:{
+name:'Pak Darto',sapaan:'Pak',gender:'L',age:49,dob:'14-08-1977',status:'KAWIN',
+skin:'#c68a5a',hair:'#1a1210',shirt:'#6a4828',
+face:{
+band:'tua',head:'oval',hair:'lurus',cut:'cepak',top:'kemeja',bottom:'jeans',foot:'boots',
+glasses:'none',mask:'off',acc:'peci',eye:'bulat',brow:2.5,nose:'lebar',mouth:'senyum',
+stache:true,hijabCol:'#5a3a5a',tall:1.0,wide:1.04,blush:false
+}
+},
+bu_sri:{
+name:'Sri Rahayu',sapaan:'Bu',gender:'P',age:42,dob:'07-04-1984',status:'KAWIN',
+skin:'#d49a6a',hair:'#1a1210',shirt:'#2e8b57',
+face:{
+band:'dewasa',head:'round',hair:'hijab',cut:'hijab',top:'kemeja',bottom:'rok',foot:'sandal',
+glasses:'none',mask:'off',acc:'none',eye:'bulat',brow:1.8,nose:'kecil',mouth:'senyum',
+stache:false,hijabCol:'#7a3a5a',skirt:0,tall:0.96,wide:1.02,blush:true
+}
+},
+mas_joko:{
+name:'Joko Susilo',sapaan:'Pak',gender:'L',age:29,dob:'21-11-1997',status:'BELUM KAWIN',
+skin:'#c68a5a',hair:'#1a1210',shirt:'#2d8a4e',
+face:{
+band:'muda',head:'square',hair:'lurus',cut:'cepak',top:'ojol',bottom:'jeans',foot:'sneaker',
+glasses:'none',mask:'off',acc:'ojol_helmet',eye:'lebar',brow:2.2,nose:'mancung',mouth:'senyum',
+stache:false,hijabCol:'#2f4f7a',tall:1.02,wide:1.0,blush:false
+}
+}
+};
+var WARD={
+head:['round','oval','square','long'],
+foot:['sneaker','sandal','boots'],
+bottom:['rok','jeans','pendek','olahraga'],
+top:['olahraga','kemeja','polisi','ojol'],
+hair:['panjang','lurus','keriting','botak','hijab'],
+glasses:['none','hitam','kotak','bulat'],
+mask:['off','on'],
+acc:['none','none','none','peci','cap','ojol_helmet']
+};
+var HIJAB=['#7a3a5a','#2f4f7a','#5a6a3a','#c9a27a','#3a2a40','#a04a3a'];
+var EVID_MAP={
+'ktp.name':['nama_ktp'],
+'ktp.dob':['tgl_lahir'],
+'ktp.jk':['gender_ktp'],
+'ktp.status':['status_ktp'],
+'ktp.photo':['foto_wajah','ktp_foto_glitch'],
+'scene.reflect':['pantulan_hilang'],
+'scene.feet':['kaki_melayang'],
+'scene.shadow':['bayangan_hilang'],
+'scene.eyes':['mata_merah'],
+'scene.clock':['jam_mundur'],
+'scene.temp':['suhu_dingin'],
+'scene.look':['pocong_wrap','pocong_malam','kunti_hair','kunti_malam','genderuwo_bulk','genderuwo_malam','tuyul_coin','tuyul_malam'],
+'pay.cash':['uang_palsu','uang_basah'],
+'pay.qris':['qris_ghost'],
+'basket':['keranjang_aneh','harga_aneh'],
+'claim':['sku_salah_harga'],
+'answer':['jawab_aneh'],
+'aroma':['pocong_malam','kunti_malam','genderuwo_malam','tuyul_malam']
+};
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function mul(seed){
+var a=(seed>>>0)||1;
+return function(){
+a=(a+0x6D2B79F5)>>>0;
+var t=a;
+t=Math.imul(t^(t>>>15),t|1);
+t^=t+Math.imul(t^(t>>>7),t|61);
+return((t^(t>>>14))>>>0)/4294967296;
+};
+}
+function pick(r,arr){return arr[(r()*arr.length)|0];}
+function money(n){return'Rp'+Math.round(n).toLocaleString('id-ID');}
+function strHash(str){
+var h=2166136261;
+for(var i=0;i<str.length;i++){
+h^=str.charCodeAt(i);
+h=Math.imul(h,16777619);
+}
+return h>>>0;
+}
+function AN(id){
+for(var i=0;i<ANOMALIES.length;i++)if(ANOMALIES[i].id===id)return ANOMALIES[i];
+return{};
+}
+function prod(id){
+for(var i=0;i<PRODUCTS.length;i++)if(PRODUCTS[i].id===id)return PRODUCTS[i];
+return PRODUCTS[0];
+}
+function nightCfg(n){
+var idx=clamp((n|0)-1,0,NIGHTS.length-1);
+return NIGHTS[idx];
+}
+function cloneObj(o){
+var out={};
+for(var k in o)if(Object.prototype.hasOwnProperty.call(o,k))out[k]=o[k];
+return out;
+}
+function wpick(f,list){return list[(f()*list.length)|0];}
+function faceTraits(r,gender){
+return{
+skin:pick(r,['#c68a5a','#a86c43','#d49a6a','#8c5634','#e0b090']),
+hair:pick(r,['#1a1210','#3a2418','#5a3a20','#0d0d0d','#6a4a30']),
+shirt:pick(r,['#2f6fb8','#c0392b','#2e8b57','#e67e22','#6d3fa0','#1f2a44','#e8e4dc','#e8b84a']),
+gender:gender,
+hat:false
+};
+}
+function faceOf(key,gender,age){
+var f=mul(strHash(key)),P=gender==='P';
+var band=age<30?'muda':age<45?'dewasa':'tua';
+var head=wpick(f,WARD.head);
+var q=f();
+var hair=P?(q<0.32?'hijab':q<0.58?'panjang':q<0.82?'lurus':'keriting')
+:(q<(band==='tua'?0.32:0.14)?'botak':q<0.56?'lurus':q<0.84?'keriting':'panjang');
+var cut=hair==='lurus'?(P?'bob':wpick(f,['cepak','belah','jabrik']))
+:hair==='panjang'?(P?wpick(f,['panjang','kuncir']):'gondrong')
+:hair==='keriting'?'ikal':hair;
+var top=wpick(f,P?['olahraga','kemeja','kemeja','polisi','ojol']:['olahraga','kemeja','kemeja','polisi','ojol']);
+var bottom=top==='olahraga'&&f()<0.6?'olahraga':P?wpick(f,WARD.bottom):wpick(f,['jeans','pendek','olahraga']);
+var foot=top==='polisi'&&f()<0.6?'boots':wpick(f,WARD.foot);
+var g=f(),glasses=g<(band==='tua'?0.45:0.65)?'none':wpick(f,['hitam','kotak','bulat']);
+var acc='none';
+if(top==='ojol'&&hair!=='hijab'&&f()<0.65)acc='ojol_helmet';
+else if(!P&&hair!=='hijab'&&band!=='muda'&&f()<0.25)acc='peci';
+else if(hair!=='hijab'&&f()<0.18)acc='cap';
+return{
+band:band,head:head,hair:hair,cut:cut,top:top,bottom:bottom,foot:foot,
+glasses:glasses,mask:f()<0.18?'on':'off',acc:acc,
+eye:['bulat','sipit','lebar'][(f()*3)|0],
+brow:f()<0.5?1.7:2.5,
+nose:['kecil','mancung','lebar'][(f()*3)|0],
+mouth:['senyum','datar','tebal'][(f()*3)|0],
+stache:!P&&band!=='muda'&&f()<0.45,
+skirt:(f()*4)|0,
+hijabCol:HIJAB[(f()*HIJAB.length)|0],
+tall:0.94+f()*0.13,
+wide:0.92+f()*0.18,
+blush:P&&f()<0.45
+};
+}
+function isValidDobStr(dob){
+var m=/^(\d\d)-(\d\d)-(\d{4})$/.exec(dob);
+if(!m)return false;
+var d=+m[1],mo=+m[2],y=+m[3];
+if(y<1900||y>2026||mo<1||mo>12||d<1)return false;
+var leap=(y%4===0&&(y%100!==0||y%400===0));
+var dim=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][mo-1];
+return d<=dim;
+}
+function pickGhostAnomalies(r,night){
+var nAno=(night>=3&&r()<0.35)?2:1;
+var unlocked=ANOMALIES.filter(function(a){return a.night<=night;});
+var curNew=unlocked.filter(function(a){return a.night===night;});
+var out=[];
+function canAdd(id){
+if(out.indexOf(id)>=0)return false;
+var a=AN(id);
+if(a.lk&&out.some(function(x){return!!AN(x).lk;}))return false;
+var hasQris=out.indexOf('qris_ghost')>=0||id==='qris_ghost';
+var hasCashy=CASHY.indexOf(id)>=0||out.some(function(x){return CASHY.indexOf(x)>=0;});
+if(hasQris&&hasCashy)return false;
+return true;
+}
+if(curNew.length&&r()<0.55){
+out.push(pick(r,curNew).id);
+}
+var pool=unlocked.map(function(a){return a.id;});
+for(var i=pool.length-1;i>0;i--){
+var j=(r()*(i+1))|0;
+var tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+}
+for(var k=0;k<pool.length&&out.length<nAno;k++){
+if(canAdd(pool[k]))out.push(pool[k]);
+}
+return out;
+}
+function makeCustomer(r,cfg,idx,force){
+var night=cfg?(cfg.n||1):1;
+var sig=force&&force.sig?SIGNATURES[force.sig]:null;
+var isGhost=force?!!force.ghost:r()<(cfg?cfg.ghostRate:0.4);
+var gender=sig?sig.gender:(force&&force.gender?force.gender:(r()<0.5?'L':'P'));
+var humanName=sig?sig.name:pick(r,gender==='L'?NAMES_M:NAMES_F);
+var traits=sig
+?{skin:sig.skin,hair:sig.hair,shirt:sig.shirt,gender:sig.gender,hat:false,age:sig.age,face:cloneObj(sig.face),sig:force.sig}
+:faceTraits(r,gender);
+var age=sig?sig.age:(18+((r()*40)|0));
+var year=2026-age;
+var mon=1+((r()*12)|0),day=1+((r()*28)|0);
+var dob=sig?sig.dob:(String(day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year);
+var status=sig?sig.status:pick(r,VALID_STATUS);
+if(!isGhost&&!sig&&r()<0.14){
+if(r()<0.5)dob='29-02-2000';
+else status='CERAI HIDUP';
+}
+if(!sig){
+traits.age=age;
+traits.face=faceOf(humanName+'|'+dob+'|'+idx+'|'+gender,gender,age);
+}
+var photoTraits={
+skin:traits.skin,
+hair:traits.hair,
+shirt:traits.shirt,
+gender:traits.gender,
+hat:false,
+age:age,
+face:cloneObj(traits.face)
+};
+var anomalies=[];
+var name=humanName;
+var ktpGender=gender;
+var spoken=humanName.split(' ')[0];
+var lk='';
+var floatFeet=false,noShadow=false,redEyes=false,noReflect=false;
+var fakeMoney=false,wet=false,cold=false,clockBack=false,weirdPrice=false,oddAnswer=false;
+var basket=[];
+if(force&&force.basket){
+basket=force.basket.map(prod);
+}else{
+var nItems=1+((r()*3)|0);
+for(var bi=0;bi<nItems;bi++)basket.push(pick(r,PRODUCTS));
+}
+if(isGhost){
+anomalies=(force&&force.anomalies)?force.anomalies.slice():pickGhostAnomalies(r,night);
+for(var ai=0;ai<anomalies.length;ai++){
+var id=anomalies[ai];
+if(id==='nama_ktp')name=pick(r,GHOST_NAMES);
+if(id==='tgl_lahir')dob=r()<0.5?'31-02-1899':'01-01-3025';
+if(id==='gender_ktp')ktpGender=gender==='L'?'P':'L';
+if(id==='status_ktp')status=(force&&force.forceStatus)?force.forceStatus:pick(r,['MENINGGAL','HANTU','POCONG','—']);
+if(id==='ktp_foto_glitch')photoTraits.glitch=true;
+if(id==='foto_wajah'){
+photoTraits.hair='#18c8d0';
+photoTraits.shirt='#140c14';
+photoTraits.skin='#7a2838';
+photoTraits.wrong=true;
+}
+if(id==='uang_palsu')fakeMoney=true;
+if(id==='uang_basah')wet=true;
+if(id==='kaki_melayang')floatFeet=true;
+if(id==='bayangan_hilang')noShadow=true;
+if(id==='mata_merah')redEyes=true;
+if(id==='pantulan_hilang')noReflect=true;
+if(id==='keranjang_aneh')basket=[pick(r,WEIRD),basket[0]||pick(r,PRODUCTS)];
+if(id==='jam_mundur')clockBack=true;
+if(id==='suhu_dingin')cold=true;
+if(id==='harga_aneh')weirdPrice=true;
+if(id==='jawab_aneh')oddAnswer=true;
+var def=AN(id);
+if(def.lk&&!lk)lk=def.lk;
+}
+}
+var tags=basket.map(function(p){
+return{id:p.id,icon:p.icon,name:p.name,price:p.price,weird:!!p.weird,tag:null};
+});
+if(weirdPrice){
+var tgt=null;
+for(var ti=0;ti<tags.length;ti++){if(!tags[ti].weird){tgt=tags[ti];break;}}
+if(tgt)tgt.tag=pick(r,WEIRD_TAGS);
+}
+var total=basket.reduce(function(s,p){return s+(p.price||0);},0);
+var pay=night<3?'cash':(force&&force.pay?force.pay:(r()<0.55?'cash':'qris'));
+var qg=anomalies.indexOf('qris_ghost')>=0;
+if(fakeMoney||wet)pay='cash';
+if(qg)pay='qris';
+var bill=0;
+if(pay==='cash'){
+var okBills=BILLS.filter(function(b){return b>=total;});
+bill=force&&force.bill?force.bill:(okBills[r()<0.7?0:Math.min(1,okBills.length-1)]||100000);
+}
+var qrisReceived=total;
+if(pay==='qris'&&weirdPrice){
+var wt=null;
+for(var wi=0;wi<tags.length;wi++){if(tags[wi].tag!=null){wt=tags[wi];break;}}
+if(wt)qrisReceived=total-wt.price+wt.tag;
+}
+if(qg){
+qrisReceived+=6000;
+if(qrisReceived===total)qrisReceived+=6500;
+}
+var claim=anomalies.indexOf('sku_salah_harga')>=0
+?total+(total>5000&&(strHash(humanName)&1)?-2500:5000)
+:total;
+var ch=strHash(humanName+'|'+idx+'|'+night);
+var temp=cold?(4+(ch%6)):(26+(ch%4));
+var qa=TANYA_QA[ch%TANYA_QA.length];
+var serial=wet?'000000':('JD'+String(100000+(ch%899999)));
+var aroma=null;
+if(anomalies.indexOf('pocong_malam')>=0)aroma='~ bau melati busuk & tanah kubur ~';
+else if(anomalies.indexOf('kunti_malam')>=0)aroma='~ bau bunga kamboja menyengat ~';
+else if(anomalies.indexOf('genderuwo_malam')>=0)aroma='~ bau kemenyan pekat ~';
+else if(anomalies.indexOf('tuyul_malam')>=0)aroma='~ bau koin basi & lumpur ~';
+else if(night>=5)aroma='~ udara biasa ~';
+var maxPat=cfg?cfg.patience:40;
+return{
+id:idx,
+isGhost:isGhost,
+anomalies:anomalies,
+name:name,
+spoken:spoken,
+sapaan:gender==='L'?'Pak':'Bu',
+dob:dob,
+status:status,
+ktpGender:ktpGender,
+gender:gender,
+traits:traits,
+photoTraits:photoTraits,
+floatFeet:floatFeet,
+noShadow:noShadow,
+redEyes:redEyes,
+noReflect:noReflect,
+fakeMoney:fakeMoney,
+wet:wet,
+qg:qg,
+cold:cold,
+clockBack:clockBack,
+weirdPrice:weirdPrice,
+oddAnswer:oddAnswer,
+lk:lk,
+temp:temp,
+qa:qa,
+serial:serial,
+aroma:aroma,
+basket:basket,
+tags:tags,
+total:total,
+pay:pay,
+bill:bill,
+qrisReceived:qrisReceived,
+claim:claim,
+glitch:anomalies.indexOf('ktp_foto_glitch')>=0,
+folk:anomalies.some(function(x){return!!AN(x).folk;}),
+pat:maxPat,
+patMax:maxPat,
+served:false
+};
+}
+function makeBoss(G){
+var earlierFaces=G.customers
+.filter(function(c){return!c.isGhost;})
+.map(function(c){return{name:c.sapaan+' '+c.spoken,traits:c.traits};});
+if(!earlierFaces.length){
+earlierFaces.push({name:'Bu Sri',traits:{skin:SIGNATURES.bu_sri.skin,hair:SIGNATURES.bu_sri.hair,shirt:SIGNATURES.bu_sri.shirt,gender:'P',face:SIGNATURES.bu_sri.face}});
+}
+var r=G.r;
+var p2Seq=['lampu','edc','laci','wajah',pick(r,['lampu','edc','laci','wajah'])];
+return{
+p:1,
+t:0,
+p1Hits:0,
+p1Need:4,
+mutateT:0.4,
+fields:{
+nama:{good:'Pak Darto',bad:'PENUNGGU',isBad:false,hitFx:0},
+dob:{good:'14-08-1977',bad:'31-02-1899',isBad:false,hitFx:0},
+jk:{good:'LAKI-LAKI',bad:'??',isBad:false,hitFx:0},
+status:{good:'KAWIN',bad:'MENINGGAL',isBad:false,hitFx:0},
+foto:{good:'Pak Darto',bad:'GLITCH',isBad:false,hitFx:0}
+},
+p2Seq:p2Seq,
+p2Idx:0,
+p2State:'wait',
+p2Kind:'',
+p2Timer:0.5,
+p2Window:3.2,
+p2Mimic:earlierFaces[0].name,
+p3Hits:0,
+p3Need:3,
+sealAngle:0,
+sealSpeed:0.52,
+sealTarget:0.25,
+sealWidth:0.24,
+recoil:0,
+morphIdx:0,
+morphT:0,
+earlierFaces:earlierFaces,
+bangT:0
+};
+}
+function create(seed,opts){
+opts=opts||{};
+var n=clamp((opts.night|0)||1,1,5);
+var cfg=nightCfg(n);
+var r=mul(seed||1);
+var customers=[];
+for(var i=0;i<cfg.customers;i++){
+var force=cfg.script&&cfg.script[i]?cfg.script[i]:null;
+customers.push(makeCustomer(r,cfg,i,force));
+}
+var clockStart=22*3600;
+var clockEnd=n===5?(27*3600+33*60):(29*3600);
+var G={
+seed:seed||1,
+night:n,
+cfg:cfg,
+r:r,
+t:0,
+clock:opts.boss?(27*3600+33*60):clockStart,
+clockStart:clockStart,
+clockEnd:clockEnd,
+clockSkew:0,
+customers:customers,
+idx:0,
+total:cfg.customers,
+phase:opts.boss?'boss':'desk',
+custPhase:opts.boss?'none':'entering',
+enterT:opts.boss?0:0.9,
+enterDur:0.9,
+lastLeft:null,
+uvOn:false,
+tanyaUsed:false,
+dupaUsed:false,
+marks:[],
+markedList:[],
+fear:0,
+rep:100,
+score:0,
+money:0,
+served:0,
+caught:0,
+missed:0,
+falseReject:0,
+correctPass:0,
+left:0,
+vanished:0,
+over:false,
+won:false,
+loseWhy:'',
+ending:'',
+flash:0,
+flashKind:'',
+shake:0,
+stampFx:null,
+ev:[],
+boss:null
+};
+if(opts.boss){
+G.idx=G.total;
+G.served=G.total;
+G.boss=makeBoss(G);
+G.ev.push({t:'phase',phase:1});
+}else{
+G.ev.push({t:'enter'});
+}
+return G;
+}
+function current(G){
+if(!G||G.phase!=='desk'||G.custPhase!=='at_desk'||G.over)return null;
+return G.customers[G.idx]||null;
+}
+function evidence(c,gOrReveal){
+if(!c)return null;
+var reveal=gOrReveal===true;
+var night=reveal?5:(gOrReveal&&gOrReveal.night?gOrReveal.night:5);
+var hasKulkas=reveal||night>=2;
+var hasUv=reveal||night>=3;
+var hasJam=reveal||night>=4;
+var hasDupa=reveal||night>=5;
+var uvOn=reveal||!!(gOrReveal&&gOrReveal.uvOn);
+var tanyaUsed=reveal||!!(gOrReveal&&gOrReveal.tanyaUsed);
+var dupaUsed=reveal||!!(gOrReveal&&gOrReveal.dupaUsed);
+var saysPrefix=c.lk==='besar'?'Hrrrm... malam, saya '
+:c.lk==='kunti'?'Hihi... malam, saya '
+:'Malam, saya ';
+var says=saysPrefix+c.sapaan+' '+c.spoken+'.';
+var basket=c.tags.map(function(t){
+return{
+id:t.id,
+icon:t.icon,
+name:t.name,
+price:t.price,
+weird:!!t.weird,
+tag:t.tag,
+oddTag:t.tag!=null,
+label:t.weird?'tidak dijual di toko':(t.tag!=null?'~'+money(t.price)+'~ -> '+money(t.tag):money(t.price))
+};
+});
+var pay=null;
+if(hasUv){
+pay={
+kind:c.pay,
+bill:c.bill,
+change:c.pay==='cash'?(c.bill-c.total):0,
+uvThread:c.pay==='cash'?(uvOn?!c.fakeMoney:null):null,
+serial:c.pay==='cash'?(uvOn?c.serial:null):null,
+wet:!!c.wet,
+edc:c.pay==='qris'?{need:c.total,got:c.qrisReceived,led:c.qg?'red':'ok'}:null
+};
+}
+var answer=null;
+if(hasJam&&tanyaUsed){
+answer={
+q:c.qa.q,
+a:c.oddAnswer?c.qa.g:c.qa.h
+};
+}
+var aroma=null;
+if(hasDupa&&dupaUsed){
+aroma=c.aroma||'~ udara biasa ~';
+}
+return{
+night:night,
+tools:{
+ktp:true,
+kulkas:hasKulkas,
+uv:hasUv,
+jam:hasJam,
+dupa:hasDupa
+},
+uvOn:uvOn,
+tanyaUsed:tanyaUsed,
+dupaUsed:dupaUsed,
+scene:{
+reflect:hasKulkas?(c.noReflect?'none':'ok'):null,
+feet:hasKulkas?(c.floatFeet?'float':'floor'):null,
+shadow:hasKulkas?(c.noShadow?'none':'ok'):null,
+eyes:hasKulkas?(c.redEyes?'red':'normal'):null,
+clockDir:hasJam?(c.clockBack?'back':'fwd'):null,
+temp:hasJam?c.temp:null,
+look:c.lk||''
+},
+ktp:{
+name:c.name,
+dob:c.dob,
+jk:c.ktpGender==='L'?'LAKI-LAKI':'PEREMPUAN',
+status:c.status
+},
+photo:{
+skin:c.photoTraits.skin,
+hair:c.photoTraits.hair,
+shirt:c.photoTraits.shirt,
+gender:c.photoTraits.gender,
+face:c.photoTraits.face,
+glitch:!!c.photoTraits.glitch,
+wrong:!!c.photoTraits.wrong
+},
+face:{
+skin:c.traits.skin,
+hair:c.traits.hair,
+shirt:c.traits.shirt,
+gender:c.traits.gender,
+face:c.traits.face
+},
+says:says,
+sapaan:c.sapaan,
+saysName:c.spoken,
+basket:basket,
+total:c.total,
+claim:hasUv?c.claim:null,
+pay:pay,
+answer:answer,
+aroma:aroma
+};
+}
+function observe(ev){
+if(!ev)return[];
+var out=[];
+if(ev.ktp.name.split(' ')[0]!==ev.saysName)out.push('nama_ktp');
+if(!isValidDobStr(ev.ktp.dob))out.push('tgl_lahir');
+if((ev.sapaan==='Pak')!==(ev.ktp.jk==='LAKI-LAKI'))out.push('gender_ktp');
+if(VALID_STATUS.indexOf(ev.ktp.status)<0)out.push('status_ktp');
+if(ev.photo.skin!==ev.face.skin||ev.photo.hair!==ev.face.hair||ev.photo.shirt!==ev.face.shirt)out.push('foto_wajah');
+if(ev.scene.reflect==='none')out.push('pantulan_hilang');
+if(ev.scene.feet==='float')out.push('kaki_melayang');
+if(ev.scene.shadow==='none')out.push('bayangan_hilang');
+if(ev.scene.eyes==='red')out.push('mata_merah');
+if(ev.pay){
+if(ev.pay.kind==='cash'&&ev.pay.uvThread===false)out.push('uang_palsu');
+if(ev.pay.kind==='cash'&&(ev.pay.wet||ev.pay.serial==='000000'))out.push('uang_basah');
+if(ev.pay.kind==='qris'&&ev.pay.edc&&ev.pay.edc.led==='red')out.push('qris_ghost');
+}
+if(ev.basket.some(function(b){return b.oddTag;}))out.push('harga_aneh');
+if(ev.basket.some(function(b){return b.weird;}))out.push('keranjang_aneh');
+if(ev.claim!=null&&ev.claim!==ev.total)out.push('sku_salah_harga');
+if(ev.scene.clockDir==='back')out.push('jam_mundur');
+if(ev.scene.temp!=null&&ev.scene.temp<=12)out.push('suhu_dingin');
+if(ev.answer&&/kuburan|1965|beringin/i.test(ev.answer.a))out.push('jawab_aneh');
+if(ev.photo.glitch)out.push('ktp_foto_glitch');
+if(ev.scene.look==='pocong'){
+if(ev.aroma&&/melati busuk/i.test(ev.aroma))out.push('pocong_malam');
+else out.push('pocong_wrap');
+}
+if(ev.scene.look==='kunti'){
+if(ev.aroma&&/kamboja/i.test(ev.aroma))out.push('kunti_malam');
+else out.push('kunti_hair');
+}
+if(ev.scene.look==='besar'){
+if(ev.aroma&&/kemenyan/i.test(ev.aroma))out.push('genderuwo_malam');
+else out.push('genderuwo_bulk');
+}
+if(ev.scene.look==='tuyul'){
+if(ev.aroma&&/koin basi/i.test(ev.aroma))out.push('tuyul_malam');
+else out.push('tuyul_coin');
+}
+return out;
+}
+function rebuildMarkedList(G){
+var set={};
+for(var i=0;i<G.marks.length;i++){
+var k=G.marks[i];
+var mapped=EVID_MAP[k];
+if(mapped){
+for(var j=0;j<mapped.length;j++)set[mapped[j]]=true;
+}else if(AN(k).id){
+set[k]=true;
+}
+}
+G.markedList=Object.keys(set);
+}
+function toggleMark(G,key){
+if(!G||G.over||G.phase!=='desk'||G.custPhase!=='at_desk')return false;
+var i=G.marks.indexOf(key);
+var on=i<0;
+if(on)G.marks.push(key);
+else G.marks.splice(i,1);
+rebuildMarkedList(G);
+G.ev.push({t:'mark',key:key,on:on});
+return on;
+}
+function useTool(G,tool){
+if(!G||G.over)return false;
+if(G.phase==='boss'){
+if(tool==='uv')return bossInput(G,'uv');
+return false;
+}
+var c=current(G);
+if(!c)return false;
+if(tool==='uv'){
+if(G.night<3)return false;
+G.uvOn=!G.uvOn;
+G.ev.push({t:'tool',tool:'uv',on:G.uvOn});
+return true;
+}
+if(tool==='tanya'){
+if(G.night<4||G.tanyaUsed)return false;
+G.tanyaUsed=true;
+c.pat=Math.max(0.5,c.pat-3);
+G.ev.push({t:'tool',tool:'tanya',on:true});
+return true;
+}
+if(tool==='dupa'){
+if(G.night<5||G.dupaUsed)return false;
+G.dupaUsed=true;
+G.ev.push({t:'tool',tool:'dupa',on:true});
+return true;
+}
+return false;
+}
+function resetCustomerDesk(G){
+G.uvOn=false;
+G.tanyaUsed=false;
+G.dupaUsed=false;
+G.marks=[];
+G.markedList=[];
+}
+function advanceAfterCustomer(G){
+G.served++;
+G.idx++;
+resetCustomerDesk(G);
+if(G.fear>=100){endLose(G,'takut');return;}
+if(G.rep<=0){endLose(G,'reputasi');return;}
+if(G.idx>=G.total){
+if(G.cfg.hasBoss){
+G.custPhase='leaving';
+G.enterT=0.65;
+}else{
+G.custPhase='leaving';
+G.enterT=0.65;
+}
+return;
+}
+G.custPhase='leaving';
+G.enterT=0.65;
+}
+function stamp(G,kind){
+if(!G||G.over)return{good:false,kind:'none',msg:''};
+if(G.phase==='boss')return bossStamp(G,kind);
+var c=current(G);
+if(!c)return{good:false,kind:'none',msg:''};
+c.served=true;
+var res;
+if(kind==='layani'){
+if(!c.isGhost){
+var speedBonus=Math.round(30*clamp(c.pat/(c.patMax||40),0,1));
+G.correctPass++;
+G.score+=50+speedBonus;
+G.money+=c.total;
+G.flash=0.35;G.flashKind='pay';
+G.stampFx={kind:'layani',t:0.65};
+G.lastLeft={c:c,how:'human',t:0,dur:0.65};
+G.ev.push({t:'pass',good:true,score:50+speedBonus,omzet:c.total});
+res={good:true,kind:'pass',msg:'Dilayani! +'+(50+speedBonus)+' · '+money(c.total)};
+}else{
+G.missed++;
+G.fear=clamp(G.fear+25,0,100);
+G.score=Math.max(0,G.score-40);
+G.shake=0.65;
+G.flash=0.45;G.flashKind='scare';
+G.stampFx={kind:'layani',t:0.65};
+G.lastLeft={c:c,how:'passed',t:0,dur:0.65};
+G.ev.push({t:'ghostpass',good:false});
+res={good:false,kind:'ghostpass',msg:'Hantu lolos dilayani! Takut +25'};
+}
+}else{
+if(c.isGhost){
+var goodMarks=0;
+for(var i=0;i<c.anomalies.length;i++){
+if(G.markedList.indexOf(c.anomalies[i])>=0)goodMarks++;
+}
+var bonus=goodMarks*15;
+G.caught++;
+G.score+=100+bonus;
+G.fear=clamp(G.fear-6,0,100);
+G.flash=0.38;G.flashKind='catch';
+G.stampFx={kind:'tolak',t:0.65};
+G.lastLeft={c:c,how:'caught',t:0,dur:0.65};
+G.ev.push({t:'catch',good:true,marks:goodMarks});
+res={good:true,kind:'catch',msg:'Hantu ditolak! +100'+(bonus?' (+'+bonus+' bukti)':'')};
+}else{
+G.falseReject++;
+G.score=Math.max(0,G.score-60);
+G.rep=clamp(G.rep-25,0,100);
+G.flash=0.35;G.flashKind='bad';
+G.stampFx={kind:'tolak',t:0.65};
+G.lastLeft={c:c,how:'human',t:0,dur:0.65};
+G.ev.push({t:'false',good:false});
+res={good:false,kind:'false',msg:'Salah tolak manusia! Reputasi -25'};
+}
+}
+advanceAfterCustomer(G);
+return res;
+}
+function mutateBossFields(G){
+var b=G.boss;
+if(!b||b.p!==1)return;
+var keys=['nama','dob','jk','status','foto'];
+var r=G.r;
+var anyBad=false;
+for(var i=0;i<keys.length;i++){
+var f=b.fields[keys[i]];
+if(!f.isBad){
+if(r()<0.6)f.isBad=true;
+}else{
+if(r()<0.35)f.isBad=false;
+}
+if(f.isBad)anyBad=true;
+}
+if(!anyBad){
+b.fields[pick(r,keys)].isBad=true;
+}
+}
+function bossTapField(G,field){
+if(!G||G.over||G.phase!=='boss'||!G.boss||G.boss.p!==1)return{good:false,msg:''};
+var map={name:'nama',tgl:'dob',photo:'foto'};
+var k=map[field]||field;
+var f=G.boss.fields[k];
+if(!f)return{good:false,msg:''};
+if(f.isBad){
+f.isBad=false;
+f.hitFx=0.5;
+G.boss.p1Hits++;
+G.boss.recoil=0.4;
+G.score+=50;
+G.flash=0.25;G.flashKind='catch';
+G.ev.push({t:'bosshit',phase:1,field:k});
+if(G.boss.p1Hits>=G.boss.p1Need){
+G.boss.p=2;
+G.boss.p2Idx=0;
+G.boss.p2State='wait';
+G.boss.p2Timer=0.5;
+G.ev.push({t:'phase',phase:2});
+}
+return{good:true,msg:'KTP tercoret! ('+G.boss.p1Hits+'/4)'};
+}
+G.fear=clamp(G.fear+8,0,100);
+G.shake=0.3;
+G.ev.push({t:'bossmiss',phase:1,field:k});
+if(G.fear>=100)endLose(G,'takut');
+return{good:false,msg:'Salah ketuk kolom bersih! Takut +8'};
+}
+function advanceBossP2(G){
+var b=G.boss;
+b.p2Idx++;
+if(b.p2Idx>=b.p2Seq.length){
+b.p=3;
+b.p3Hits=0;
+b.sealAngle=0;
+b.sealSpeed=0.55;
+b.sealTarget=0.28+G.r()*0.45;
+b.sealWidth=0.22;
+G.ev.push({t:'phase',phase:3});
+return;
+}
+b.p2State='wait';
+b.p2Kind='';
+b.p2Timer=0.55;
+}
+function bossInput(G,action){
+if(!G||G.over||G.phase!=='boss'||!G.boss)return{good:false,msg:''};
+var b=G.boss;
+if(b.p===2){
+if(b.p2State!=='active')return{good:false,msg:''};
+var want=b.p2Kind==='lampu'?'uv'
+:b.p2Kind==='edc'?'edc_cancel'
+:b.p2Kind==='laci'?'laci'
+:'tolak';
+if(action===want){
+G.score+=60;
+b.recoil=0.45;
+G.flash=0.25;G.flashKind='catch';
+G.ev.push({t:'bosshit',phase:2,kind:b.p2Kind});
+advanceBossP2(G);
+return{good:true,msg:'Sabotase digagalkan! +60'};
+}
+G.fear=clamp(G.fear+15,0,100);
+G.shake=0.45;
+G.flash=0.3;G.flashKind='scare';
+G.ev.push({t:'bossmiss',phase:2,kind:b.p2Kind});
+if(G.fear>=100)endLose(G,'takut');
+else advanceBossP2(G);
+return{good:false,msg:'Salah respon sabotase! Takut +15'};
+}
+if(b.p===3&&(action==='seal'||action==='tolak'||action==='stamp')){
+return bossStamp(G,'tolak');
+}
+return{good:false,msg:''};
+}
+function bossStamp(G,kind){
+if(!G||G.over||G.phase!=='boss'||!G.boss)return{good:false,kind:'none',msg:''};
+var b=G.boss;
+if(b.p===2){
+var r2=bossInput(G,kind==='layani'?'layani':'tolak');
+return{good:r2.good,kind:r2.good?'bosshit':'bossmiss',msg:r2.msg};
+}
+if(b.p===3){
+var diff=Math.abs(b.sealAngle-b.sealTarget);
+if(diff>0.5)diff=1-diff;
+if(diff<=b.sealWidth/2){
+b.p3Hits++;
+b.recoil=0.5;
+G.score+=80;
+G.flash=0.32;G.flashKind='catch';
+G.stampFx={kind:'tolak',t:0.65};
+G.ev.push({t:'bosshit',phase:3});
+if(b.p3Hits>=b.p3Need){
+G.clock=30*3600;
+endWin(G);
+return{good:true,kind:'win',msg:'Segel TUTUP TOKO berhasil! Subuh tiba!'};
+}
+b.sealTarget=(b.sealTarget+0.31+G.r()*0.38)%1;
+b.sealSpeed+=0.16;
+b.sealWidth=Math.max(0.15,b.sealWidth-0.025);
+return{good:true,kind:'bosshit',msg:'Segel terkunci! ('+b.p3Hits+'/3)'};
+}
+G.fear=clamp(G.fear+12,0,100);
+G.shake=0.5;
+G.flash=0.3;G.flashKind='scare';
+b.bangT=0.4;
+G.ev.push({t:'bossmiss',phase:3});
+if(G.fear>=100)endLose(G,'takut');
+return{good:false,kind:'bossmiss',msg:'Meleset! Pintu digedor! Takut +12'};
+}
+return{good:false,kind:'none',msg:''};
+}
+function stepBoss(G,dt){
+var b=G.boss;
+if(!b||G.over)return;
+b.t+=dt;
+if(b.recoil>0)b.recoil=Math.max(0,b.recoil-dt);
+if(b.bangT>0)b.bangT=Math.max(0,b.bangT-dt);
+b.morphT+=dt;
+if(b.morphT>=0.85){
+b.morphT-=0.85;
+b.morphIdx=(b.morphIdx+1)%b.earlierFaces.length;
+}
+var keys=['nama','dob','jk','status','foto'];
+for(var i=0;i<keys.length;i++){
+if(b.fields[keys[i]].hitFx>0)b.fields[keys[i]].hitFx=Math.max(0,b.fields[keys[i]].hitFx-dt);
+}
+if(b.p===1){
+G.fear=clamp(G.fear+dt*1.0,0,100);
+b.mutateT-=dt;
+if(b.mutateT<=0){
+b.mutateT=1.1;
+mutateBossFields(G);
+}
+if(G.fear>=100)endLose(G,'takut');
+return;
+}
+if(b.p===2){
+b.p2Timer-=dt;
+if(b.p2State==='wait'){
+if(b.p2Timer<=0){
+b.p2State='active';
+b.p2Kind=b.p2Seq[b.p2Idx];
+b.p2Timer=b.p2Window;
+if(b.p2Kind==='wajah'){
+b.p2Mimic=b.earlierFaces[(b.p2Idx+b.morphIdx)%b.earlierFaces.length].name;
+}
+G.ev.push({t:'sabotage',kind:b.p2Kind});
+}
+}else if(b.p2Timer<=0){
+G.fear=clamp(G.fear+15,0,100);
+G.shake=0.45;
+G.flash=0.3;G.flashKind='scare';
+G.ev.push({t:'bossmiss',phase:2,kind:b.p2Kind});
+if(G.fear>=100)endLose(G,'takut');
+else advanceBossP2(G);
+}
+return;
+}
+if(b.p===3){
+b.sealAngle=(b.sealAngle+b.sealSpeed*dt)%1;
+}
+}
+function step(G,dt){
+if(!G||G.over)return;
+G.t+=dt;
+if(G.flash>0)G.flash=Math.max(0,G.flash-dt);
+if(G.shake>0)G.shake=Math.max(0,G.shake-dt);
+if(G.stampFx){
+G.stampFx.t-=dt;
+if(G.stampFx.t<=0)G.stampFx=null;
+}
+if(G.lastLeft){
+G.lastLeft.t+=dt;
+if(G.lastLeft.t>=G.lastLeft.dur)G.lastLeft=null;
+}
+if(G.phase==='boss'){
+G.clockSkew=1;
+stepBoss(G,dt);
+return;
+}
+var cur=current(G);
+var back=!!(cur&&cur.clockBack);
+G.clockSkew=back?1:0;
+var prog=G.total?Math.min(1,G.served/G.total):1;
+var goal=G.clockStart+(G.clockEnd-G.clockStart)*prog;
+if(back){
+G.clock-=dt*150;
+}else if(goal>G.clock){
+G.clock+=Math.min(goal-G.clock,dt*360);
+}
+if(G.custPhase==='entering'){
+G.enterT-=dt;
+if(G.enterT<=0){
+G.enterT=0;
+G.custPhase='at_desk';
+}
+return;
+}
+if(G.custPhase==='leaving'){
+G.enterT-=dt;
+if(G.enterT<=0){
+G.enterT=0;
+if(G.idx>=G.total){
+if(G.cfg.hasBoss){
+G.phase='boss';
+G.custPhase='none';
+G.clock=27*3600+33*60;
+G.boss=makeBoss(G);
+G.ev.push({t:'phase',phase:1});
+}else{
+endWin(G);
+}
+}else{
+G.custPhase='entering';
+G.enterT=G.enterDur;
+G.ev.push({t:'enter'});
+}
+}
+return;
+}
+if(G.custPhase==='at_desk'&&cur){
+cur.pat-=dt;
+if(cur.pat<=0){
+cur.pat=0;
+cur.served=true;
+if(cur.isGhost){
+G.vanished++;
+G.missed++;
+G.fear=clamp(G.fear+15,0,100);
+G.shake=0.4;
+G.flash=0.35;G.flashKind='scare';
+G.lastLeft={c:cur,how:'vanished',t:0,dur:0.65};
+G.ev.push({t:'timeout',ghost:true});
+}else{
+G.left++;
+G.rep=clamp(G.rep-10,0,100);
+G.lastLeft={c:cur,how:'timeout',t:0,dur:0.65};
+G.ev.push({t:'timeout',ghost:false});
+}
+advanceAfterCustomer(G);
+}
+}
+}
+function scoreOf(G){return G?Math.max(0,Math.floor(G.score)):0;}
+function starsOf(G){
+if(!G||!G.won)return 0;
+var mistakes=(G.missed||0)+(G.falseReject||0)+(G.left||0);
+if(mistakes===0)return 3;
+if(mistakes<=2)return 2;
+return 1;
+}
+function endingOf(G){
+if(!G||G.night!==5)return'';
+if(!G.won)return'dipanggil';
+if(G.missed===0&&G.falseReject===0)return'sejati';
+if(G.missed<=2)return'subuh';
+return'disegel';
+}
+function endWin(G){
+if(G.over)return;
+G.over=true;
+G.won=true;
+G.phase='over';
+G.custPhase='none';
+G.clock=G.night===5?(30*3600):G.clockEnd;
+G.score+=Math.floor(G.rep*0.5)+Math.floor((100-G.fear)*0.25)+G.caught*20;
+G.ending=endingOf(G);
+G.ev.push({t:'win',stars:starsOf(G),ending:G.ending});
+}
+function endLose(G,why){
+if(G.over)return;
+G.over=true;
+G.won=false;
+G.loseWhy=why||'takut';
+G.phase='over';
+G.custPhase='none';
+G.ending=endingOf(G);
+G.ev.push({t:'lose',why:G.loseWhy,ending:G.ending});
+}
+function clockLabel(G){
+if(!G)return'22:00';
+var sec=((Math.floor(G.clock)%86400)+86400)%86400;
+var h=Math.floor(sec/3600);
+var m=Math.floor((sec%3600)/60);
+return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+}
+function coachText(G){
+if(!G||G.over)return'';
+if(G.phase==='boss'&&G.boss){
+var b=G.boss;
+if(b.p===1)return'BOS 03.33 · P1: KTP-nya hidup! Ketuk kolom KTP yang berubah aneh ('+b.p1Hits+'/'+b.p1Need+').';
+if(b.p===2){
+if(b.p2State==='wait')return'BOS 03.33 · P2: Siaga... sabotase berikutnya!';
+if(b.p2Kind==='lampu')return'SABOTASE! Lampu mati — tekan 🔦 Senter UV sekarang!';
+if(b.p2Kind==='edc')return'SABOTASE! EDC Rp666.666 — tekan BATAL EDC sekarang!';
+if(b.p2Kind==='laci')return'SABOTASE! Tangan tuyul di laci kasir — ketuk Laci untuk tutup!';
+return'SABOTASE! Dia menyamar jadi '+b.p2Mimic+' — tekan stempel TOLAK!';
+}
+if(b.p===3)return'BOS 03.33 · P3: Tekan Segel TUTUP TOKO tepat saat jarum di zona hijau ('+b.p3Hits+'/'+b.p3Need+')!';
+}
+if(G.night===1){
+if(G.idx===0)return'Panduan (1/3): Cocokkan sapaan "Pak/Bu", Nama, Tgl lahir, JK, Status & Foto KTP. Semua normal → tekan LAYANI.';
+if(G.idx===1)return'Panduan (2/3): Ketuk bagian KTP atau layar bila ingin menandai catatan. Bila semua wajar → tekan LAYANI.';
+if(G.idx===2)return'Panduan (3/3): Lihat kolom STATUS di KTP pelanggan ini! Tandai lalu tekan TOLAK (Hantu).';
+}
+if(G.night===2&&G.idx===0)return'Malam 2 · Kulkas & Sorot: Cek pantulan di kaca kulkas (kanan), kaki, bayangan lantai, dan warna mata.';
+if(G.night===3&&G.idx===0)return'Malam 3 · Pembayaran: Nyalakan 🔦 Senter UV untuk cek uang, cek EDC, harga coret, barang & total ucapan.';
+if(G.night===4&&G.idx===0)return'Malam 4 · Jam & Suhu: Cek putaran jam dinding, suhu termometer, atau tekan 💬 Tanya (-3 dtk sabar).';
+if(G.night===5&&G.idx===0)return'Malam 5 · Jumat Kliwon: Nyalakan 🪔 Dupa untuk mencium bau ghaib! Bertahan hingga pukul 03.33.';
+return'';
+}
+root.AM={
+NIGHTS:NIGHTS,
+ANOMALIES:ANOMALIES,
+TOOLS_BY_NIGHT:TOOLS_BY_NIGHT,
+ENDINGS:ENDINGS,
+PRODUCTS:PRODUCTS,
+WEIRD:WEIRD,
+VALID_STATUS:VALID_STATUS,
+BILLS:BILLS,
+WEIRD_TAGS:WEIRD_TAGS,
+SIGNATURES:SIGNATURES,
+WARD:WARD,
+EVID_MAP:EVID_MAP,
+mul:mul,
+pick:pick,
+money:money,
+strHash:strHash,
+clamp:clamp,
+faceTraits:faceTraits,
+faceOf:faceOf,
+makeCustomer:makeCustomer,
+create:create,
+step:step,
+current:current,
+evidence:evidence,
+observe:observe,
+toggleMark:toggleMark,
+useTool:useTool,
+stamp:stamp,
+bossTapField:bossTapField,
+bossInput:bossInput,
+bossStamp:bossStamp,
+coachText:coachText,
+clockLabel:clockLabel,
+scoreOf:scoreOf,
+starsOf:starsOf,
+endingOf:endingOf
+};
+})(typeof window!=='undefined'?window:global);

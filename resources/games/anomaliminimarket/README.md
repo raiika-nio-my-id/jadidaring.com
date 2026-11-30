@@ -1,21 +1,40 @@
 # Anomali Mini Market (game in git)
 
-Single-player 24-hour minimarket cashier with anomalies (Latihan / Shift Biasa / Malam Anomali, folklore packs).
+Single-player horror cashier game in the style of *Papers, Please*: a pure 2D cashier desk (no shop floor, no
+walking, no restocking). Five nights, Senin to Jumat Kliwon; each night the manager (Pak Darto) leaves a memo that
+announces ONE new detector:
+
+| Night | New detector | Anomalies added |
+|---|---|---|
+| 1 Senin | KTP check (built-in 3-step tutorial; hook: 3rd customer's status is MENINGGAL) | nama, tgl lahir, JK, status, foto |
+| 2 Selasa | glass fridge + floor spotlight | no reflection, floating feet, no shadow, red eyes |
+| 3 Rabu | UV torch + EDC (payment desk) | fake/wet money, QRIS ghost, odd price tag, weird item, wrong spoken total |
+| 4 Kamis | wall clock + thermometer + Tanya | clock backwards, cold, odd answer |
+| 5 Jumat Kliwon | dupa (aroma) + folklore | pocong, kuntilanak, genderuwo, tuyul, glitch photo; boss "Penunggu 03.33" |
+
+Boss (night 5, 03:33): P1 the KTP mutates live (tap a field while it is wrong, 4 hits); P2 five timed sabotages
+(lights -> Senter UV, EDC Rp666.666 -> Batal EDC, drawer -> Tutup laci, mimicked face -> TOLAK); P3 timing seal
+"TUTUP TOKO" (3 hits). Endings: Subuh Sejati (clean run), Subuh Datang, Toko Disegel, Kasir Baru (lost).
+
 Served at https://jadidaring.com/game/anomaliminimarket inside the site layout; see `docs/games-in-git.md`.
 
-- Moved from the local build folder on 2026-11-20; `build.cjs` output is byte-identical to the deployed database
-  html. `src/ship/*.js` is the shipped terser copy of `src/{game,render,app}.js` (rebuild it with `SHIP=squeeze`
-  or `SHIP=terser` after editing the readable files). The shared kit (name gate, hub snippet, base css, kit.js) is
-  vendored in `resources/games/_jdkit/` (from the old local jdkit), so later jdkit games can reuse it.
+- `src/game.js` pure sim (`window.AM`, node-testable: `tests/js/anomaliminimarket.test.cjs`); `src/render.js` canvas
+  art (`window.AR`: scene, seeded modular characters, signature characters, KTP photo, boss seal); `src/app.js` DOM
+  glue (`window.AMApp`). All art is code-drawn, no image assets.
+- `src/ship/*.js` is the shipped copy of `src/{game,render,app}.js`; regenerate it with `SHIP=squeeze` (or
+  `SHIP=terser`) after editing. Shared kit (name gate, hub snippet, base css, kit.js): `resources/games/_jdkit/`.
 - Player name: shared name gate (`JDNG_CFG.inputs = #nameInput`), locked to the account name by
-  `public/js/account-name.js` (guests = Tamu). No server player data: progress (endings, best, tutorial) stays in
-  `localStorage` keys `anomaliminimarket.*`, unchanged by the move (same origin, same keys).
+  `public/js/account-name.js` (guests = Tamu). No server player data: progress is `localStorage`
+  `anomaliminimarket.progress` = `{v:2, unlocked, nights:{n:{best,stars,done}}, ends}`; players with the old v1 keys
+  (`anomaliminimarket.unlock` / `.tut`) start with night 2 unlocked. Mute: `anomaliminimarket.mute`.
+- Dev/test jump: `AMApp.start(5, { boss: true })` in the console.
 
 ## Build
 
 ```
-node resources/games/anomaliminimarket/build.cjs
+SHIP=squeeze node resources/games/anomaliminimarket/build.cjs
+node --test tests/js/anomaliminimarket.test.cjs
 env -u ADMIN_API_SECRET php vendor/bin/phpunit tests/Feature/GitGamesTest.php
 ```
 
-Rollback: remove `anomaliminimarket` from `GIT_GAMES` or revert the commit; the database html is the rollback copy.
+Rollback: revert the commit (the v1 2.5D build is in git history).
