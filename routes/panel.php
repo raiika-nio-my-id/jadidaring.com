@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Panel\AdSenseController;
 use App\Http\Controllers\Panel\AuthController;
 use App\Http\Controllers\Panel\BackupController;
 use App\Http\Controllers\Panel\BedtimeStoryController;
@@ -93,6 +94,9 @@ Route::prefix('admin')->name('panel.')->middleware('panel.admin')->group(functio
     Route::get('/pesan', [MessageController::class, 'index'])->name('messages');
     Route::post('/pesan/{message}/baca', [MessageController::class, 'read'])->whereNumber('message')->name('messages.read');
     Route::delete('/pesan/{message}', [MessageController::class, 'destroy'])->whereNumber('message')->name('messages.destroy');
+
+    Route::get('/iklan', [AdSenseController::class, 'edit'])->name('ads');
+    Route::put('/iklan', [AdSenseController::class, 'update'])->name('ads.update');
 
     Route::get('/log', [LogController::class, 'index'])->name('log');
     Route::get('/backup', [BackupController::class, 'index'])->name('backups');

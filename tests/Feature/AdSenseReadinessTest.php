@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\CompanyProfile;
 use App\Models\User;
+use App\Support\AdSense;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -73,26 +75,77 @@ class AdSenseReadinessTest extends TestCase
         $this->assertSame("google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n", $r->getContent());
     }
 
-    public function test_adsense_tags_render_only_when_configured(): void
+    public function test_nothing_renders_without_a_publisher_id_even_with_the_toggle_on(): void
     {
         config(['services.adsense.pub_id' => null]);
+        AdSense::setAdsOn(true);
         $this->get(self::HOST.'/')->assertOk()
             ->assertDontSee('google-adsense-account', false)
             ->assertDontSee('adsbygoogle', false);
-
-        config(['services.adsense.pub_id' => self::PUB]);
-        $this->get(self::HOST.'/')->assertOk()
-            ->assertSee('<meta name="google-adsense-account" content="'.self::PUB.'">', false)
-            ->assertSee('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='.self::PUB, false);
-        $this->get(self::HOST.'/kebijakan-privasi')->assertSee('adsbygoogle', false);
     }
 
-    public function test_adsense_never_renders_on_account_login_or_admin_pages(): void
+    public function test_with_id_and_default_toggle_off_verification_is_live_but_no_ads(): void
     {
         config(['services.adsense.pub_id' => self::PUB]);
+        $this->assertFalse(AdSense::adsOn());
+
+        $this->get(self::HOST.'/ads.txt')->assertOk();
+        foreach (['/', '/berita', '/kebijakan-privasi'] as $path) {
+            $this->get(self::HOST.$path)->assertOk()
+                ->assertSee('<meta name="google-adsense-account" content="'.self::PUB.'">', false)
+                ->assertDontSee('adsbygoogle', false)
+                ->assertDontSee('cookie iklan Google', false);
+        }
+    }
+
+    public function test_with_toggle_on_the_ad_script_renders_on_public_reading_pages(): void
+    {
+        config(['services.adsense.pub_id' => self::PUB]);
+        AdSense::setAdsOn(true);
+
+        foreach (['/', '/berita', '/kebijakan-privasi'] as $path) {
+            $this->get(self::HOST.$path)->assertOk()
+                ->assertSee('<meta name="google-adsense-account" content="'.self::PUB.'">', false)
+                ->assertSee('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='.self::PUB, false);
+        }
+    }
+
+    public function test_admin_can_toggle_ads_on_and_off(): void
+    {
+        config(['services.adsense.pub_id' => self::PUB]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get(self::HOST.'/admin/iklan')->assertOk()
+            ->assertSee('Tampilkan iklan Google AdSense')
+            ->assertSee('Verifikasi <code>ads.txt</code> dan meta tag tetap aktif', false)
+            ->assertDontSee('adsbygoogle', false);
+
+        $this->from(self::HOST.'/admin/iklan')->put(self::HOST.'/admin/iklan', ['ads_enabled' => '1'])->assertRedirect(self::HOST.'/admin/iklan');
+        $this->assertTrue(AdSense::adsOn());
+        $this->assertDatabaseHas('settings', ['key' => 'adsense_enabled', 'value' => '1']);
+
+        $this->from(self::HOST.'/admin/iklan')->put(self::HOST.'/admin/iklan', [])->assertRedirect(self::HOST.'/admin/iklan');
+        $this->assertFalse(AdSense::adsOn());
+    }
+
+    public function test_members_cannot_toggle_ads(): void
+    {
+        $member = User::factory()->member()->create(['username' => 'budi_99']);
+        $this->actingAs($member)->put(self::HOST.'/admin/iklan', ['ads_enabled' => '1'])->assertForbidden();
+        $this->assertFalse(AdSense::adsOn());
+    }
+
+    public function test_adsense_never_renders_on_account_login_admin_or_game_pages(): void
+    {
+        config(['services.adsense.pub_id' => self::PUB]);
+        AdSense::setAdsOn(true);
 
         $this->get(self::HOST.'/masuk')->assertOk()->assertDontSee('adsbygoogle', false);
         $this->get(self::HOST.'/daftar')->assertOk()->assertDontSee('adsbygoogle', false);
+
+        config(['singlepage.git_games' => 'drawquarium', 'singlepage.members_only_games' => '']);
+        CompanyProfile::factory()->game()->published()->create(['subdomain' => 'drawquarium']);
+        $this->get(self::HOST.'/game/drawquarium')->assertOk()->assertDontSee('adsbygoogle', false);
 
         $member = User::factory()->member()->create(['username' => 'budi_99']);
         $this->actingAs($member)->get(self::HOST.'/akun')->assertOk()->assertDontSee('adsbygoogle', false)->assertDontSee('google-adsense-account', false);

@@ -11,6 +11,7 @@
         ['panel.games', 'Game', '🎮', ['panel.games*']],
         ['panel.pages', 'Custom Page', '🧩', ['panel.pages*']],
         ['panel.messages', 'Pesan', '✉️', ['panel.messages*']],
+        ['panel.ads', 'Iklan', '💰', ['panel.ads*']],
         ['panel.log', 'Log', '🧾', ['panel.log']],
         ['panel.backups', 'Backup', '💾', ['panel.backups*']],
     ];
