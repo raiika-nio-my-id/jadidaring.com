@@ -37,7 +37,7 @@ class AdSense
     {
         $id = self::pubId();
 
-        return $id === '' ? null : 'google.com, '.substr($id, 3).", DIRECT, f08c47fec09422fa\n";
+        return $id === '' ? null : 'google.com, '.substr($id, 3).", DIRECT, f08c47fec0942fa0\n";
     }
 
     /** Whether this page may carry the AdSense account meta + script. */

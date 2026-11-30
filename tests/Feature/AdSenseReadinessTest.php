@@ -70,7 +70,7 @@ class AdSenseReadinessTest extends TestCase
         config(['services.adsense.pub_id' => self::PUB]);
         $r = $this->get(self::HOST.'/ads.txt')->assertOk();
         $this->assertStringStartsWith('text/plain', (string) $r->headers->get('Content-Type'));
-        $this->assertSame("google.com, pub-1234567890123456, DIRECT, f08c47fec09422fa\n", $r->getContent());
+        $this->assertSame("google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n", $r->getContent());
     }
 
     public function test_adsense_tags_render_only_when_configured(): void
