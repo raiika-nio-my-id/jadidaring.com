@@ -57,6 +57,7 @@
 
         @include('clay._share', ['shareUrl' => $canonicalUrl, 'shareTitle' => $story['title'], 'shareType' => 'bedtime_story', 'shareId' => $story['id']])
         @include('clay._push-prompt', ['pushContext' => 'bedtime'])
+        @include('partials.ad-slot', ['adSlot' => 'bedtime_after_story'])
 
         @if ($prev || $next)
             <nav class="bedtime-nav" style="display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">

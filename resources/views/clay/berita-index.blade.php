@@ -12,7 +12,7 @@
         @include('clay._berita-controls')
 
         <div data-jd-slot="list">
-        @include('clay._articles', ['articles' => $articles, 'emptyText' => ! empty($q) ? 'Tidak ada berita yang cocok dengan pencarian Anda.' : 'Artikel berita dari topik politik, gaming, saham, indonesia, musibah, teknologi, dan tren sosial media sedang disiapkan.'])
+        @include('clay._articles', ['adInfeed' => true, 'articles' => $articles, 'emptyText' => ! empty($q) ? 'Tidak ada berita yang cocok dengan pencarian Anda.' : 'Artikel berita dari topik politik, gaming, saham, indonesia, musibah, teknologi, dan tren sosial media sedang disiapkan.'])
         @include('clay._inf-more', ['inf' => $inf ?? null])
         </div>
     </div>

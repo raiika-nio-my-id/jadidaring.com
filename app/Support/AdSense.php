@@ -65,6 +65,75 @@ class AdSense
         return self::enabled() && self::adsOn();
     }
 
+    /**
+     * Manual ad positions (Auto ads stays off in AdSense). Each has its own ad unit id
+     * (/admin/iklan, empty by default); a slot renders only when showsAds() and its id is set.
+     * Value = where it appears, shown to the admin.
+     */
+    public const SLOTS = [
+        'article_after_body' => 'Detail berita: setelah isi artikel dan tombol Bagikan, sebelum Sumber & Komentar.',
+        'article_mid' => 'Detail berita panjang (minimal 8 paragraf): di antara paragraf ke-5 dan ke-6. Tidak pernah di layar pertama atau di dalam Poin penting.',
+        'news_list_infeed' => 'Daftar berita & halaman topik: di sela kartu, setelah kartu ke-6 dan ke-12 (maks. 2 per halaman).',
+        'bedtime_after_story' => 'Detail Bed Time Stories: setelah pesan moral dan tombol Bagikan.',
+        'game_catalog_infeed' => 'Katalog /game: setelah 6 kartu game pertama (tidak pernah di halaman main game).',
+    ];
+
+    public const SLOT_PATTERN = '/^\d{8,20}$/';
+
+    private const SLOTS_CACHE_KEY = 'setting:adsense_slots';
+
+    /** Paths that never get an ad slot, on top of EXCLUDED: game play pages and embeds. */
+    private const SLOT_EXCLUDED = ['game/*', '*/embed', '*/embed/*', 'embed/*'];
+
+    public static function slotSettingKey(string $slot): string
+    {
+        return 'adsense_slot_'.$slot;
+    }
+
+    /** @return array<string, string> slot name => ad unit id ('' when unset) */
+    public static function slotIds(): array
+    {
+        try {
+            $stored = Cache::rememberForever(self::SLOTS_CACHE_KEY, function (): array {
+                $keys = array_map(self::slotSettingKey(...), array_keys(self::SLOTS));
+
+                return Setting::query()->whereIn('key', $keys)->pluck('value', 'key')->map(fn ($v): string => (string) $v)->all();
+            });
+        } catch (Throwable) {
+            $stored = [];
+        }
+
+        $ids = [];
+        foreach (array_keys(self::SLOTS) as $slot) {
+            $id = trim((string) ($stored[self::slotSettingKey($slot)] ?? ''));
+            $ids[$slot] = preg_match(self::SLOT_PATTERN, $id) === 1 ? $id : '';
+        }
+
+        return $ids;
+    }
+
+    /** @param array<string, string> $ids slot name => ad unit id ('' clears it) */
+    public static function setSlotIds(array $ids): void
+    {
+        foreach ($ids as $slot => $id) {
+            if (! array_key_exists($slot, self::SLOTS)) {
+                continue;
+            }
+            Setting::query()->updateOrCreate(['key' => self::slotSettingKey($slot)], ['value' => (string) $id]);
+        }
+        Cache::forget(self::SLOTS_CACHE_KEY);
+    }
+
+    /** The ad unit id to render for $slot on this page, or '' (render nothing). */
+    public static function slotFor(string $slot, Request $request, bool $noindex = false): string
+    {
+        if (! self::showsAds() || ! self::allowedOn($request, $noindex) || $request->is(...self::SLOT_EXCLUDED)) {
+            return '';
+        }
+
+        return self::slotIds()[$slot] ?? '';
+    }
+
     /** ads.txt line for the configured id, or null when AdSense is off. */
     public static function adsTxt(): ?string
     {

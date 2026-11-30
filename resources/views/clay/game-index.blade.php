@@ -45,7 +45,7 @@
             </div>
         @else
             <div class="game-grid" data-jd-inf-list>
-                @include('clay._game-cards', ['games' => $games, 'sort' => $sort])
+                @include('clay._game-cards', ['games' => $games, 'sort' => $sort, 'adInfeed' => true])
             </div>
         @endif
         @include('clay._inf-more', ['inf' => $inf ?? null])

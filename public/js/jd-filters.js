@@ -235,6 +235,10 @@
           s.innerHTML = next.querySelector('[data-jd-slot="' + s.getAttribute('data-jd-slot') + '"]').innerHTML;
           if (s.getAttribute('data-jd-slot') === 'list') enter(s);
         });
+        /* manual ad slots that came in with the swap: inline scripts don't run from innerHTML, so request their ads here */
+        doc.querySelectorAll('[data-jd-slot] .jd-ad__unit:not([data-adsbygoogle-status])').forEach(function () {
+          try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+        });
         skelOff(); say('');
         syncChips(next); syncForms(next); head(next);
         var fin = loc(r.url);

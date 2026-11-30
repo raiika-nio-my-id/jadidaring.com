@@ -28,17 +28,23 @@
             @endif
         </figure>
 
-        @php($bodyHtml = \App\Support\NewsBody::render($article['paragraphs']))
+        @php([$bodyHead, $bodyTail] = \App\Support\NewsBody::splitForAd($article['paragraphs']))
+        @php($bodyHtml = $bodyHead.$bodyTail)
         @include('clay._tts', ['ttsKind' => 'artikel', 'ttsLang' => 'id', 'ttsModes' => str_contains($bodyHtml, 'class="news-keypoints"')])
 
         <p class="news-lead" data-tts-item>{{ $article['summary'] }}</p>
 
         <div class="news-body" data-tts-body>
-            {!! $bodyHtml !!}
+            {!! $bodyHead !!}
+            @if ($bodyTail !== '')
+                @include('partials.ad-slot', ['adSlot' => 'article_mid'])
+                {!! $bodyTail !!}
+            @endif
         </div>
 
         @include('clay._share', ['shareUrl' => 'https://'.config('singlepage.base_domain').'/berita/'.$article['topic'].'/'.$article['slug'], 'shareTitle' => $article['title'], 'shareType' => 'article', 'shareId' => $article['id']])
         @include('clay._push-prompt', ['pushContext' => 'berita'])
+        @include('partials.ad-slot', ['adSlot' => 'article_after_body'])
 
         <section class="clay-card clay-card--mint news-sources" aria-labelledby="sumber-h">
             <h2 id="sumber-h">Sumber</h2>

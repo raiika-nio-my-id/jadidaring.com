@@ -23,4 +23,7 @@
             <span class="game-card__play">Buka Game &rarr;</span>
         </div>
     </a>
+    @if (! empty($adInfeed) && $loop->iteration === 6 && ! $loop->last)
+        @include('partials.ad-slot', ['adSlot' => 'game_catalog_infeed', 'adInGrid' => true])
+    @endif
 @endforeach

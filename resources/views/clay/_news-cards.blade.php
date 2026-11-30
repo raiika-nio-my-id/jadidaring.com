@@ -5,4 +5,7 @@
         <h2>{{ $a['title'] }}</h2>
         <div class="news-meta-row"><time class="news-date" data-jd-time datetime="{{ $a['published_at'] }}"><svg class="news-date__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-jd-t>{{ \Illuminate\Support\Carbon::parse($a['published_at'])->wita() }}</span></time></div>
     </a>
+    @if (! empty($adInfeed) && (($loop->iteration === 6 && ! $loop->last) || $loop->iteration === 12))
+        @include('partials.ad-slot', ['adSlot' => 'news_list_infeed', 'adInGrid' => true])
+    @endif
 @endforeach

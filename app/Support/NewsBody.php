@@ -16,7 +16,44 @@ final class NewsBody
     /** @param list<string> $blocks */
     public static function render(array $blocks): string
     {
-        $out = '';
+        return implode('', array_column(self::renderBlocks($blocks), 0));
+    }
+
+    /**
+     * The body split for the mid-article ad: [before, after]. Only long bodies (at least $minParagraphs
+     * plain paragraphs) are split, right after the $afterParagraph-th plain paragraph; otherwise
+     * after is ''. A split point never lands inside a block, so the Poin penting box stays whole.
+     *
+     * @param  list<string>  $blocks
+     * @return array{0: string, 1: string}
+     */
+    public static function splitForAd(array $blocks, int $minParagraphs = 8, int $afterParagraph = 5): array
+    {
+        $rendered = self::renderBlocks($blocks);
+        $paragraphs = count(array_filter($rendered, fn (array $b): bool => $b[1]));
+        if ($paragraphs < $minParagraphs) {
+            return [implode('', array_column($rendered, 0)), ''];
+        }
+
+        $before = '';
+        $seen = 0;
+        foreach ($rendered as $i => [$html, $isParagraph]) {
+            $before .= $html;
+            if ($isParagraph && ++$seen === $afterParagraph) {
+                return [$before, implode('', array_column(array_slice($rendered, $i + 1), 0))];
+            }
+        }
+
+        return [$before, ''];
+    }
+
+    /**
+     * @param  list<string>  $blocks
+     * @return list<array{0: string, 1: bool}> [html, is plain paragraph]
+     */
+    private static function renderBlocks(array $blocks): array
+    {
+        $out = [];
 
         foreach ($blocks as $block) {
             $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', $block) ?: []), fn ($l) => $l !== ''));
@@ -26,15 +63,15 @@ final class NewsBody
             }
 
             if (str_starts_with($block, '### ')) {
-                $out .= '<h3 class="news-subhead news-subhead--3">'.self::inline(trim(substr($block, 4))).'</h3>';
+                $out[] = ['<h3 class="news-subhead news-subhead--3">'.self::inline(trim(substr($block, 4))).'</h3>', false];
             } elseif (str_starts_with($block, '## ')) {
-                $out .= '<h2 class="news-subhead">'.self::inline(trim(substr($block, 3))).'</h2>';
+                $out[] = ['<h2 class="news-subhead">'.self::inline(trim(substr($block, 3))).'</h2>', false];
             } elseif (self::isKeypoints($lines)) {
-                $out .= '<aside class="news-keypoints" aria-label="'.self::KEYPOINTS_LABEL.'"><p class="news-keypoints__title">'.self::KEYPOINTS_LABEL.'</p>'.self::list(array_slice($lines, 1)).'</aside>';
+                $out[] = ['<aside class="news-keypoints" aria-label="'.self::KEYPOINTS_LABEL.'"><p class="news-keypoints__title">'.self::KEYPOINTS_LABEL.'</p>'.self::list(array_slice($lines, 1)).'</aside>', false];
             } elseif (self::allBullets($lines)) {
-                $out .= self::list($lines);
+                $out[] = [self::list($lines), false];
             } else {
-                $out .= '<p>'.nl2br(self::inline($block)).'</p>';
+                $out[] = ['<p>'.nl2br(self::inline($block)).'</p>', true];
             }
         }
 

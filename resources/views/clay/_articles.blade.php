@@ -6,7 +6,7 @@
     </div>
 @else
     <div data-jd-inf-list class="news-grid @if (! empty($featured)) news-grid--home @endif">
-        @include('clay._news-cards', ['articles' => $articles, 'featured' => $featured ?? null])
+        @include('clay._news-cards', ['articles' => $articles, 'featured' => $featured ?? null, 'adInfeed' => $adInfeed ?? false])
     </div>
 @endif
 @once

@@ -1507,3 +1507,10 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .jd-push-when-on { display: none; }
 .jd-push-on .jd-push-when-on { display: inline; }
 .jd-push-on .jd-push-when-off { display: none; }
+
+/* Manual AdSense slots (partials/ad-slot): labelled, clearly apart from content, space reserved (no layout shift), gone when Google has no ad. */
+.jd-ad { margin: 24px 0; padding: 10px 12px 12px; border-radius: var(--radius-md); background: var(--clay-surface); box-shadow: var(--clay-in); min-height: 136px; text-align: center; overflow: hidden; }
+.jd-ad--grid { grid-column: 1 / -1; margin: 8px 0; }
+.jd-ad__label { display: block; margin-bottom: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--clay-ink-2); text-align: left; }
+.jd-ad__unit { min-height: 100px; }
+.jd-ad:has(.jd-ad__unit[data-ad-status="unfilled"]), .jd-ad__unit[data-ad-status="unfilled"] { display: none !important; }
