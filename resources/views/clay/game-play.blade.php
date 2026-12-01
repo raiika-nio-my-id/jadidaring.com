@@ -17,7 +17,9 @@
             ['@type' => 'ListItem', 'position' => 3, 'name' => $game['shortTitle'], 'item' => $canonicalUrl]]],
     ]]) !!}</script>
     <style>
-        body.is-game-page { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+        /* Android Chrome: the root must never scroll (that collapses/shifts the toolbar and 100dvh then overshoots the visible area, cutting off the game's bottom controls). Lock html+body to the screen; JS sets --jd-vh to the real visible height. */
+        html:has(body.is-game-page) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        body.is-game-page { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; height: var(--jd-vh, 100dvh); min-height: 0; overflow: hidden; overscroll-behavior: none; }
         .is-game-page .clay-footer, .is-game-page .clay-bottom-nav { display: none !important; }
         .is-game-page .clay-header { flex: none; position: relative; padding: 8px 0; }
         .is-game-page .clay-header .clay-shell, .is-game-page .clay-main > .clay-shell { max-width: none; padding: 0 10px; }
@@ -98,6 +100,19 @@
             var btn = d.querySelector('[data-game-fs]'), exit = d.querySelector('[data-game-fs-exit]');
             /* #hash (e.g. #gamemaster) is not sent to the server, so hand it to the game here. */
             frame.src = frame.getAttribute('data-src') + (location.hash || '');
+            /* Size the page to what is actually visible (toolbar, gesture bar), not 100dvh guesses. */
+            var vv = window.visualViewport;
+            function fit() {
+                var h = Math.round(vv ? vv.height * (vv.scale || 1) : window.innerHeight) || window.innerHeight;
+                if (window.innerHeight && h > window.innerHeight) { h = window.innerHeight; }
+                d.documentElement.style.setProperty('--jd-vh', h + 'px');
+                if (window.scrollY || window.scrollX) { window.scrollTo(0, 0); }
+            }
+            fit();
+            window.addEventListener('resize', fit);
+            window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+            window.addEventListener('pageshow', fit);
+            if (vv) { vv.addEventListener('resize', fit); }
             frame.addEventListener('load', function () { try { frame.contentWindow.focus({ preventScroll: true }); } catch (e) {} });
             function nativeEl() { return d.fullscreenElement || d.webkitFullscreenElement || null; }
             function cssOn() { return d.body.classList.contains('is-game-full'); }

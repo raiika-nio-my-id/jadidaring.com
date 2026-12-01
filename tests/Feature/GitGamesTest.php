@@ -38,6 +38,8 @@ class GitGamesTest extends TestCase
             ->assertSee('is-game-page', false)
             ->assertSee('data-src="/game/langitbersama/play?room=JSW7GT"', false)
             ->assertSee('data-game-fs', false)
+            ->assertSee('height: var(--jd-vh, 100dvh)', false)
+            ->assertSee("setProperty('--jd-vh'", false)
             ->assertSee('<title>Langit Bersama · Gambar Layanganmu, Terbangkan ke Langit Bersama</title>', false)
             ->assertSee('<link rel="canonical" href="http://jadidaring.test/game/langitbersama">', false)
             ->assertSee('"@type":"VideoGame"', false)
