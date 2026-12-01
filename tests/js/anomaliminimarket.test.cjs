@@ -148,9 +148,47 @@ test('wrong verdicts set G.reveal + G.misses; clean catches do not', () => {
       AM.observe(AM.evidence(c, true)).forEach(id => { const k = Object.keys(AM.EVID_MAP).find(k => AM.EVID_MAP[k].indexOf(id) >= 0 && (G.night >= 1)); if (k && G.marks.indexOf(k) < 0) AM.toggleMark(G, k); });
       const marked = G.markedList.slice();
       AM.stamp(G, 'tolak');
-      if (c.anomalies.every(id => marked.indexOf(id) >= 0)) assert.strictEqual(G.reveal, null, 'fully marked catch: no card');
+      assert.strictEqual(G.reveal, null, 'correct catch: no card, ticks or not');
     } else AM.stamp(G, 'layani');
   }
   assert.ok(sawPass && sawFalse);
   assert.ok(G.misses.length >= 2 && G.misses.some(m => m.kind === 'false'));
+});
+
+test('ticks are optional: unticked catch on a ghost is fully correct, no card, no miss; ticks only add bonus', () => {
+  for (const night of [1, 3, 5]) {
+    const G = AM.create(11, { night });
+    let caught = 0;
+    for (let i = 0; i < 20000 && !G.over && G.phase === 'desk' && caught < 3; i++) {
+      const c = AM.current(G);
+      if (!c) { AM.step(G, 0.05); continue; }
+      if (!c.isGhost) { AM.stamp(G, 'layani'); continue; }
+      const before = { score: G.score, missed: G.missed, misses: G.misses.length, caught: G.caught, fear: G.fear };
+      G.reveal = null;
+      assert.strictEqual(G.marks.length, 0);
+      const r = AM.stamp(G, 'tolak');
+      assert.ok(r.good && r.kind === 'catch');
+      assert.strictEqual(G.score - before.score, 100, 'full score without ticks');
+      assert.strictEqual(G.caught, before.caught + 1);
+      assert.strictEqual(G.missed, before.missed);
+      assert.strictEqual(G.misses.length, before.misses, 'no recap entry');
+      assert.ok(G.fear <= before.fear);
+      assert.strictEqual(G.reveal, null, 'no Kamu kelewatan card');
+      assert.ok(/Tandanya: /.test(r.msg), 'toast names the tell');
+      caught++;
+    }
+    assert.ok(caught > 0, 'night ' + night + ' had a ghost');
+  }
+  // ticking a real anomaly is a bonus on top of 100
+  const G = AM.create(11, { night: 1 });
+  for (let i = 0; i < 20000 && !G.over && G.phase === 'desk'; i++) {
+    const c = AM.current(G);
+    if (!c) { AM.step(G, 0.05); continue; }
+    if (!c.isGhost) { AM.stamp(G, 'layani'); continue; }
+    const k = Object.keys(AM.EVID_MAP).find(k => AM.EVID_MAP[k].indexOf(c.anomalies[0]) >= 0);
+    AM.toggleMark(G, k);
+    const s0 = G.score, r = AM.stamp(G, 'tolak');
+    assert.ok(G.score - s0 > 100 && /bukti/.test(r.msg));
+    break;
+  }
 });

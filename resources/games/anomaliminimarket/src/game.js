@@ -954,7 +954,8 @@ function stamp(G, kind) {
       G.stampFx = { kind: 'tolak', t: 0.65 };
       G.lastLeft = { c: c, how: 'caught', t: 0, dur: 0.65 };
       G.ev.push({ t: 'catch', good: true, marks: goodMarks });
-      res = { good: true, kind: 'catch', msg: 'Hantu ditolak! +100' + (bonus ? ' (+' + bonus + ' bukti)' : '') };
+      var tell = goodMarks ? '' : (revealOf(c)[0] || {}).label;
+      res = { good: true, kind: 'catch', msg: 'Hantu ditolak! +100' + (bonus ? ' (+' + bonus + ' bukti)' : '') + (tell ? ' · Tandanya: ' + tell : '') };
     } else {
       G.falseReject++;
       G.score = Math.max(0, G.score - 60);
@@ -966,7 +967,8 @@ function stamp(G, kind) {
       res = { good: false, kind: 'false', msg: 'Salah tolak manusia! Reputasi -25' };
     }
   }
-  if (res.kind === 'ghostpass' || res.kind === 'false' || res.kind === 'catch') setReveal(G, c, res.kind);
+  // Ticks are optional bonus evidence: a correct catch never opens the "Kamu kelewatan" card.
+  if (res.kind === 'ghostpass' || res.kind === 'false') setReveal(G, c, res.kind);
   advanceAfterCustomer(G);
   return res;
 }
@@ -1288,7 +1290,7 @@ function revealOf(c) {
 }
 function setReveal(G, c, kind) {
   var items = revealOf(c), unmarked = items.filter(function (x) { return G.markedList.indexOf(x.id) < 0; });
-  if (kind === 'catch' && !unmarked.length) return;
+  if (kind === 'catch') return;
   G.reveal = { kind: kind, who: c.sapaan + ' ' + c.spoken, human: !c.isGhost, items: items, unmarked: unmarked.map(function (x) { return x.id; }) };
   if (kind !== 'catch') G.misses.push({ kind: kind, who: G.reveal.who, items: items.map(function (x) { return x.label; }) });
 }
@@ -1358,8 +1360,8 @@ function coachText(G) {
   }
   if (G.night === 1) {
     if (G.idx === 0) return 'Panduan (1/3): Cocokkan sapaan "Pak/Bu", Nama, Tgl lahir, JK, Status & Foto KTP. Semua normal → tekan LAYANI.';
-    if (G.idx === 1) return 'Panduan (2/3): Ketuk bagian KTP atau layar bila ingin menandai catatan. Bila semua wajar → tekan LAYANI.';
-    if (G.idx === 2) return 'Panduan (3/3): Lihat kolom STATUS di KTP pelanggan ini! Tandai lalu tekan TOLAK (Hantu).';
+    if (G.idx === 1) return 'Panduan (2/3): Menandai bagian KTP/layar itu opsional (+15 bonus per tanda benar). Bila semua wajar → tekan LAYANI.';
+    if (G.idx === 2) return 'Panduan (3/3): Lihat kolom STATUS di KTP pelanggan ini! Kalau benar hantu, langsung tekan TOLAK (Hantu). Menandai tanda itu opsional, hanya bonus.';
   }
   if (G.night === 2 && G.idx === 0) return 'Malam 2 · Kulkas & Sorot: Cek pantulan di kaca kulkas (kanan), kaki, bayangan lantai, dan warna mata.';
   if (G.night === 3 && G.idx === 0) return 'Malam 3 · Pembayaran: Nyalakan 🔦 Senter UV untuk cek uang, cek EDC, harga coret, barang & total ucapan.';

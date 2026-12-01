@@ -237,7 +237,7 @@ if(G.phase==='boss'){var rb=AM.stamp(G,kind);SFX.stamp();if(rb&&rb.msg&&!rb.good
 if(!cur()){note('Tunggu pelanggan maju ke kasir');return;}
 var im=$('imprint');im.textContent=kind==='layani'?'LAYANI':'TOLAK';im.className='imprint '+(kind==='layani'?'ok':'no');im.hidden=false;pop(im,'thunk');
 SFX.stamp();
-closeDoc();var r=AM.stamp(G,kind);drainEv();if(G.reveal)openReveal();
+closeDoc();var r=AM.stamp(G,kind);drainEv();if(G.reveal)openReveal();else if(r&&r.kind==='catch'&&r.msg.indexOf('Tandanya')>=0)note(r.msg,'good');
 pop($('ktp'),'away');pop($('receipt'),'away');
 }
 function doTool(tool){
@@ -308,7 +308,7 @@ function closeDoc(){$('docModal').hidden=true;}
 function openReveal(){
 var R=G.reveal;if(!R)return;
 closeDoc();paused=true;
-var t=R.kind==='false'?'Salah tolak: '+R.who+' itu manusia':R.kind==='catch'?'Benar hantu! Tapi ada tanda yang belum kamu tandai':R.kind==='vanished'?R.who+' menghilang… dia hantu':'Kamu melayani hantu: '+R.who;
+var t=R.kind==='false'?'Salah tolak: '+R.who+' itu manusia':R.kind==='vanished'?R.who+' menghilang… dia hantu':'Kamu melayani hantu: '+R.who;
 $('revKick').textContent=R.kind==='catch'?'CATATAN BUKTI':'KAMU KELEWATAN';
 $('revTitle').textContent=t;
 $('revealSheet').className='sheet reveal-sheet '+(R.kind==='catch'?'good':'bad');
