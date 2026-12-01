@@ -38,3 +38,7 @@ env -u ADMIN_API_SECRET php vendor/bin/phpunit tests/Feature/GitGamesTest.php
 ```
 
 Rollback: revert the commit (the v1 2.5D build is in git history).
+
+## v2.1 (no-scroll desk + reveal)
+- Desk shows compact cards (KTP / Struk / Uang-EDC); tapping opens `#docModal` with the full doc, where marking works as before (close via ✕, tap outside, or Esc). Gameplay never scrolls (checked headless at 360x740, 740x360, 1280x800).
+- `AM.revealOf(c)` builds the "Kamu kelewatan" card from `evidence(c, true)`: each real anomaly with what was wrong + where to look + its mark key (highlighted). Shown (game paused, tap to continue) after a served ghost, a vanished ghost, a rejected human ("Semua normal — orang ini manusia") and catches with unmarked tells. `G.misses` feeds the night-result recap.

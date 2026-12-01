@@ -109,7 +109,7 @@ $('play').classList.toggle('kliwon',n===5);
 for(var k=1;k<=5;k++)$('play').classList.toggle('n'+k,k===n);
 $('nightHud').textContent=nightName(n);
 $('uvBtn').hidden=n<3;$('tanyaBtn').hidden=n<4;$('dupaBtn').hidden=n<5;
-$('paybox').hidden=n<3;
+$('cardPay').hidden=n<3;closeDoc();$('reveal').hidden=true;
 paintDesk();hud();
 return G;
 }
@@ -120,7 +120,8 @@ var t=ts/1000;
 if(mode==='home'){var hc=$('heroCv');if(hc&&!$('home').hidden){var hf=J.fitCanvas(hc);AR.hero(hf.g,hf.W,hf.H,t);}return;}
 if(!G)return;
 if(!paused&&!G.over){AM.step(G,dt);drainEv();}
-else if(G.over&&endTimer>0){AM.step(G,0);endTimer-=dt;if(endTimer<=0)showResult();}
+if(G.reveal&&$('reveal').hidden)openReveal();
+else if(G.over&&endTimer>0&&$('reveal').hidden){AM.step(G,0);endTimer-=dt;if(endTimer<=0)showResult();}
 var f=J.fitCanvas($('cv'));
 AR.scene(f.g,f.W,f.H,G,t);
 if(G.phase==='boss'&&G.boss&&G.boss.p===3){var sc=$('sealCv');AR.drawBossSeal(sc,G,t);}
@@ -166,34 +167,40 @@ var c=cur(),boss=G&&G.phase==='boss'&&G.boss;
 $('desk').classList.toggle('empty',!c&&!boss);
 $('stamps').hidden=!!(boss&&boss.p===3);$('sealBox').hidden=!(boss&&boss.p===3);
 $('laciBtn').hidden=!(boss&&boss.p===2);$('edcCancel').hidden=!(boss&&boss.p===2);
-if(boss){$('paybox').hidden=false;$('cashNote').hidden=true;$('edcBox').hidden=false;}
+if(boss){$('cardPay').hidden=false;$('cashNote').hidden=true;$('edcBox').hidden=false;$('miniPayH').textContent='📲 EDC';$('miniPay').textContent='Rp666.666?';}
+if(boss&&boss.p===1)openDoc('ktp');else if(boss)closeDoc();
 $('imprint').hidden=true;
 if(boss){
 var s=AM.SIGNATURES.pak_darto;
 AR.drawKtpFace($('ktpFace'),{skin:s.skin,hair:s.hair,shirt:s.shirt,gender:'L',face:s.face,glitch:boss.fields.foto.isBad});
 $('rcItems').innerHTML='<li>🕯️ Dupa aneh <small>tidak dijual</small></li><li>🪦 Tanah kuburan <small>tidak dijual</small></li>';
-$('rcTotal').textContent='Rp666.666';$('rcClaim').hidden=true;
+$('rcTotal').textContent='Rp666.666';$('rcClaim').hidden=true;$('miniKtp').textContent='Pak Darto?';$('miniRc').textContent='2 barang · Rp666.666';copyMini();
 return;
 }
-if(!c){['kName','kDob','kJk','kStatus'].forEach(function(id){$(id).textContent='—';});$('rcItems').innerHTML='<li class="muted">Menunggu pelanggan…</li>';$('rcTotal').textContent='—';$('rcClaim').hidden=true;clearCanvas($('ktpFace'));return;}
+if(!c){['kName','kDob','kJk','kStatus'].forEach(function(id){$(id).textContent='—';});$('rcItems').innerHTML='<li class="muted">Menunggu pelanggan…</li>';$('rcTotal').textContent='—';$('rcClaim').hidden=true;clearCanvas($('ktpFace'));$('miniKtp').textContent='—';$('miniRc').textContent='—';$('miniPay').textContent='—';copyMini();return;}
 var ev=AM.evidence(c,G);
 $('kName').textContent=ev.ktp.name;$('kDob').textContent=ev.ktp.dob;$('kJk').textContent=ev.ktp.jk;$('kStatus').textContent=ev.ktp.status;
 AR.drawKtpFace($('ktpFace'),c.photoTraits);
 $('rcItems').innerHTML=ev.basket.map(function(b){return'<li class="'+(b.weird?'weird':b.oddTag?'odd':'')+'">'+b.icon+' '+J.esc(b.name)+' <small>'+J.esc(b.label)+'</small></li>';}).join('');
 $('rcTotal').textContent=AM.money(ev.total);
 $('rcClaim').hidden=ev.claim==null;if(ev.claim!=null)$('rcClaimV').textContent='"Totalnya '+AM.money(ev.claim)+' kan?"';
-pop($('ktp'),'slide');pop($('receipt'),'slide');
+$('miniKtp').textContent=ev.ktp.name;$('miniRc').textContent=ev.basket.length+' barang · '+AM.money(ev.total);copyMini();
+pop($('cardKtp'),'slide');pop($('cardRc'),'slide');pop($('cardPay'),'slide');
 }
+function copyMini(){var m=$('ktpMini'),g=m.getContext('2d');g.clearRect(0,0,m.width,m.height);g.drawImage($('ktpFace'),0,0,m.width,m.height);}
 function clearCanvas(cv){var g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);}
 function syncDesk(t){
 var c=cur(),boss=G.phase==='boss'?G.boss:null,key=boss?'boss'+boss.p:c?'c'+c.id:'none';
+if(!$('reveal').hidden)return;
 if(key!==lastCust){lastCust=key;paintDesk();}
 var marks=G.marks||[];
-Array.prototype.forEach.call(document.querySelectorAll('#desk .mk'),function(el){el.classList.toggle('marked',!boss&&marks.indexOf(el.dataset.mark)>=0);});
+Array.prototype.forEach.call(document.querySelectorAll('#docModal .mk'),function(el){el.classList.toggle('marked',!boss&&marks.indexOf(el.dataset.mark)>=0);});
+['cardKtp','cardRc','cardPay'].forEach(function(id){var a=$($(id).dataset.doc),n=0;Array.prototype.forEach.call(a.querySelectorAll('.mk'),function(el){if(!boss&&marks.indexOf(el.dataset.mark)>=0)n++;});$(id).classList.toggle('marked',n>0);});
 $('patWrap').hidden=!c;if(c){var pf=AM.clamp(c.pat/(c.patMax||40),0,1);$('patFill').style.width=(pf*100).toFixed(1)+'%';$('patWrap').classList.toggle('low',pf<0.3);}
 if(c&&G.night>=3){
 var ev=AM.evidence(c,G),p=ev.pay;
 $('payHead').textContent=p.kind==='cash'?'💵 TUNAI':'📲 QRIS';
+$('miniPayH').textContent=p.kind==='cash'?'💵 Uang':'📲 EDC';$('miniPay').textContent=p.kind==='cash'?AM.money(p.bill)+(G.uvOn?' · UV':''):'QRIS '+AM.money(p.edc.got);
 $('cashNote').hidden=p.kind!=='cash';$('edcBox').hidden=p.kind!=='qris';
 if(p.kind==='cash'){
 $('cashV').textContent=AM.money(p.bill);$('cashNote').classList.toggle('uv',G.uvOn);$('cashDrips').hidden=!p.wet;
@@ -211,7 +218,7 @@ var ph=document.querySelector('.ktp-photo');ph.classList.toggle('glitch',F.foto.
 if(((t*8)|0)%2===0){var s=AM.SIGNATURES.pak_darto;AR.drawKtpFace($('ktpFace'),{skin:F.foto.isBad?'#d8d4cc':s.skin,hair:s.hair,shirt:s.shirt,gender:'L',face:s.face,glitch:F.foto.isBad});}
 var edcOn=boss.p===2&&boss.p2State==='active'&&boss.p2Kind==='edc';
 $('edcNeed').textContent='Rp0';$('edcGot').textContent=edcOn?'Rp666.666':'—';$('edcLed').className='led '+(edcOn?'red':'ok');
-$('edcBox').classList.toggle('alarm',edcOn);
+$('edcBox').classList.toggle('alarm',edcOn);$('cardPay').classList.toggle('alarm',edcOn);$('edcCancel').classList.toggle('alarm',edcOn);
 $('laciBtn').classList.toggle('alarm',boss.p===2&&boss.p2State==='active'&&boss.p2Kind==='laci');
 $('uvBtn').classList.toggle('alarm',boss.p===2&&boss.p2State==='active'&&boss.p2Kind==='lampu');
 }
@@ -230,7 +237,7 @@ if(G.phase==='boss'){var rb=AM.stamp(G,kind);SFX.stamp();if(rb&&rb.msg&&!rb.good
 if(!cur()){note('Tunggu pelanggan maju ke kasir');return;}
 var im=$('imprint');im.textContent=kind==='layani'?'LAYANI':'TOLAK';im.className='imprint '+(kind==='layani'?'ok':'no');im.hidden=false;pop(im,'thunk');
 SFX.stamp();
-var r=AM.stamp(G,kind);drainEv();
+closeDoc();var r=AM.stamp(G,kind);drainEv();if(G.reveal)openReveal();
 pop($('ktp'),'away');pop($('receipt'),'away');
 }
 function doTool(tool){
@@ -285,10 +292,43 @@ $('resNews').hidden=!won||!nt.news;$('resNews').textContent=nt.news||'';
 $('resEnd').hidden=!en;if(en)$('resEnd').innerHTML='<i>'+en.icon+'</i><b>Akhir: '+J.esc(en.name)+(newEnd?' <em>BARU!</em>':'')+'</b><small>'+J.esc(en.flavor)+'</small>';
 $('nextBtn').hidden=!(won&&n<5);$('nextBtn').onclick=function(){$('result').hidden=true;openMemo(n+1);};
 $('againBtn').onclick=function(){$('result').hidden=true;openMemo(n);};
+var ms=G.misses||[];
+$('resMiss').hidden=!ms.length;
+$('resMiss').innerHTML=ms.length?'<h3>Yang kelewatan malam ini</h3><ul>'+ms.slice(0,8).map(function(m){return'<li><b>'+J.esc(m.who)+'</b> · '+(m.kind==='false'?'manusia ditolak (semua normal)':(m.kind==='vanished'?'hantu menghilang: ':'hantu lolos: ')+J.esc(m.items.join(', ')))+'</li>';}).join('')+'</ul>':'';
 pop($('result').querySelector('.sheet'),'rise');
 }
+var DOC_KICK={ktp:'🪪 KTP PELANGGAN',receipt:'🧾 STRUK BELANJA',paybox:'💵 UANG / EDC'};
+function openDoc(id){
+var m=$('docModal');
+['ktp','receipt','paybox'].forEach(function(k){$(k).hidden=k!==id;});
+$('docKick').textContent=DOC_KICK[id]||'DETAIL';
+if(m.hidden){m.hidden=false;pop(m.querySelector('.sheet'),'rise');}
+}
+function closeDoc(){$('docModal').hidden=true;}
+function openReveal(){
+var R=G.reveal;if(!R)return;
+closeDoc();paused=true;
+var t=R.kind==='false'?'Salah tolak: '+R.who+' itu manusia':R.kind==='catch'?'Benar hantu! Tapi ada tanda yang belum kamu tandai':R.kind==='vanished'?R.who+' menghilang… dia hantu':'Kamu melayani hantu: '+R.who;
+$('revKick').textContent=R.kind==='catch'?'CATATAN BUKTI':'KAMU KELEWATAN';
+$('revTitle').textContent=t;
+$('revealSheet').className='sheet reveal-sheet '+(R.kind==='catch'?'good':'bad');
+$('revList').innerHTML=R.human?'<li class="ok"><b>✔ Semua normal — orang ini manusia</b><small>KTP, wajah, dan semua alat cocok. Tolak hanya kalau ada yang janggal.</small></li>'
+:R.items.map(function(x){var miss=R.unmarked.indexOf(x.id)>=0;return'<li class="'+(miss?'miss':'ok')+'"><b>'+(miss?'⚠ ':'✔ ')+J.esc(x.label)+' — '+J.esc(x.what)+'</b><small>📍 Lihat: '+J.esc(x.where)+'</small></li>';}).join('');
+var keys=R.items.map(function(x){return x.key;});
+Array.prototype.forEach.call(document.querySelectorAll('#docModal .mk'),function(el){el.classList.toggle('revhl',keys.indexOf(el.dataset.mark)>=0);});
+['cardKtp','cardRc','cardPay'].forEach(function(id){var a=$($(id).dataset.doc),hit=false;Array.prototype.forEach.call(a.querySelectorAll('.mk'),function(el){if(keys.indexOf(el.dataset.mark)>=0)hit=true;});$(id).classList.toggle('revhl',hit);});
+$('sceneWrap').classList.toggle('revhl',keys.some(function(k){return/^scene|^answer|^aroma/.test(k);}));
+$('reveal').hidden=false;pop($('revealSheet'),'rise');
+if(R.kind!=='catch')SFX.bad();
+}
+function closeReveal(){
+if(!G)return;
+G.reveal=null;$('reveal').hidden=true;paused=false;SFX.tap();
+Array.prototype.forEach.call(document.querySelectorAll('.revhl'),function(el){el.classList.remove('revhl');});
+lastCust=null;
+}
 function togglePause(){
-if(!G||G.over||!$('memo').hidden)return;
+if(!G||G.over||!$('memo').hidden||!$('reveal').hidden)return;
 paused=!paused;$('pause').hidden=!paused;$('pauseSub').textContent=nightName(G.night)+' · '+AM.clockLabel(G);
 }
 function boot(){
@@ -304,7 +344,11 @@ $('tanyaBtn').onclick=function(){doTool('tanya');};
 $('dupaBtn').onclick=function(){doTool('dupa');};
 $('laciBtn').onclick=function(){bossAct('laci');};
 $('edcCancel').onclick=function(e){e.stopPropagation();bossAct('edc_cancel');};
-Array.prototype.forEach.call(document.querySelectorAll('#desk .mk'),function(el){el.addEventListener('click',function(){doMark(el);});});
+Array.prototype.forEach.call(document.querySelectorAll('#docModal .mk'),function(el){el.addEventListener('click',function(){doMark(el);});});
+['cardKtp','cardRc','cardPay'].forEach(function(id){$(id).onclick=function(){if(G&&!paused){openDoc($(id).dataset.doc);SFX.paper();}};});
+$('docClose').onclick=function(){closeDoc();SFX.tap();};
+$('docModal').addEventListener('click',function(e){if(e.target===$('docModal')){closeDoc();SFX.tap();}});
+$('revGo').onclick=closeReveal;
 $('cv').addEventListener('pointerdown',tapScene);
 $('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=togglePause;
 $('restartBtn').onclick=function(){var n=G?G.night:1;$('pause').hidden=true;openMemo(n);};
@@ -317,7 +361,9 @@ else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+GAME_URL).then(f
 document.addEventListener('keydown',function(e){
 if(mode!=='play'||(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))return;
 var k=e.key.toLowerCase();
-if(k==='p'||k==='escape')togglePause();
+if(k==='escape'&&!$('docModal').hidden)closeDoc();
+else if(!$('reveal').hidden){if(k==='enter'||k===' ')closeReveal();}
+else if(k==='p'||k==='escape')togglePause();
 else if(!$('memo').hidden&&(k==='enter'||k===' '))closeMemo();
 else if(k==='l')doStamp('layani');
 else if(k==='t'){if(G&&G.phase==='boss'&&G.boss.p===3)$('sealBtn').onclick();else doStamp('tolak');}
@@ -325,6 +371,6 @@ else if(k==='u')doTool('uv');else if(k==='q')doTool('tanya');else if(k==='d')doT
 });
 requestAnimationFrame(loop);
 }
-window.AMApp={get G(){return G;},get mode(){return mode;},start:start,openMemo:openMemo,closeMemo:closeMemo,goHome:goHome,progress:loadProg,stamp:doStamp,tool:doTool,bossAct:bossAct,showResult:showResult};
+window.AMApp={get G(){return G;},openDoc:openDoc,closeDoc:closeDoc,closeReveal:closeReveal,get mode(){return mode;},start:start,openMemo:openMemo,closeMemo:closeMemo,goHome:goHome,progress:loadProg,stamp:doStamp,tool:doTool,bossAct:bossAct,showResult:showResult};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

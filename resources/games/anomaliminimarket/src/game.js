@@ -650,7 +650,9 @@ function create(seed, opts) {
     shake: 0,
     stampFx: null,
     ev: [],
-    boss: null
+    boss: null,
+    reveal: null,
+    misses: []
   };
   if (opts.boss) {
     G.idx = G.total;
@@ -964,6 +966,7 @@ function stamp(G, kind) {
       res = { good: false, kind: 'false', msg: 'Salah tolak manusia! Reputasi -25' };
     }
   }
+  if (res.kind === 'ghostpass' || res.kind === 'false' || res.kind === 'catch') setReveal(G, c, res.kind);
   advanceAfterCustomer(G);
   return res;
 }
@@ -1237,6 +1240,7 @@ function step(G, dt) {
         G.flash = 0.35; G.flashKind = 'scare';
         G.lastLeft = { c: cur, how: 'vanished', t: 0, dur: 0.65 };
         G.ev.push({ t: 'timeout', ghost: true });
+        setReveal(G, cur, 'vanished');
       } else {
         G.left++;
         G.rep = clamp(G.rep - 10, 0, 100);
@@ -1246,6 +1250,47 @@ function step(G, dt) {
       advanceAfterCustomer(G);
     }
   }
+}
+
+/* ---------- Reveal: what was really wrong (built from the same evidence the player saw, all tools revealed) ---------- */
+function keyOfAnomaly(id) {
+  var pref = { pocong_malam: 'aroma', kunti_malam: 'aroma', genderuwo_malam: 'aroma', tuyul_malam: 'aroma' };
+  if (pref[id]) return pref[id];
+  for (var k in EVID_MAP) if (EVID_MAP[k].indexOf(id) >= 0) return k;
+  return '';
+}
+function revealOf(c) {
+  if (!c) return [];
+  var ev = evidence(c, true), out = [];
+  var D = {
+    nama_ktp: 'Dia bilang "' + ev.saysName + '", tapi KTP: ' + ev.ktp.name,
+    tgl_lahir: 'Tgl lahir ' + ev.ktp.dob + ' mustahil',
+    gender_ktp: 'Sapaan "' + ev.sapaan + '" tapi JK di KTP: ' + ev.ktp.jk,
+    status_ktp: 'Status KTP: ' + ev.ktp.status,
+    foto_wajah: 'Foto KTP beda dengan wajahnya (rambut/kulit/baju)',
+    ktp_foto_glitch: 'Foto KTP berkedip / glitch',
+    harga_aneh: 'Harga dicoret jadi angka aneh di struk' + (ev.pay && ev.pay.edc ? ' (EDC terima ' + money(ev.pay.edc.got) + ')' : ''),
+    keranjang_aneh: 'Ada barang yang tidak dijual di toko: ' + ev.basket.filter(function (b) { return b.weird; }).map(function (b) { return b.name; }).join(', '),
+    sku_salah_harga: 'Dia sebut total ' + money(ev.claim) + ', struk ' + money(ev.total),
+    qris_ghost: 'EDC: diterima ' + (ev.pay && ev.pay.edc ? money(ev.pay.edc.got) : '?') + ' ≠ harus bayar ' + money(ev.total) + ', LED merah',
+    uang_palsu: 'Di bawah 🔦 UV uangnya tanpa benang pengaman',
+    uang_basah: 'Uang meneteskan air, nomor seri 000000',
+    suhu_dingin: 'Termometer turun ke ' + ev.scene.temp + '°C',
+    jawab_aneh: '💬 Tanya: "' + (ev.answer ? ev.answer.a : '') + '"'
+  };
+  for (var i = 0; i < c.anomalies.length; i++) {
+    var a = AN(c.anomalies[i]);
+    var what = D[a.id] || a.tip;
+    if (/_malam$/.test(a.id) && ev.aroma) what = a.tip + ' (🪔 ' + ev.aroma + ')';
+    out.push({ id: a.id, label: a.label, what: what, where: a.look, key: keyOfAnomaly(a.id) });
+  }
+  return out;
+}
+function setReveal(G, c, kind) {
+  var items = revealOf(c), unmarked = items.filter(function (x) { return G.markedList.indexOf(x.id) < 0; });
+  if (kind === 'catch' && !unmarked.length) return;
+  G.reveal = { kind: kind, who: c.sapaan + ' ' + c.spoken, human: !c.isGhost, items: items, unmarked: unmarked.map(function (x) { return x.id; }) };
+  if (kind !== 'catch') G.misses.push({ kind: kind, who: G.reveal.who, items: items.map(function (x) { return x.label; }) });
 }
 
 function scoreOf(G) { return G ? Math.max(0, Math.floor(G.score)) : 0; }
@@ -1359,6 +1404,7 @@ root.AM = {
   clockLabel: clockLabel,
   scoreOf: scoreOf,
   starsOf: starsOf,
-  endingOf: endingOf
+  endingOf: endingOf,
+  revealOf: revealOf
 };
 })(typeof window !== 'undefined' ? window : global);

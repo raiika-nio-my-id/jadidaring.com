@@ -299,6 +299,38 @@ kbd{background:#f2e6d0;color:#140c14;border-radius:5px;padding:0 5px;font-size:1
 @media (max-width:380px){.pill{font-size:11px;padding:3px 8px}.fld .v{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
 .memo-sheet .kicker{color:#8a2a1a;text-shadow:none}.sheet .kicker{text-shadow:none}
+/* v2.1: compact desk cards + doc modal + reveal card (no scroll in play) */
+.coach{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cards{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;align-content:start}
+.card-mini{position:relative;display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#f2e6d0;color:#140c14;text-align:left;font:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .08s}
+.card-mini:active,.card-mini.pressed{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.card-mini span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.card-mini b{font-size:13px}.card-mini small{font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-mini canvas{width:32px;height:40px;border-radius:4px;border:2px solid var(--line);flex:none}
+#cardKtp{background:linear-gradient(135deg,#bfe0f2,#e6f2f8)}#cardPay{background:#2c213d;color:var(--ink)}
+.card-mini.marked{border-color:#d8323a}.card-mini.marked::after{content:"\2B55 ";position:absolute;top:-8px;right:-6px;font-size:14px}
+.card-mini.alarm{animation:alarm .5s infinite alternate}
+.desk.empty .cards{opacity:.55}
+.docmodal{z-index:40}
+.doc-sheet{width:min(460px,94vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:8px;text-align:left}
+.doc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}.doc-bar .kicker{margin:0}
+.doc-tip{margin:0;font-size:12px}
+.doc-sheet .ktp-photo canvas{width:96px;height:120px}
+.doc-sheet .mk{min-height:36px}
+.revhl{outline:3px solid #ffd23f!important;outline-offset:2px;animation:revPulse .8s infinite alternate}
+@keyframes revPulse{to{outline-color:#d8323a}}
+.reveal-sheet{width:min(480px,94vw);max-height:92vh;overflow:auto;text-align:left;border-top:6px solid #d8323a}
+.reveal-sheet.good{border-top-color:#3fae5a}
+.reveal-sheet h2{margin:4px 0 8px;font-size:18px}
+.rev-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.rev-list li{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:rgba(216,50,58,.12);border:2px solid #d8323a}
+.rev-list li.ok{background:rgba(63,174,90,.12);border-color:#3fae5a}
+.rev-list small{opacity:.85}
+.res-miss{text-align:left;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(216,50,58,.1);font-size:12px}
+.res-miss h3{margin:0 0 6px;font-size:13px}.res-miss ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
+@media (orientation:landscape) and (max-height:560px){.card-mini{min-height:48px;padding:6px 8px}.doc-sheet,.reveal-sheet{max-height:96vh;padding:10px 12px}}
+.coach{position:relative;line-height:1.3}.coach::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:#140c14;border-radius:0 0 10px 10px}
+@media (orientation:portrait){.coach{-webkit-line-clamp:3}}
 </style>
 </head>
 <body>
@@ -414,7 +446,33 @@ else{open();D.addEventListener('DOMContentLoaded',function(){setTimeout(foc,60)}
       </div>
       <div class="desk" id="desk">
         <p class="coach" id="coach" hidden></p>
-        <div class="docs">
+        <div class="cards" id="cards">
+          <button type="button" class="card-mini" id="cardKtp" data-doc="ktp"><canvas id="ktpMini" width="48" height="60"></canvas><span><b>&#x1FAAA; KTP</b><small id="miniKtp">&#x2014;</small></span></button>
+          <button type="button" class="card-mini" id="cardRc" data-doc="receipt"><span><b>&#x1F9FE; Struk</b><small id="miniRc">&#x2014;</small></span></button>
+          <button type="button" class="card-mini" id="cardPay" data-doc="paybox" hidden><span><b id="miniPayH">&#x1F4B5; Uang</b><small id="miniPay">&#x2014;</small></span></button>
+        </div>
+        <div class="tools" id="tools">
+          <button type="button" class="tool" id="memoBtn"><i>&#x1F4D2;</i><span>Memo</span></button>
+          <button type="button" class="tool" id="uvBtn" hidden><i>&#x1F526;</i><span>Senter UV</span></button>
+          <button type="button" class="tool" id="tanyaBtn" hidden><i>&#x1F4AC;</i><span>Tanya</span></button>
+          <button type="button" class="tool" id="dupaBtn" hidden><i>&#x1FA94;</i><span>Dupa</span></button>
+          <button type="button" class="tool laci-btn" id="edcCancel" hidden><i>&#x2716;</i><span>Batal EDC</span></button>
+          <button type="button" class="tool laci-btn" id="laciBtn" hidden><i>&#x1F5C4;&#xFE0F;</i><span>Tutup laci</span></button>
+        </div>
+        <div class="stamps" id="stamps">
+          <button type="button" class="stamp ok" id="layaniBtn"><b>LAYANI</b><small>manusia</small></button>
+          <button type="button" class="stamp no" id="tolakBtn"><b>TOLAK</b><small>hantu</small></button>
+        </div>
+        <div class="seal" id="sealBox" hidden>
+          <canvas id="sealCv" width="220" height="220"></canvas>
+          <button type="button" class="stamp no big" id="sealBtn"><b>SEGEL</b><small>TUTUP TOKO</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pause docmodal" id="docModal" hidden><div class="sheet doc-sheet" role="dialog" aria-modal="true">
+      <div class="doc-bar"><p class="kicker dark" id="docKick">DETAIL</p><button type="button" class="icon-btn" id="docClose" aria-label="Tutup">&#x2715;</button></div>
+      <p class="muted doc-tip">Ketuk bagian yang janggal untuk menandai &#x2B55;</p>
           <article class="doc ktp" id="ktp">
             <div class="ktp-h">KTP &#xB7; REPUBLIK INDONESIA</div>
             <div class="ktp-body">
@@ -438,27 +496,13 @@ else{open();D.addEventListener('DOMContentLoaded',function(){setTimeout(foc,60)}
             <div class="doc-h" id="payHead">&#x1F4B5; PEMBAYARAN</div>
             <button type="button" class="mk cash-note" data-mark="pay.cash" id="cashNote"><span class="nv" id="cashV">Rp50.000</span><span class="thread" id="cashThread"></span><span class="serial" id="cashSerial"></span><span class="drips" id="cashDrips" hidden></span></button>
             <button type="button" class="mk edc" data-mark="pay.qris" id="edcBox"><span class="edc-top">EDC &#xB7; QRIS <i class="led" id="edcLed"></i></span><span class="edc-scr"><span>Harus bayar <b id="edcNeed">Rp0</b></span><span>Diterima <b id="edcGot">Rp0</b></span></span></button>
-            <button type="button" class="btn small danger" id="edcCancel" hidden>&#x2716; Batal EDC</button>
           </article>
-        </div>
-        <div class="tools" id="tools">
-          <button type="button" class="tool" id="memoBtn"><i>&#x1F4D2;</i><span>Memo</span></button>
-          <button type="button" class="tool" id="uvBtn" hidden><i>&#x1F526;</i><span>Senter UV</span></button>
-          <button type="button" class="tool" id="tanyaBtn" hidden><i>&#x1F4AC;</i><span>Tanya</span></button>
-          <button type="button" class="tool" id="dupaBtn" hidden><i>&#x1FA94;</i><span>Dupa</span></button>
-          <button type="button" class="tool laci-btn" id="laciBtn" hidden><i>&#x1F5C4;&#xFE0F;</i><span>Tutup laci</span></button>
-        </div>
-        <div class="stamps" id="stamps">
-          <button type="button" class="stamp ok" id="layaniBtn"><b>LAYANI</b><small>manusia</small></button>
-          <button type="button" class="stamp no" id="tolakBtn"><b>TOLAK</b><small>hantu</small></button>
-        </div>
-        <div class="seal" id="sealBox" hidden>
-          <canvas id="sealCv" width="220" height="220"></canvas>
-          <button type="button" class="stamp no big" id="sealBtn"><b>SEGEL</b><small>TUTUP TOKO</small></button>
-        </div>
-      </div>
-    </div>
-
+    </div></div>
+    <div class="pause" id="reveal" hidden><div class="sheet reveal-sheet" id="revealSheet">
+      <p class="kicker dark" id="revKick">KAMU KELEWATAN</p><h2 id="revTitle">&#x2014;</h2>
+      <ul class="rev-list" id="revList"></ul>
+      <div class="row end-btns"><button class="btn green" id="revGo" type="button">Mengerti, lanjut &#x25B6;</button></div>
+    </div></div>
     <div class="pause" id="memo" hidden><div class="sheet memo-sheet">
       <div class="memo-head"><canvas id="memoCv" width="96" height="96"></canvas><div><p class="kicker dark" id="memoKick">MEMO MANAJER</p><h2 id="memoTitle">Catatan</h2><p class="muted" id="memoFrom">Pak Darto &#xB7; Manajer</p></div></div>
       <div class="memo-body" id="memoBody"></div>
@@ -476,6 +520,7 @@ else{open();D.addEventListener('DOMContentLoaded',function(){setTimeout(foc,60)}
       <div class="res-end" id="resEnd" hidden></div>
       <div class="res-big"><b id="resScore">0</b><small id="resBest"></small></div>
       <ul class="res-stats" id="resStats"></ul>
+      <div class="res-miss" id="resMiss" hidden></div>
       <p class="news" id="resNews" hidden></p>
       <div class="row end-btns"><button class="btn green" id="nextBtn" type="button">Malam berikut &#x25B6;</button><button class="btn" id="againBtn" type="button">&#x21BB; Ulangi</button><button class="btn" id="shareBtn" type="button">&#x1F4E4; Pamer</button><button class="btn ghost" id="resMenu" type="button">Menu</button></div>
     </div>
@@ -1119,7 +1164,9 @@ flashKind:'',
 shake:0,
 stampFx:null,
 ev:[],
-boss:null
+boss:null,
+reveal:null,
+misses:[]
 };
 if(opts.boss){
 G.idx=G.total;
@@ -1414,6 +1461,7 @@ G.ev.push({t:'false',good:false});
 res={good:false,kind:'false',msg:'Salah tolak manusia! Reputasi -25'};
 }
 }
+if(res.kind==='ghostpass'||res.kind==='false'||res.kind==='catch')setReveal(G,c,res.kind);
 advanceAfterCustomer(G);
 return res;
 }
@@ -1671,6 +1719,7 @@ G.shake=0.4;
 G.flash=0.35;G.flashKind='scare';
 G.lastLeft={c:cur,how:'vanished',t:0,dur:0.65};
 G.ev.push({t:'timeout',ghost:true});
+setReveal(G,cur,'vanished');
 }else{
 G.left++;
 G.rep=clamp(G.rep-10,0,100);
@@ -1680,6 +1729,45 @@ G.ev.push({t:'timeout',ghost:false});
 advanceAfterCustomer(G);
 }
 }
+}
+function keyOfAnomaly(id){
+var pref={pocong_malam:'aroma',kunti_malam:'aroma',genderuwo_malam:'aroma',tuyul_malam:'aroma'};
+if(pref[id])return pref[id];
+for(var k in EVID_MAP)if(EVID_MAP[k].indexOf(id)>=0)return k;
+return'';
+}
+function revealOf(c){
+if(!c)return[];
+var ev=evidence(c,true),out=[];
+var D={
+nama_ktp:'Dia bilang "'+ev.saysName+'", tapi KTP: '+ev.ktp.name,
+tgl_lahir:'Tgl lahir '+ev.ktp.dob+' mustahil',
+gender_ktp:'Sapaan "'+ev.sapaan+'" tapi JK di KTP: '+ev.ktp.jk,
+status_ktp:'Status KTP: '+ev.ktp.status,
+foto_wajah:'Foto KTP beda dengan wajahnya (rambut/kulit/baju)',
+ktp_foto_glitch:'Foto KTP berkedip / glitch',
+harga_aneh:'Harga dicoret jadi angka aneh di struk'+(ev.pay&&ev.pay.edc?' (EDC terima '+money(ev.pay.edc.got)+')':''),
+keranjang_aneh:'Ada barang yang tidak dijual di toko: '+ev.basket.filter(function(b){return b.weird;}).map(function(b){return b.name;}).join(', '),
+sku_salah_harga:'Dia sebut total '+money(ev.claim)+', struk '+money(ev.total),
+qris_ghost:'EDC: diterima '+(ev.pay&&ev.pay.edc?money(ev.pay.edc.got):'?')+' \u2260 harus bayar '+money(ev.total)+', LED merah',
+uang_palsu:'Di bawah \ud83d\udd26 UV uangnya tanpa benang pengaman',
+uang_basah:'Uang meneteskan air, nomor seri 000000',
+suhu_dingin:'Termometer turun ke '+ev.scene.temp+'\u00b0C',
+jawab_aneh:'\ud83d\udcac Tanya: "'+(ev.answer?ev.answer.a:'')+'"'
+};
+for(var i=0;i<c.anomalies.length;i++){
+var a=AN(c.anomalies[i]);
+var what=D[a.id]||a.tip;
+if(/_malam$/.test(a.id)&&ev.aroma)what=a.tip+' (\ud83e\ude94 '+ev.aroma+')';
+out.push({id:a.id,label:a.label,what:what,where:a.look,key:keyOfAnomaly(a.id)});
+}
+return out;
+}
+function setReveal(G,c,kind){
+var items=revealOf(c),unmarked=items.filter(function(x){return G.markedList.indexOf(x.id)<0;});
+if(kind==='catch'&&!unmarked.length)return;
+G.reveal={kind:kind,who:c.sapaan+' '+c.spoken,human:!c.isGhost,items:items,unmarked:unmarked.map(function(x){return x.id;})};
+if(kind!=='catch')G.misses.push({kind:kind,who:G.reveal.who,items:items.map(function(x){return x.label;})});
 }
 function scoreOf(G){return G?Math.max(0,Math.floor(G.score)):0;}
 function starsOf(G){
@@ -1785,7 +1873,8 @@ coachText:coachText,
 clockLabel:clockLabel,
 scoreOf:scoreOf,
 starsOf:starsOf,
-endingOf:endingOf
+endingOf:endingOf,
+revealOf:revealOf
 };
 })(typeof window!=='undefined'?window:global);
 (function(root){
@@ -3090,7 +3179,7 @@ $('play').classList.toggle('kliwon',n===5);
 for(var k=1;k<=5;k++)$('play').classList.toggle('n'+k,k===n);
 $('nightHud').textContent=nightName(n);
 $('uvBtn').hidden=n<3;$('tanyaBtn').hidden=n<4;$('dupaBtn').hidden=n<5;
-$('paybox').hidden=n<3;
+$('cardPay').hidden=n<3;closeDoc();$('reveal').hidden=true;
 paintDesk();hud();
 return G;
 }
@@ -3101,7 +3190,8 @@ var t=ts/1000;
 if(mode==='home'){var hc=$('heroCv');if(hc&&!$('home').hidden){var hf=J.fitCanvas(hc);AR.hero(hf.g,hf.W,hf.H,t);}return;}
 if(!G)return;
 if(!paused&&!G.over){AM.step(G,dt);drainEv();}
-else if(G.over&&endTimer>0){AM.step(G,0);endTimer-=dt;if(endTimer<=0)showResult();}
+if(G.reveal&&$('reveal').hidden)openReveal();
+else if(G.over&&endTimer>0&&$('reveal').hidden){AM.step(G,0);endTimer-=dt;if(endTimer<=0)showResult();}
 var f=J.fitCanvas($('cv'));
 AR.scene(f.g,f.W,f.H,G,t);
 if(G.phase==='boss'&&G.boss&&G.boss.p===3){var sc=$('sealCv');AR.drawBossSeal(sc,G,t);}
@@ -3147,34 +3237,40 @@ var c=cur(),boss=G&&G.phase==='boss'&&G.boss;
 $('desk').classList.toggle('empty',!c&&!boss);
 $('stamps').hidden=!!(boss&&boss.p===3);$('sealBox').hidden=!(boss&&boss.p===3);
 $('laciBtn').hidden=!(boss&&boss.p===2);$('edcCancel').hidden=!(boss&&boss.p===2);
-if(boss){$('paybox').hidden=false;$('cashNote').hidden=true;$('edcBox').hidden=false;}
+if(boss){$('cardPay').hidden=false;$('cashNote').hidden=true;$('edcBox').hidden=false;$('miniPayH').textContent='\ud83d\udcf2 EDC';$('miniPay').textContent='Rp666.666?';}
+if(boss&&boss.p===1)openDoc('ktp');else if(boss)closeDoc();
 $('imprint').hidden=true;
 if(boss){
 var s=AM.SIGNATURES.pak_darto;
 AR.drawKtpFace($('ktpFace'),{skin:s.skin,hair:s.hair,shirt:s.shirt,gender:'L',face:s.face,glitch:boss.fields.foto.isBad});
 $('rcItems').innerHTML='<li>\ud83d\udd6f\ufe0f Dupa aneh <small>tidak dijual</small></li><li>\ud83e\udea6 Tanah kuburan <small>tidak dijual</small></li>';
-$('rcTotal').textContent='Rp666.666';$('rcClaim').hidden=true;
+$('rcTotal').textContent='Rp666.666';$('rcClaim').hidden=true;$('miniKtp').textContent='Pak Darto?';$('miniRc').textContent='2 barang \u00b7 Rp666.666';copyMini();
 return;
 }
-if(!c){['kName','kDob','kJk','kStatus'].forEach(function(id){$(id).textContent='\u2014';});$('rcItems').innerHTML='<li class="muted">Menunggu pelanggan\u2026</li>';$('rcTotal').textContent='\u2014';$('rcClaim').hidden=true;clearCanvas($('ktpFace'));return;}
+if(!c){['kName','kDob','kJk','kStatus'].forEach(function(id){$(id).textContent='\u2014';});$('rcItems').innerHTML='<li class="muted">Menunggu pelanggan\u2026</li>';$('rcTotal').textContent='\u2014';$('rcClaim').hidden=true;clearCanvas($('ktpFace'));$('miniKtp').textContent='\u2014';$('miniRc').textContent='\u2014';$('miniPay').textContent='\u2014';copyMini();return;}
 var ev=AM.evidence(c,G);
 $('kName').textContent=ev.ktp.name;$('kDob').textContent=ev.ktp.dob;$('kJk').textContent=ev.ktp.jk;$('kStatus').textContent=ev.ktp.status;
 AR.drawKtpFace($('ktpFace'),c.photoTraits);
 $('rcItems').innerHTML=ev.basket.map(function(b){return'<li class="'+(b.weird?'weird':b.oddTag?'odd':'')+'">'+b.icon+' '+J.esc(b.name)+' <small>'+J.esc(b.label)+'</small></li>';}).join('');
 $('rcTotal').textContent=AM.money(ev.total);
 $('rcClaim').hidden=ev.claim==null;if(ev.claim!=null)$('rcClaimV').textContent='"Totalnya '+AM.money(ev.claim)+' kan?"';
-pop($('ktp'),'slide');pop($('receipt'),'slide');
+$('miniKtp').textContent=ev.ktp.name;$('miniRc').textContent=ev.basket.length+' barang \u00b7 '+AM.money(ev.total);copyMini();
+pop($('cardKtp'),'slide');pop($('cardRc'),'slide');pop($('cardPay'),'slide');
 }
+function copyMini(){var m=$('ktpMini'),g=m.getContext('2d');g.clearRect(0,0,m.width,m.height);g.drawImage($('ktpFace'),0,0,m.width,m.height);}
 function clearCanvas(cv){var g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);}
 function syncDesk(t){
 var c=cur(),boss=G.phase==='boss'?G.boss:null,key=boss?'boss'+boss.p:c?'c'+c.id:'none';
+if(!$('reveal').hidden)return;
 if(key!==lastCust){lastCust=key;paintDesk();}
 var marks=G.marks||[];
-Array.prototype.forEach.call(document.querySelectorAll('#desk .mk'),function(el){el.classList.toggle('marked',!boss&&marks.indexOf(el.dataset.mark)>=0);});
+Array.prototype.forEach.call(document.querySelectorAll('#docModal .mk'),function(el){el.classList.toggle('marked',!boss&&marks.indexOf(el.dataset.mark)>=0);});
+['cardKtp','cardRc','cardPay'].forEach(function(id){var a=$($(id).dataset.doc),n=0;Array.prototype.forEach.call(a.querySelectorAll('.mk'),function(el){if(!boss&&marks.indexOf(el.dataset.mark)>=0)n++;});$(id).classList.toggle('marked',n>0);});
 $('patWrap').hidden=!c;if(c){var pf=AM.clamp(c.pat/(c.patMax||40),0,1);$('patFill').style.width=(pf*100).toFixed(1)+'%';$('patWrap').classList.toggle('low',pf<0.3);}
 if(c&&G.night>=3){
 var ev=AM.evidence(c,G),p=ev.pay;
 $('payHead').textContent=p.kind==='cash'?'\ud83d\udcb5 TUNAI':'\ud83d\udcf2 QRIS';
+$('miniPayH').textContent=p.kind==='cash'?'\ud83d\udcb5 Uang':'\ud83d\udcf2 EDC';$('miniPay').textContent=p.kind==='cash'?AM.money(p.bill)+(G.uvOn?' \u00b7 UV':''):'QRIS '+AM.money(p.edc.got);
 $('cashNote').hidden=p.kind!=='cash';$('edcBox').hidden=p.kind!=='qris';
 if(p.kind==='cash'){
 $('cashV').textContent=AM.money(p.bill);$('cashNote').classList.toggle('uv',G.uvOn);$('cashDrips').hidden=!p.wet;
@@ -3192,7 +3288,7 @@ var ph=document.querySelector('.ktp-photo');ph.classList.toggle('glitch',F.foto.
 if(((t*8)|0)%2===0){var s=AM.SIGNATURES.pak_darto;AR.drawKtpFace($('ktpFace'),{skin:F.foto.isBad?'#d8d4cc':s.skin,hair:s.hair,shirt:s.shirt,gender:'L',face:s.face,glitch:F.foto.isBad});}
 var edcOn=boss.p===2&&boss.p2State==='active'&&boss.p2Kind==='edc';
 $('edcNeed').textContent='Rp0';$('edcGot').textContent=edcOn?'Rp666.666':'\u2014';$('edcLed').className='led '+(edcOn?'red':'ok');
-$('edcBox').classList.toggle('alarm',edcOn);
+$('edcBox').classList.toggle('alarm',edcOn);$('cardPay').classList.toggle('alarm',edcOn);$('edcCancel').classList.toggle('alarm',edcOn);
 $('laciBtn').classList.toggle('alarm',boss.p===2&&boss.p2State==='active'&&boss.p2Kind==='laci');
 $('uvBtn').classList.toggle('alarm',boss.p===2&&boss.p2State==='active'&&boss.p2Kind==='lampu');
 }
@@ -3211,7 +3307,7 @@ if(G.phase==='boss'){var rb=AM.stamp(G,kind);SFX.stamp();if(rb&&rb.msg&&!rb.good
 if(!cur()){note('Tunggu pelanggan maju ke kasir');return;}
 var im=$('imprint');im.textContent=kind==='layani'?'LAYANI':'TOLAK';im.className='imprint '+(kind==='layani'?'ok':'no');im.hidden=false;pop(im,'thunk');
 SFX.stamp();
-var r=AM.stamp(G,kind);drainEv();
+closeDoc();var r=AM.stamp(G,kind);drainEv();if(G.reveal)openReveal();
 pop($('ktp'),'away');pop($('receipt'),'away');
 }
 function doTool(tool){
@@ -3266,10 +3362,43 @@ $('resNews').hidden=!won||!nt.news;$('resNews').textContent=nt.news||'';
 $('resEnd').hidden=!en;if(en)$('resEnd').innerHTML='<i>'+en.icon+'</i><b>Akhir: '+J.esc(en.name)+(newEnd?' <em>BARU!</em>':'')+'</b><small>'+J.esc(en.flavor)+'</small>';
 $('nextBtn').hidden=!(won&&n<5);$('nextBtn').onclick=function(){$('result').hidden=true;openMemo(n+1);};
 $('againBtn').onclick=function(){$('result').hidden=true;openMemo(n);};
+var ms=G.misses||[];
+$('resMiss').hidden=!ms.length;
+$('resMiss').innerHTML=ms.length?'<h3>Yang kelewatan malam ini</h3><ul>'+ms.slice(0,8).map(function(m){return'<li><b>'+J.esc(m.who)+'</b> \u00b7 '+(m.kind==='false'?'manusia ditolak (semua normal)':(m.kind==='vanished'?'hantu menghilang: ':'hantu lolos: ')+J.esc(m.items.join(', ')))+'</li>';}).join('')+'</ul>':'';
 pop($('result').querySelector('.sheet'),'rise');
 }
+var DOC_KICK={ktp:'\ud83e\udeaa KTP PELANGGAN',receipt:'\ud83e\uddfe STRUK BELANJA',paybox:'\ud83d\udcb5 UANG / EDC'};
+function openDoc(id){
+var m=$('docModal');
+['ktp','receipt','paybox'].forEach(function(k){$(k).hidden=k!==id;});
+$('docKick').textContent=DOC_KICK[id]||'DETAIL';
+if(m.hidden){m.hidden=false;pop(m.querySelector('.sheet'),'rise');}
+}
+function closeDoc(){$('docModal').hidden=true;}
+function openReveal(){
+var R=G.reveal;if(!R)return;
+closeDoc();paused=true;
+var t=R.kind==='false'?'Salah tolak: '+R.who+' itu manusia':R.kind==='catch'?'Benar hantu! Tapi ada tanda yang belum kamu tandai':R.kind==='vanished'?R.who+' menghilang\u2026 dia hantu':'Kamu melayani hantu: '+R.who;
+$('revKick').textContent=R.kind==='catch'?'CATATAN BUKTI':'KAMU KELEWATAN';
+$('revTitle').textContent=t;
+$('revealSheet').className='sheet reveal-sheet '+(R.kind==='catch'?'good':'bad');
+$('revList').innerHTML=R.human?'<li class="ok"><b>\u2714 Semua normal \u2014 orang ini manusia</b><small>KTP, wajah, dan semua alat cocok. Tolak hanya kalau ada yang janggal.</small></li>'
+:R.items.map(function(x){var miss=R.unmarked.indexOf(x.id)>=0;return'<li class="'+(miss?'miss':'ok')+'"><b>'+(miss?'\u26a0 ':'\u2714 ')+J.esc(x.label)+' \u2014 '+J.esc(x.what)+'</b><small>\ud83d\udccd Lihat: '+J.esc(x.where)+'</small></li>';}).join('');
+var keys=R.items.map(function(x){return x.key;});
+Array.prototype.forEach.call(document.querySelectorAll('#docModal .mk'),function(el){el.classList.toggle('revhl',keys.indexOf(el.dataset.mark)>=0);});
+['cardKtp','cardRc','cardPay'].forEach(function(id){var a=$($(id).dataset.doc),hit=false;Array.prototype.forEach.call(a.querySelectorAll('.mk'),function(el){if(keys.indexOf(el.dataset.mark)>=0)hit=true;});$(id).classList.toggle('revhl',hit);});
+$('sceneWrap').classList.toggle('revhl',keys.some(function(k){return/^scene|^answer|^aroma/.test(k);}));
+$('reveal').hidden=false;pop($('revealSheet'),'rise');
+if(R.kind!=='catch')SFX.bad();
+}
+function closeReveal(){
+if(!G)return;
+G.reveal=null;$('reveal').hidden=true;paused=false;SFX.tap();
+Array.prototype.forEach.call(document.querySelectorAll('.revhl'),function(el){el.classList.remove('revhl');});
+lastCust=null;
+}
 function togglePause(){
-if(!G||G.over||!$('memo').hidden)return;
+if(!G||G.over||!$('memo').hidden||!$('reveal').hidden)return;
 paused=!paused;$('pause').hidden=!paused;$('pauseSub').textContent=nightName(G.night)+' \u00b7 '+AM.clockLabel(G);
 }
 function boot(){
@@ -3285,7 +3414,11 @@ $('tanyaBtn').onclick=function(){doTool('tanya');};
 $('dupaBtn').onclick=function(){doTool('dupa');};
 $('laciBtn').onclick=function(){bossAct('laci');};
 $('edcCancel').onclick=function(e){e.stopPropagation();bossAct('edc_cancel');};
-Array.prototype.forEach.call(document.querySelectorAll('#desk .mk'),function(el){el.addEventListener('click',function(){doMark(el);});});
+Array.prototype.forEach.call(document.querySelectorAll('#docModal .mk'),function(el){el.addEventListener('click',function(){doMark(el);});});
+['cardKtp','cardRc','cardPay'].forEach(function(id){$(id).onclick=function(){if(G&&!paused){openDoc($(id).dataset.doc);SFX.paper();}};});
+$('docClose').onclick=function(){closeDoc();SFX.tap();};
+$('docModal').addEventListener('click',function(e){if(e.target===$('docModal')){closeDoc();SFX.tap();}});
+$('revGo').onclick=closeReveal;
 $('cv').addEventListener('pointerdown',tapScene);
 $('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=togglePause;
 $('restartBtn').onclick=function(){var n=G?G.night:1;$('pause').hidden=true;openMemo(n);};
@@ -3298,7 +3431,9 @@ else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+GAME_URL).then(f
 document.addEventListener('keydown',function(e){
 if(mode!=='play'||(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))return;
 var k=e.key.toLowerCase();
-if(k==='p'||k==='escape')togglePause();
+if(k==='escape'&&!$('docModal').hidden)closeDoc();
+else if(!$('reveal').hidden){if(k==='enter'||k===' ')closeReveal();}
+else if(k==='p'||k==='escape')togglePause();
 else if(!$('memo').hidden&&(k==='enter'||k===' '))closeMemo();
 else if(k==='l')doStamp('layani');
 else if(k==='t'){if(G&&G.phase==='boss'&&G.boss.p===3)$('sealBtn').onclick();else doStamp('tolak');}
@@ -3306,7 +3441,7 @@ else if(k==='u')doTool('uv');else if(k==='q')doTool('tanya');else if(k==='d')doT
 });
 requestAnimationFrame(loop);
 }
-window.AMApp={get G(){return G;},get mode(){return mode;},start:start,openMemo:openMemo,closeMemo:closeMemo,goHome:goHome,progress:loadProg,stamp:doStamp,tool:doTool,bossAct:bossAct,showResult:showResult};
+window.AMApp={get G(){return G;},openDoc:openDoc,closeDoc:closeDoc,closeReveal:closeReveal,get mode(){return mode;},start:start,openMemo:openMemo,closeMemo:closeMemo,goHome:goHome,progress:loadProg,stamp:doStamp,tool:doTool,bossAct:bossAct,showResult:showResult};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>

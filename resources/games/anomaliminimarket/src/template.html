@@ -64,7 +64,33 @@
       </div>
       <div class="desk" id="desk">
         <p class="coach" id="coach" hidden></p>
-        <div class="docs">
+        <div class="cards" id="cards">
+          <button type="button" class="card-mini" id="cardKtp" data-doc="ktp"><canvas id="ktpMini" width="48" height="60"></canvas><span><b>🪪 KTP</b><small id="miniKtp">—</small></span></button>
+          <button type="button" class="card-mini" id="cardRc" data-doc="receipt"><span><b>🧾 Struk</b><small id="miniRc">—</small></span></button>
+          <button type="button" class="card-mini" id="cardPay" data-doc="paybox" hidden><span><b id="miniPayH">💵 Uang</b><small id="miniPay">—</small></span></button>
+        </div>
+        <div class="tools" id="tools">
+          <button type="button" class="tool" id="memoBtn"><i>📒</i><span>Memo</span></button>
+          <button type="button" class="tool" id="uvBtn" hidden><i>🔦</i><span>Senter UV</span></button>
+          <button type="button" class="tool" id="tanyaBtn" hidden><i>💬</i><span>Tanya</span></button>
+          <button type="button" class="tool" id="dupaBtn" hidden><i>🪔</i><span>Dupa</span></button>
+          <button type="button" class="tool laci-btn" id="edcCancel" hidden><i>✖</i><span>Batal EDC</span></button>
+          <button type="button" class="tool laci-btn" id="laciBtn" hidden><i>🗄️</i><span>Tutup laci</span></button>
+        </div>
+        <div class="stamps" id="stamps">
+          <button type="button" class="stamp ok" id="layaniBtn"><b>LAYANI</b><small>manusia</small></button>
+          <button type="button" class="stamp no" id="tolakBtn"><b>TOLAK</b><small>hantu</small></button>
+        </div>
+        <div class="seal" id="sealBox" hidden>
+          <canvas id="sealCv" width="220" height="220"></canvas>
+          <button type="button" class="stamp no big" id="sealBtn"><b>SEGEL</b><small>TUTUP TOKO</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pause docmodal" id="docModal" hidden><div class="sheet doc-sheet" role="dialog" aria-modal="true">
+      <div class="doc-bar"><p class="kicker dark" id="docKick">DETAIL</p><button type="button" class="icon-btn" id="docClose" aria-label="Tutup">✕</button></div>
+      <p class="muted doc-tip">Ketuk bagian yang janggal untuk menandai ⭕</p>
           <article class="doc ktp" id="ktp">
             <div class="ktp-h">KTP · REPUBLIK INDONESIA</div>
             <div class="ktp-body">
@@ -88,27 +114,13 @@
             <div class="doc-h" id="payHead">💵 PEMBAYARAN</div>
             <button type="button" class="mk cash-note" data-mark="pay.cash" id="cashNote"><span class="nv" id="cashV">Rp50.000</span><span class="thread" id="cashThread"></span><span class="serial" id="cashSerial"></span><span class="drips" id="cashDrips" hidden></span></button>
             <button type="button" class="mk edc" data-mark="pay.qris" id="edcBox"><span class="edc-top">EDC · QRIS <i class="led" id="edcLed"></i></span><span class="edc-scr"><span>Harus bayar <b id="edcNeed">Rp0</b></span><span>Diterima <b id="edcGot">Rp0</b></span></span></button>
-            <button type="button" class="btn small danger" id="edcCancel" hidden>✖ Batal EDC</button>
           </article>
-        </div>
-        <div class="tools" id="tools">
-          <button type="button" class="tool" id="memoBtn"><i>📒</i><span>Memo</span></button>
-          <button type="button" class="tool" id="uvBtn" hidden><i>🔦</i><span>Senter UV</span></button>
-          <button type="button" class="tool" id="tanyaBtn" hidden><i>💬</i><span>Tanya</span></button>
-          <button type="button" class="tool" id="dupaBtn" hidden><i>🪔</i><span>Dupa</span></button>
-          <button type="button" class="tool laci-btn" id="laciBtn" hidden><i>🗄️</i><span>Tutup laci</span></button>
-        </div>
-        <div class="stamps" id="stamps">
-          <button type="button" class="stamp ok" id="layaniBtn"><b>LAYANI</b><small>manusia</small></button>
-          <button type="button" class="stamp no" id="tolakBtn"><b>TOLAK</b><small>hantu</small></button>
-        </div>
-        <div class="seal" id="sealBox" hidden>
-          <canvas id="sealCv" width="220" height="220"></canvas>
-          <button type="button" class="stamp no big" id="sealBtn"><b>SEGEL</b><small>TUTUP TOKO</small></button>
-        </div>
-      </div>
-    </div>
-
+    </div></div>
+    <div class="pause" id="reveal" hidden><div class="sheet reveal-sheet" id="revealSheet">
+      <p class="kicker dark" id="revKick">KAMU KELEWATAN</p><h2 id="revTitle">—</h2>
+      <ul class="rev-list" id="revList"></ul>
+      <div class="row end-btns"><button class="btn green" id="revGo" type="button">Mengerti, lanjut ▶</button></div>
+    </div></div>
     <div class="pause" id="memo" hidden><div class="sheet memo-sheet">
       <div class="memo-head"><canvas id="memoCv" width="96" height="96"></canvas><div><p class="kicker dark" id="memoKick">MEMO MANAJER</p><h2 id="memoTitle">Catatan</h2><p class="muted" id="memoFrom">Pak Darto · Manajer</p></div></div>
       <div class="memo-body" id="memoBody"></div>
@@ -126,6 +138,7 @@
       <div class="res-end" id="resEnd" hidden></div>
       <div class="res-big"><b id="resScore">0</b><small id="resBest"></small></div>
       <ul class="res-stats" id="resStats"></ul>
+      <div class="res-miss" id="resMiss" hidden></div>
       <p class="news" id="resNews" hidden></p>
       <div class="row end-btns"><button class="btn green" id="nextBtn" type="button">Malam berikut ▶</button><button class="btn" id="againBtn" type="button">↻ Ulangi</button><button class="btn" id="shareBtn" type="button">📤 Pamer</button><button class="btn ghost" id="resMenu" type="button">Menu</button></div>
     </div>

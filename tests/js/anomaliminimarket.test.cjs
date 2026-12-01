@@ -117,3 +117,40 @@ test('marks give bonus only on a correct reject; tools respect the night', () =>
   assert.strictEqual(G.score - before, 115);
   assert.ok(AM.coachText(AM.create(1, { night: 1 })).length > 0, 'night 1 has a built-in tutorial');
 });
+
+test('reveal card lists every real anomaly, keyed to the same evidence the player can mark', () => {
+  for (let n = 1; n <= 5; n++) for (let s = 1; s <= 60; s++) {
+    const G = AM.create(s * 7 + n, { night: n });
+    for (const c of G.customers) {
+      const R = AM.revealOf(c);
+      assert.deepStrictEqual(R.map(x => x.id).sort(), c.anomalies.slice().sort());
+      const seen = AM.observe(AM.evidence(c, true));
+      for (const x of R) {
+        assert.ok(x.what && x.where && !/undefined|NaN/.test(x.what), n + '/' + s + ' ' + x.id + ': ' + x.what);
+        assert.ok(seen.indexOf(x.id) >= 0);
+        if (n >= 1 && x.key) assert.ok(AM.EVID_MAP[x.key].indexOf(x.id) >= 0, x.id + ' key ' + x.key);
+      }
+      if (!c.isGhost) assert.strictEqual(R.length, 0, 'humans reveal as all-normal');
+    }
+  }
+});
+
+test('wrong verdicts set G.reveal + G.misses; clean catches do not', () => {
+  const G = AM.create(5, { night: 2 });
+  let sawPass = false, sawFalse = false;
+  for (let i = 0; i < 20000 && !G.over && G.phase === 'desk'; i++) {
+    const c = AM.current(G);
+    if (!c) { AM.step(G, 0.05); continue; }
+    G.reveal = null;
+    if (c.isGhost && !sawPass) { AM.stamp(G, 'layani'); assert.strictEqual(G.reveal.kind, 'ghostpass'); assert.ok(G.reveal.items.length > 0); sawPass = true; }
+    else if (!c.isGhost && !sawFalse) { AM.stamp(G, 'tolak'); assert.strictEqual(G.reveal.kind, 'false'); assert.ok(G.reveal.human); sawFalse = true; }
+    else if (c.isGhost) {
+      AM.observe(AM.evidence(c, true)).forEach(id => { const k = Object.keys(AM.EVID_MAP).find(k => AM.EVID_MAP[k].indexOf(id) >= 0 && (G.night >= 1)); if (k && G.marks.indexOf(k) < 0) AM.toggleMark(G, k); });
+      const marked = G.markedList.slice();
+      AM.stamp(G, 'tolak');
+      if (c.anomalies.every(id => marked.indexOf(id) >= 0)) assert.strictEqual(G.reveal, null, 'fully marked catch: no card');
+    } else AM.stamp(G, 'layani');
+  }
+  assert.ok(sawPass && sawFalse);
+  assert.ok(G.misses.length >= 2 && G.misses.some(m => m.kind === 'false'));
+});
