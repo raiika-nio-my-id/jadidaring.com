@@ -34,7 +34,8 @@ class PwaTest extends TestCase
         $this->assertStringContainsString('no-cache', $res->headers->get('Cache-Control'));
 
         $js = (string) file_get_contents(resource_path('pwa/sw.js'));
-        $this->assertStringContainsString("const VERSION = 'v2'", $js);
+        $this->assertStringContainsString("const VERSION = 'v3'", $js);
+        $this->assertStringContainsString("'/images/push-badge-96.png?v=1'", $js);
         $this->assertStringContainsString('caches.delete', $js);
         $this->assertStringContainsString('/offline.html', $js);
         $this->assertStringNotContainsString('cache.put', $js);
@@ -42,6 +43,34 @@ class PwaTest extends TestCase
         foreach (['api', 'admin', 'auth', 'game', 'rt'] as $skip) {
             $this->assertMatchesRegularExpression('#SKIP = /.*\b'.$skip.'\b#', $js);
         }
+    }
+
+    public function test_push_badge_is_white_silhouette_on_transparent(): void
+    {
+        foreach ([96, 72] as $size) {
+            $path = public_path("images/push-badge-{$size}.png");
+            $this->assertFileExists($path);
+            [$w, $h, $type] = getimagesize($path);
+            $this->assertSame([$size, $size, IMAGETYPE_PNG], [$w, $h, $type]);
+            $img = imagecreatefrompng($path);
+            // Corners fully transparent (Android uses only alpha), centre-ish has opaque pixels.
+            $this->assertSame(127, imagecolorsforindex($img, imagecolorat($img, 0, 0))['alpha']);
+            $this->assertSame(127, imagecolorsforindex($img, imagecolorat($img, $size - 1, $size - 1))['alpha']);
+            $opaque = 0;
+            for ($x = 0; $x < $size; $x++) {
+                for ($y = 0; $y < $size; $y++) {
+                    $c = imagecolorsforindex($img, imagecolorat($img, $x, $y));
+                    if ($c['alpha'] === 0) {
+                        $opaque++;
+                        $this->assertSame([255, 255, 255], [$c['red'], $c['green'], $c['blue']]);
+                    }
+                }
+            }
+            $this->assertGreaterThan($size * $size / 10, $opaque);
+        }
+        $php = (string) file_get_contents(app_path('Services/WebPush.php'));
+        $this->assertStringContainsString("'/images/push-badge-96.png?v=1'", $php);
+        $this->assertStringNotContainsString('favicon-96x96', $php);
     }
 
     public function test_offline_page_exists_in_indonesian(): void

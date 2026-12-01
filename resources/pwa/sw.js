@@ -1,7 +1,7 @@
 /* Jadidaring service worker. Network-first, no content caching.
    Only the offline fallback page (+ logo) is precached. Bump VERSION to roll a new worker.
    Also shows Web Push notifications (news / Bed Time Stories) and opens their page on click. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'jd-offline-' + VERSION;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/marketing/images/logo-mark-light.svg'];
@@ -41,7 +41,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: data.icon || '/web-app-manifest-192x192.png?v=2',
-    badge: data.badge || '/favicon-96x96.png?v=2',
+    badge: data.badge || '/images/push-badge-96.png?v=1',
     tag: data.tag || undefined,
     renotify: !!data.tag,
     lang: 'id',

@@ -101,7 +101,7 @@ final class WebPush
             'body' => self::clip((string) $article->title, 140),
             'url' => $article->url(),
             'icon' => '/web-app-manifest-192x192.png?v=2',
-            'badge' => '/favicon-96x96.png?v=2',
+            'badge' => '/images/push-badge-96.png?v=1',
             'tag' => 'news-'.$article->id,
         ];
     }
@@ -116,7 +116,7 @@ final class WebPush
             'body' => self::clip((string) $story->title, 140),
             'url' => $story->url(),
             'icon' => '/web-app-manifest-192x192.png?v=2',
-            'badge' => '/favicon-96x96.png?v=2',
+            'badge' => '/images/push-badge-96.png?v=1',
             'tag' => 'bedtime-'.$story->id,
         ];
     }
