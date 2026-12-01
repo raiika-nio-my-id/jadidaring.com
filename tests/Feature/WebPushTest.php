@@ -377,4 +377,40 @@ class WebPushTest extends TestCase
 
         $this->get(self::SITE.'/site.webmanifest')->assertOk()->assertJson(['display' => 'standalone']);
     }
+
+    public function test_push_test_command_dry_runs_and_sends_only_to_admin_linked_subscriptions(): void
+    {
+        $this->enablePush();
+        $this->fakePushService(['gone' => 410]);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $reader = $this->sub('reader', ['all_topics' => true]);
+        $this->sub('mine', ['user_id' => $admin->id]);
+        $this->sub('gone', ['user_id' => $admin->id]);
+
+        $this->artisan('push:test')->expectsOutputToContain('dry run: nothing sent')->assertSuccessful();
+        $this->assertSame([], $this->delivered);
+
+        $this->artisan('push:test --send')->expectsOutputToContain('status=201 ok')->expectsOutputToContain('expired, deleted')->assertSuccessful();
+        $this->assertCount(2, $this->delivered);
+        $this->assertNotContains('https://push.example.com/reader', $this->delivered);
+        $this->assertSame(2, PushSubscription::query()->count());
+        $this->assertNotNull($reader->fresh());
+    }
+
+    public function test_push_test_command_recent_fallback_refuses_when_more_than_three(): void
+    {
+        $this->enablePush();
+        $this->fakePushService();
+        foreach (['a', 'b', 'c', 'd'] as $n) {
+            $this->sub($n, []);
+        }
+
+        $this->artisan('push:test --send --recent-hours=2')->assertFailed();
+        $this->assertSame([], $this->delivered);
+
+        PushSubscription::query()->whereIn('endpoint', ['https://push.example.com/a', 'https://push.example.com/b'])->update(['created_at' => now()->subDay()]);
+        $this->artisan('push:test --send --recent-hours=2')->assertSuccessful();
+        $this->assertCount(2, $this->delivered);
+        $this->artisan('push:test --send')->assertFailed();
+    }
 }
