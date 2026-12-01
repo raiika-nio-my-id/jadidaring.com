@@ -52,17 +52,24 @@ class TenantController extends Controller
             $html = JaRingMark::apply($html);
         }
 
+        $noindex = TenantPath::isNoindex($profile->subdomain);
+
+        if ($noindex) {
+            $html = TenantPath::noindexHtml($html);
+        }
+
         // trackVisit() runs only for the main page response; /robots.txt and
         // /sitemap.xml are handled by separate route closures and never reach here.
         $this->trackVisit($profile, $request);
 
-        return response($html, 200, [
+        return response($html, 200, array_filter([
             'Content-Type' => 'text/html; charset=UTF-8',
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'camera=(), microphone=(self), geolocation=()',
             'Cache-Control' => 'private, no-cache',
-        ]);
+            'X-Robots-Tag' => $noindex ? 'noindex, follow' : null,
+        ]));
     }
 
     /** A Custom Page on its own host ({label}.{base}/, config singlepage.own_host_pages). Not for games. */

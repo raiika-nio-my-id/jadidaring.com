@@ -40,9 +40,10 @@ Route::where(['tenant' => TenantPath::routePattern()])->group(function (): void 
 
         $loc = rtrim($profile->publicUrl(), '/').'/';
         $today = now()->toDateString();
+        // noindex pages (demos) list nothing: a sitemap must only hold indexable URLs.
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            .'<url><loc>'.e($loc).'</loc><lastmod>'.$today.'</lastmod></url>'
+            .(TenantPath::isNoindex($profile->subdomain) ? '' : '<url><loc>'.e($loc).'</loc><lastmod>'.$today.'</lastmod></url>')
             .'</urlset>';
 
         return response($xml)->header('Content-Type', 'application/xml; charset=utf-8');

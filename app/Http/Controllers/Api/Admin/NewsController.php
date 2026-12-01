@@ -99,7 +99,21 @@ class NewsController extends Controller
             'status' => ['sometimes', Rule::in(Article::STATUSES)],
             'sources' => ['sometimes', 'array', 'min:2', 'max:10'],
             'is_must_know' => ['sometimes', 'boolean'],
+            // Search-snippet text (null = use the summary). FAQ: visible Q&A block + FAQPage JSON-LD (null/[] = none).
+            'meta_description' => ['sometimes', 'nullable', 'string', 'min:50', 'max:155'],
+            'faq' => ['sometimes', 'nullable', 'array', 'max:8'],
+            'faq.*.q' => ['required', 'string', 'min:5', 'max:200'],
+            'faq.*.a' => ['required', 'string', 'min:5', 'max:800'],
         ]);
+
+        if (array_key_exists('meta_description', $data)) {
+            $data['meta_description'] = trim((string) $data['meta_description']) ?: null;
+        }
+
+        if (array_key_exists('faq', $data)) {
+            $faq = array_map(fn (array $i): array => ['q' => trim($i['q']), 'a' => trim($i['a'])], (array) $data['faq']);
+            $data['faq'] = $faq === [] ? null : array_values($faq);
+        }
 
         $topic = NewsTopic::query()->findOrFail($model->topic);
 
@@ -182,6 +196,7 @@ class NewsController extends Controller
 
         $items = Article::query()
             ->when(in_array($status, Article::STATUSES, true), fn ($q) => $q->where('status', $status))
+            ->when(ctype_digit((string) $request->query('after_id', '')), fn ($q) => $q->where('id', '>', (int) $request->query('after_id')))
             ->orderBy('id')->limit(500)
             ->get(array_merge(['id', 'topic', 'slug', 'title', 'status', 'is_must_know', 'published_at', 'created_at', 'image_path'], $request->boolean('full') ? ['body', 'summary'] : []))
             ->map(fn (Article $a): array => ($request->boolean('full') ? ['body' => $a->body, 'summary' => $a->summary] : []) + [
@@ -257,6 +272,8 @@ class NewsController extends Controller
             'status' => $article->status, 'is_must_know' => (bool) $article->is_must_know, 'url' => 'https://'.GameHub::host().$article->url(),
             'published_at' => $article->published_at?->toIso8601String(),
             'sources' => $article->sources,
+            'meta_description' => $article->meta_description,
+            'faq' => $article->faq,
             'image' => NewsImage::meta($article) + ['url' => NewsImage::absolute($article->id, 1200, ($article->image_updated_at ?? $article->updated_at)?->timestamp)],
         ];
     }

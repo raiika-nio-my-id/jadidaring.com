@@ -90,6 +90,11 @@ class NewsController extends Controller
         return $page <= 1 ? $base : $base.'?page='.$page;
     }
 
+    /** Visible intro paragraph on page 1 of a topic list (no search, not "populer"). Add a topic here to give it one. */
+    public const TOPIC_INTROS = [
+        'gaming' => 'Berita gaming terbaru hari ini dari Jadidaring: rilis dan pembaruan game di konsol, PC, dan HP, jadwal banner game gacha, esports, sampai kabar industri game dunia dan Indonesia. Setiap artikel ditulis ringkas dan mencantumkan sumbernya, jadi Anda bisa memeriksanya sendiri.',
+    ];
+
     public function topic(Request $request, string $topik): View|Response
     {
         $topik = strtolower(trim($topik));
@@ -122,7 +127,12 @@ class NewsController extends Controller
             return response()->view('clay._inf-frag', ['kind' => 'news', 'articles' => $articles, 'inf' => $inf])->header('X-Robots-Tag', 'noindex');
         }
 
+        $intro = $plain && $pg['page'] === 1 ? (self::TOPIC_INTROS[$topik] ?? null) : null;
+
         return view('clay.berita-topik', [
+            'intro' => $intro,
+            // Featured links under the intro: most-read in this topic (GA, 7 days), newest first without GA data.
+            'featured' => $intro === null ? [] : array_slice(NewsCache::popularPage($topik, 1), 0, 4),
             'inf' => $inf,
             'q' => $q,
             'popular' => $popular,
@@ -158,6 +168,7 @@ class NewsController extends Controller
             return [
                 'id' => $article->id, 'topic' => $article->topic, 'slug' => $article->slug, 'title' => $article->title,
                 'summary' => $article->summary, 'img' => NewsImage::meta($article), 'sources' => $article->sources,
+                'meta_description' => $article->meta_description, 'faq' => self::faqItems($article->faq),
                 'published_at' => $article->published_at?->toIso8601String(),
                 'updated_at' => $article->updated_at?->toIso8601String(),
                 'paragraphs' => self::paragraphs((string) $article->body),
@@ -183,6 +194,7 @@ class NewsController extends Controller
         $wita = fn (?string $iso): ?string => $iso === null ? null : Carbon::parse($iso)->setTimezone('Asia/Makassar')->toIso8601String();
         $base = 'https://'.TenantPath::host();
         $topicName = ClayController::TOPICS[$data['topic']];
+        $faq = $data['faq'] ?? [];
 
         return response()->view('clay.berita-artikel', [
             'publishedWita' => $wita($data['published_at']),
@@ -191,10 +203,12 @@ class NewsController extends Controller
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $base.'/'],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Berita', 'item' => $base.'/berita'],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => $topicName, 'item' => $base.'/berita/'.$data['topic']],
-                ['@type' => 'ListItem', 'position' => 4, 'name' => $data['title']],
+                ['@type' => 'ListItem', 'position' => 4, 'name' => $data['title'], 'item' => $url],
             ]],
+            'faq' => $faq,
+            'faqLd' => $faq === [] ? null : self::faqLd($faq, $url),
             'metaTitle' => $data['title'].' — Jadidaring',
-            'metaDescription' => $data['summary'],
+            'metaDescription' => ($data['meta_description'] ?? null) ?: $data['summary'],
             'canonicalUrl' => $url,
             'ogType' => 'article',
             'ogImage' => NewsImage::absolute($data['id'], 1200, $data['img']['v']),
@@ -204,6 +218,48 @@ class NewsController extends Controller
             'topicName' => ClayController::TOPICS[$data['topic']],
             'jsonLd' => self::articleLd($data, $url, $wita, $topicName),
         ])->header('Last-Modified', Carbon::parse($data['updated_at'])->toRfc7231String());
+    }
+
+    /**
+     * Clean FAQ pairs from the article column: both question and answer non-empty, at most 8.
+     *
+     * @return list<array{q: string, a: string}>
+     */
+    public static function faqItems(mixed $faq): array
+    {
+        $items = [];
+
+        foreach (is_array($faq) ? $faq : [] as $i) {
+            $q = is_array($i) ? trim((string) ($i['q'] ?? '')) : '';
+            $a = is_array($i) ? trim((string) ($i['a'] ?? '')) : '';
+
+            if ($q !== '' && $a !== '') {
+                $items[] = ['q' => $q, 'a' => $a];
+            }
+        }
+
+        return array_slice($items, 0, 8);
+    }
+
+    /**
+     * FAQPage JSON-LD. Only output next to the visible FAQ block that shows the same Q&A.
+     *
+     * @param  list<array{q: string, a: string}>  $faq
+     * @return array<string, mixed>
+     */
+    public static function faqLd(array $faq, string $url): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            '@id' => $url.'#faq',
+            'url' => $url,
+            'inLanguage' => 'id-ID',
+            'mainEntity' => array_map(fn (array $i): array => [
+                '@type' => 'Question', 'name' => $i['q'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['a']],
+            ], $faq),
+        ];
     }
 
     /** @return array<string, mixed> */

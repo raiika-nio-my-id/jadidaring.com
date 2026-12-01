@@ -60,6 +60,27 @@ class TenantPath
         return self::host().'/'.self::segment($subdomain);
     }
 
+    /** Demo pages (demo, demo1, demo12, ...) and NOINDEX_PAGES labels: served with noindex, follow. */
+    public static function isNoindex(string $subdomain): bool
+    {
+        $label = strtolower(trim($subdomain));
+        $pattern = (string) config('singlepage.noindex_page_pattern', '');
+
+        return ($pattern !== '' && preg_match($pattern, $label) === 1)
+            || in_array($label, (array) config('singlepage.noindex_pages', []), true);
+    }
+
+    /** Swap any robots meta for noindex,follow (inserted right after <head>, or prepended when there is none). */
+    public static function noindexHtml(string $html): string
+    {
+        $html = (string) preg_replace('/<meta\b[^>]*\bname\s*=\s*["\']?(?:robots|googlebot)["\']?[^>]*>\s*/i', '', $html);
+        $tag = '<meta name="robots" content="noindex, follow">';
+        $count = 0;
+        $out = preg_replace('/<head\b[^>]*>/i', '$0'.$tag, $html, 1, $count);
+
+        return $count > 0 && is_string($out) ? $out : $tag.$html;
+    }
+
     /** Custom Pages served on their own host (config singlepage.own_host_pages). */
     public static function isOwnHost(string $subdomain): bool
     {

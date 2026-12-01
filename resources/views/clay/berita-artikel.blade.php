@@ -6,6 +6,9 @@
     <meta property="article:section" content="{{ $topicName }}">
     <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     <script type="application/ld+json">{!! json_encode($breadcrumbLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @if (! empty($faqLd))
+    <script type="application/ld+json">{!! json_encode($faqLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @endif
     <link rel="preload" as="image" href="{{ \App\Services\NewsImage::src($article['id'], 800, $article['img']['v']) }}" imagesrcset="{{ \App\Services\NewsImage::src($article['id'], 480, $article['img']['v']) }} 480w, {{ \App\Services\NewsImage::src($article['id'], 800, $article['img']['v']) }} 800w, {{ \App\Services\NewsImage::src($article['id'], 1200, $article['img']['v']) }} 1200w" imagesizes="(min-width: 800px) 760px, 100vw" fetchpriority="high">
 @endpush
 
@@ -41,6 +44,18 @@
                 {!! $bodyTail !!}
             @endif
         </div>
+
+        @if (! empty($faq))
+        <section class="clay-card clay-card--sky news-faq" id="faq" aria-labelledby="faq-h">
+            <h2 id="faq-h">Tanya jawab singkat</h2>
+            @foreach ($faq as $item)
+                <div class="news-faq__item">
+                    <h3 class="news-faq__q">{{ $item['q'] }}</h3>
+                    <p class="news-faq__a">{{ $item['a'] }}</p>
+                </div>
+            @endforeach
+        </section>
+        @endif
 
         @include('clay._share', ['shareUrl' => 'https://'.config('singlepage.base_domain').'/berita/'.$article['topic'].'/'.$article['slug'], 'shareTitle' => $article['title'], 'shareType' => 'article', 'shareId' => $article['id']])
         @include('clay._push-prompt', ['pushContext' => 'berita'])

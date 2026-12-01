@@ -37,6 +37,12 @@ return [
     // The path URL 301s to the own host. Labels must be Custom Pages (not games) and not old_subdomains entries.
     'own_host_pages' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('OWN_HOST_PAGES', 'andika')))))),
 
+    // Path pages kept out of search results: X-Robots-Tag + meta robots "noindex, follow", and an empty
+    // per-page sitemap. Never blocked in robots.txt (crawlers must fetch the page to see the noindex).
+    // Every demoN page matches the pattern; extra labels go in NOINDEX_PAGES (comma separated).
+    'noindex_page_pattern' => '/^demo[0-9]*$/',
+    'noindex_pages' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('NOINDEX_PAGES', '')))))),
+
     /*
     | Games where creating/drawing needs a logged-in member (comma separated
     | subdomains). Empty disables the rule.

@@ -802,6 +802,23 @@ html { -webkit-tap-highlight-color: transparent; }
 .news-sources li { margin-bottom: .7em; line-height: 1.6; }
 @media (min-width: 720px) { .news-body { font-size: 1.125rem; padding: 32px 36px; } }
 
+/* Article FAQ (visible Q&A, mirrored by FAQPage JSON-LD) and topic intro: clay cards, never touching. */
+.news-faq { margin: 32px 0; padding: 24px; }
+.news-faq h2 { margin: 0 0 16px; }
+.news-faq__item { padding: 14px 16px; border-radius: var(--radius-sm, 16px); background: var(--clay-surface); color: var(--clay-ink); box-shadow: var(--clay-in, inset 0 2px 6px rgba(90,63,160,.12)); }
+.news-faq__item + .news-faq__item { margin-top: 12px; }
+.news-faq__q { margin: 0 0 8px; font-size: 1.05rem; line-height: 1.4; }
+.news-faq__a { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
+.topic-intro { margin: 0 0 24px; padding: 20px 22px; }
+.topic-intro__text { margin: 0; line-height: 1.7; max-width: 70ch; }
+.topic-intro__label { margin: 16px 0 10px; font-weight: 800; font-size: .95rem; }
+.topic-intro__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.topic-intro__links a { display: block; padding: 10px 14px; border-radius: var(--radius-sm, 16px); background: var(--clay-surface); color: var(--clay-ink); font-weight: 700; line-height: 1.45; text-decoration: none; box-shadow: var(--clay-out); transition: transform .1s ease, box-shadow .1s ease; }
+.topic-intro__links a:hover { transform: translateY(-1px); }
+.topic-intro__links a:active { box-shadow: var(--clay-pressed); transform: translateY(1px) scale(.99); }
+.topic-intro__links a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+@media (min-width: 720px) { .topic-intro { padding: 24px 28px; } }
+
 /* Dates: distinct from body copy (smaller, bolder, accent colour, icon). AA on clay surfaces. */
 .news-meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding-top: 10px; border-top: 1px dashed rgba(90, 63, 160, .25); }
 .news-meta.news-meta-row { border-top: 0; padding-top: 0; }

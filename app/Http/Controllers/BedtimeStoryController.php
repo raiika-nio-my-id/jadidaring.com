@@ -152,7 +152,7 @@ class BedtimeStoryController extends Controller
             'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $base.'/'],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Bed Time Stories', 'item' => $base.'/bed-time-stories'],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => $story['title']],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $story['title'], 'item' => $url],
             ],
         ];
 
