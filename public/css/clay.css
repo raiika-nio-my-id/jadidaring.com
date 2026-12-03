@@ -83,7 +83,7 @@
 
 body {
   background: var(--clay-bg);
-  color: inherit;
+  color: var(--clay-ink);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
@@ -147,7 +147,7 @@ html { -webkit-tap-highlight-color: transparent; }
   padding: 10px 24px;
   border-radius: var(--radius-pill);
   background: var(--clay-surface);
-  color: inherit;
+  color: var(--clay-ink);
   box-shadow: var(--clay-out), var(--clay-in);
   border: none;
   font-family: var(--font-display);
@@ -283,7 +283,7 @@ html { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 12px;
   text-decoration: none;
-  color: inherit;
+  color: var(--clay-ink);
 }
 
 .clay-brand__logo {
@@ -307,7 +307,7 @@ html { -webkit-tap-highlight-color: transparent; }
   font-weight: 800;
   font-size: 24px;
   letter-spacing: -0.02em;
-  color: inherit;
+  color: var(--clay-ink);
 }
 .clay-brand__sub { margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--clay-ink); white-space: nowrap; }
 
@@ -325,7 +325,7 @@ html { -webkit-tap-highlight-color: transparent; }
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 15px;
-  color: inherit;
+  color: var(--clay-ink);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -358,7 +358,7 @@ html { -webkit-tap-highlight-color: transparent; }
   padding: 8px;
   border-radius: var(--radius-pill);
   background: var(--clay-surface);
-  color: inherit;
+  color: var(--clay-ink);
   box-shadow: var(--clay-out), var(--clay-in);
   border: none;
   display: inline-flex;
@@ -531,7 +531,7 @@ html { -webkit-tap-highlight-color: transparent; }
   line-height: 1.2;
   letter-spacing: -0.02em;
   margin-bottom: 16px;
-  color: inherit;
+  color: var(--clay-ink);
 }
 
 @media (min-width: 768px) {
@@ -575,7 +575,7 @@ html { -webkit-tap-highlight-color: transparent; }
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: inherit;
+  color: var(--clay-ink);
 }
 
 /* Pills Bar */
@@ -604,7 +604,7 @@ html { -webkit-tap-highlight-color: transparent; }
   font-size: 20px;
   font-weight: 700;
   margin-bottom: 8px;
-  color: inherit;
+  color: var(--clay-ink);
 }
 
 .clay-empty__text {
@@ -1338,7 +1338,7 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 
 .news-article .news-body strong {
   font-weight: 700;
-  color: inherit;
+  color: var(--clay-ink);
 }
 
 /* Section headings: still display face, calmer rule */
@@ -1531,7 +1531,6 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .jd-ad__label { display: block; margin-bottom: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--clay-ink-2); text-align: left; }
 .jd-ad__unit { min-height: 100px; }
 .jd-ad:has(.jd-ad__unit[data-ad-status="unfilled"]), .jd-ad__unit[data-ad-status="unfilled"] { display: none !important; }
-
 
 /* Discussion (poll + optional Kata netizen) lives inside the Komentar lavender card, same chrome as Sumber/Komentar. */
 #diskusi, #kata-netizen, #komentar, .news-comments__sub { scroll-margin-top: 96px; }
