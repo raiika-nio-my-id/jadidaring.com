@@ -146,6 +146,21 @@ class ArticlePollTest extends TestCase
         $this->assertStringNotContainsString('Kata netizen', $this->get(self::SITE.$a->url())->getContent());
     }
 
+    public function test_admin_can_remove_one_device_vote_or_reset_all(): void
+    {
+        $a = $this->article();
+        $url = self::SITE.'/api/poll/'.$a->id.'/vote';
+        $this->postJson($url, ['option' => 1, 'v' => self::DEV])->assertOk();
+        $this->postJson($url, ['option' => 0, 'v' => 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'])->assertOk();
+        $api = self::SITE.'/api/admin/news/articles/'.$a->id.'/poll-votes';
+
+        $this->deleteJson($api, [], [])->assertStatus(401);
+        $this->deleteJson($api.'?v='.self::DEV, [], $this->key())->assertOk()->assertJson(['deleted' => 1]);
+        $this->assertSame(1, ArticlePollVote::query()->count());
+        $this->deleteJson($api, [], $this->key())->assertOk()->assertJson(['deleted' => 1]);
+        $this->assertSame(0, ArticlePollVote::query()->count());
+    }
+
     public function test_social_posts_max_three(): void
     {
         $a = $this->article();

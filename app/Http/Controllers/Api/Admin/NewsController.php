@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleComment;
+use App\Models\ArticlePollVote;
 use App\Models\NewsTopic;
 use App\Services\ArticlePoll;
 use App\Services\GameHub;
@@ -158,6 +159,28 @@ class NewsController extends Controller
         NewsCache::bump();
 
         return response()->json(['article' => $this->present($model->fresh())]);
+    }
+
+    /**
+     * DELETE /news/articles/{id}/poll-votes[?v=<device id>]: moderation/cleanup. With v only that device's vote is removed,
+     * without it every vote of the article is reset. Returns how many rows were deleted.
+     */
+    public function clearPollVotes(Request $request, int $article): JsonResponse
+    {
+        $model = Article::query()->find($article);
+
+        if (! $model instanceof Article) {
+            return response()->json(['message' => 'Article not found.'], 404);
+        }
+
+        $q = ArticlePollVote::query()->where('article_id', $model->id);
+        $device = (string) $request->query('v', '');
+
+        if ($device !== '') {
+            $q->where('voter_hash', ArticlePoll::voterHash($device));
+        }
+
+        return response()->json(['deleted' => $q->delete()]);
     }
 
     /** GET /news/articles/{id}/social-posts */

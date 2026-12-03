@@ -33,6 +33,7 @@ Route::delete('/news/articles/{article}/image', [NewsController::class, 'clearIm
 
 Route::get('/news/articles/{article}/social-posts', [NewsController::class, 'socialPosts'])->whereNumber('article')->name('news.articles.social.index');
 Route::post('/news/articles/{article}/social-posts', [NewsController::class, 'setSocialPosts'])->whereNumber('article')->middleware('throttle:60,1')->name('news.articles.social.set');
+Route::delete('/news/articles/{article}/poll-votes', [NewsController::class, 'clearPollVotes'])->whereNumber('article')->name('news.articles.poll.clear');
 
 Route::get('/bedtime-stories', [ApiBedtimeStoryController::class, 'index'])->name('bedtime.stories.index');
 Route::post('/bedtime-stories', [ApiBedtimeStoryController::class, 'store'])->middleware('throttle:20,1')->name('bedtime.stories.store');
