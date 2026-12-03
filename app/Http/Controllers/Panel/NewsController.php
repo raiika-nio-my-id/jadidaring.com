@@ -10,8 +10,9 @@ use App\Models\ArticleComment;
 use App\Models\NewsTopic;
 use App\Services\Admin\AdminAudit;
 use App\Services\Admin\AdminBackup;
-use App\Services\NewsArticleCreator;
+use App\Services\ArticleMeter;
 use App\Services\ArticlePoll;
+use App\Services\NewsArticleCreator;
 use App\Services\NewsCache;
 use App\Services\NewsImage;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /** /admin Berita: list, search, filter, edit, hide/unhide, delete (with JSON backup), topics, comment moderation. */
@@ -130,7 +132,7 @@ class NewsController extends Controller
             'poll_question' => ['nullable', 'string', 'min:8', 'max:160'],
             'poll_options_text' => ['nullable', 'string', 'max:400'],
             'social_urls' => ['nullable', 'string', 'max:1500'],
-        ]);
+        ] + ArticleMeter::rules(false));
 
         $socialRaw = $data['social_urls'] ?? null;
         $hasPoll = $request->has('poll_question') || $request->has('poll_options_text');
@@ -145,6 +147,12 @@ class NewsController extends Controller
         if ($hasPoll) {
             $data['poll_question'] = $q === '' ? null : $q;
             $data['poll_options'] = $q === '' ? null : $opts;
+        }
+
+        try {
+            $data = array_merge($data, ArticleMeter::extract($data));
+        } catch (ValidationException $e) {
+            return back()->withInput()->withErrors(['meter_label' => 'Isi label, nilai 0–100, label kiri dan kanan, serta alasan bersama-sama, atau kosongkan semua untuk menghapus.']);
         }
 
         $model->fill($data);

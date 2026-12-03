@@ -36,6 +36,26 @@
             </script>
             <label class="clay-check"><input type="hidden" name="is_must_know" value="0"><input type="checkbox" name="is_must_know" value="1" @checked(old('is_must_know', $article?->is_must_know))> Berita penting (Must Know): juga dikirim ke pelanggan notifikasi “Berita penting saja”</label>
 
+            <label for="meter_label">Meteran AI (opsional)</label>
+            <input class="clay-input" id="meter_label" name="meter_label" maxlength="80" value="{{ old('meter_label', $article?->meter_label) }}" placeholder="Misal: Seberapa parah musibahnya?">
+            <label for="meter_value">Nilai (0–100)</label>
+            <input class="clay-input" id="meter_value" name="meter_value" type="number" min="0" max="100" inputmode="numeric" value="{{ old('meter_value', $article?->meter_value) }}">
+            <label for="meter_min_label">Label kiri (nilai 0)</label>
+            <input class="clay-input" id="meter_min_label" name="meter_min_label" maxlength="24" value="{{ old('meter_min_label', $article?->meter_min_label) }}" placeholder="Misal: Ringan">
+            <label for="meter_max_label">Label kanan (nilai 100)</label>
+            <input class="clay-input" id="meter_max_label" name="meter_max_label" maxlength="24" value="{{ old('meter_max_label', $article?->meter_max_label) }}" placeholder="Misal: Sangat parah">
+            <label for="meter_reason">Alasan penilaian (1–2 kalimat)</label>
+            <textarea class="clay-input" id="meter_reason" name="meter_reason" rows="3" maxlength="240" placeholder="Berdasarkan isi berita dan sumber, tanpa angka yang tidak ada di artikel.">{{ old('meter_reason', $article?->meter_reason) }}</textarea>
+            <label for="meter_tone">Arah warna</label>
+            <select class="clay-input" id="meter_tone" name="meter_tone">
+                @php($tone = old('meter_tone', $article?->meter_tone) ?: 'neutral')
+                <option value="neutral" @selected($tone === 'neutral')>Netral</option>
+                <option value="bad_high" @selected($tone === 'bad_high')>Nilai tinggi = lebih berat (merah)</option>
+                <option value="good_high" @selected($tone === 'good_high')>Nilai tinggi = lebih positif (hijau)</option>
+            </select>
+            @error('meter_label')<p class="adm-muted" style="color:#b3261e">{{ $message }}</p>@enderror
+            <p class="adm-muted" style="margin:0">Kosongkan semua untuk menghapus. Penilaian ini disimpan di artikel, bukan dihitung ulang saat halaman dibuka.</p>
+
             @if ($article)
                 <label for="poll_question">Pertanyaan diskusi (opsional)</label>
                 <input class="clay-input" id="poll_question" name="poll_question" maxlength="160" value="{{ old('poll_question', $article->poll_question) }}" placeholder="Kosong = pertanyaan otomatis sesuai topik">

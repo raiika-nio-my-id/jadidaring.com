@@ -30,7 +30,7 @@ final class NewsArticleCreator
             'poll_question' => ['nullable', 'string', 'min:8', 'max:160'],
             'poll_options' => ['nullable', 'array', 'min:2', 'max:4', 'required_with:poll_question'],
             'poll_options.*' => ['required', 'string', 'min:1', 'max:40'],
-        ];
+        ] + ArticleMeter::rules(false);
     }
 
     /**
@@ -66,7 +66,7 @@ final class NewsArticleCreator
             'poll_question' => ! empty($data['poll_question']) && ! empty($data['poll_options']) ? trim($data['poll_question']) : null,
             'poll_options' => ! empty($data['poll_question']) && ! empty($data['poll_options']) ? ArticlePoll::cleanOptions($data['poll_options']) : null,
             'published_at' => $status === 'published' ? ($data['published_at'] ?? now()) : null,
-        ]);
+        ] + ArticleMeter::extract($data));
         NewsCache::bump();
 
         return $article;

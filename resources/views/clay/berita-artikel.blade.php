@@ -37,6 +37,10 @@
 
         <p class="news-lead" data-tts-item>{{ $article['summary'] }}</p>
 
+        @if (! empty($article['meter']))
+            @include('clay._news-meter', ['meter' => $article['meter']])
+        @endif
+
         <div class="news-body" data-tts-body>
             {!! $bodyHead !!}
             @if ($bodyTail !== '')

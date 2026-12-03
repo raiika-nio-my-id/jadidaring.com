@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\ArticleComment;
+use App\Services\ArticleMeter;
 use App\Services\ArticlePoll;
 use App\Services\NewsCache;
 use App\Services\NewsImage;
@@ -175,6 +176,7 @@ class NewsController extends Controller
                 'paragraphs' => self::paragraphs((string) $article->body),
                 'poll' => ArticlePoll::resolve($article->topic, $article->title, $article->poll_question, $article->poll_options),
                 'social' => ArticlePoll::socialPosts($article->id),
+                'meter' => ArticleMeter::present($article),
             ];
         });
 

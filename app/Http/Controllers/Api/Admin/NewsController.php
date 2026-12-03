@@ -7,6 +7,7 @@ use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\ArticlePollVote;
 use App\Models\NewsTopic;
+use App\Services\ArticleMeter;
 use App\Services\ArticlePoll;
 use App\Services\GameHub;
 use App\Services\NewsArticleCreator;
@@ -110,7 +111,7 @@ class NewsController extends Controller
             'poll_question' => ['sometimes', 'nullable', 'string', 'min:8', 'max:160'],
             'poll_options' => ['sometimes', 'nullable', 'array', 'min:2', 'max:4'],
             'poll_options.*' => ['required', 'string', 'min:1', 'max:40'],
-        ]);
+        ] + ArticleMeter::rules());
 
         if (array_key_exists('poll_question', $data) || array_key_exists('poll_options', $data)) {
             $q = trim((string) ($data['poll_question'] ?? ''));
@@ -134,6 +135,8 @@ class NewsController extends Controller
             $faq = array_map(fn (array $i): array => ['q' => trim($i['q']), 'a' => trim($i['a'])], (array) $data['faq']);
             $data['faq'] = $faq === [] ? null : array_values($faq);
         }
+
+        $data = array_merge($data, ArticleMeter::extract($data));
 
         $topic = NewsTopic::query()->findOrFail($model->topic);
 
@@ -366,6 +369,7 @@ class NewsController extends Controller
             'faq' => $article->faq,
             'poll' => ArticlePoll::resolve($article->topic, $article->title, $article->poll_question, $article->poll_options),
             'social_posts' => ArticlePoll::socialPosts($article->id),
+            'meter' => ArticleMeter::present($article),
             'image' => NewsImage::meta($article) + ['url' => NewsImage::absolute($article->id, 1200, ($article->image_updated_at ?? $article->updated_at)?->timestamp)],
         ];
     }

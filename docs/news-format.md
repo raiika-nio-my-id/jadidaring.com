@@ -48,3 +48,20 @@ If the download fails the article is still created and the response has `image_e
 
 `/berita/rss.xml` (RSS), `/news-sitemap.xml` (articles from the last 2 days) and `/sitemap.xml` (real `lastmod`
 per page) update by themselves. `/berita?q=` searches titles and summaries.
+
+## AI impact meter
+
+Each article can store one optional "meteran" chosen for that story (what is measured, the 0–100 value, and the scale labels). It is written at publish/edit time and rendered from stored fields — never computed by an LLM when a reader opens the page. Hidden when unset.
+
+`POST` and `PATCH /api/admin/news/articles` (and `PATCH /api/admin/news/articles/{id}`) accept:
+
+| Field | Type | Notes |
+|---|---|---|
+| `meter_label` | string, 4–80 | Question or name, e.g. "Seberapa parah musibahnya?" |
+| `meter_value` | integer 0–100 | Position on the scale |
+| `meter_min_label` | string, 1–24 | Left end, e.g. "Ringan" |
+| `meter_max_label` | string, 1–24 | Right end, e.g. "Sangat parah" |
+| `meter_reason` | string, 10–240 | One or two sentences, based only on the article and its sources. No invented statistics. |
+| `meter_tone` | `good_high` \| `bad_high` \| `neutral` | Optional. Color direction: high = green, high = red, or a neutral purple. Default `neutral` when omitted on a complete set. |
+
+Send all five required fields together to set or replace the meter. Send all of them as `null` (tone may also be null/omitted) to clear it. A partial set returns **422**. The article payload includes `meter` (`null` or `{label, value, min, max, reason, tone, band}`).
