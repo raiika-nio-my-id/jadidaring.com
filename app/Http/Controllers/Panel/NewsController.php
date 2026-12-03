@@ -11,6 +11,7 @@ use App\Models\NewsTopic;
 use App\Services\Admin\AdminAudit;
 use App\Services\Admin\AdminBackup;
 use App\Services\NewsArticleCreator;
+use App\Services\ArticlePoll;
 use App\Services\NewsCache;
 use App\Services\NewsImage;
 use Illuminate\Http\JsonResponse;
@@ -126,11 +127,42 @@ class NewsController extends Controller
             'image_source_url' => ['nullable', 'url:https', 'max:500'],
             'image_license' => ['nullable', 'string', 'max:100'],
             'is_must_know' => ['sometimes', 'boolean'],
+            'poll_question' => ['nullable', 'string', 'min:8', 'max:160'],
+            'poll_options_text' => ['nullable', 'string', 'max:400'],
+            'social_urls' => ['nullable', 'string', 'max:1500'],
         ]);
+
+        $socialRaw = $data['social_urls'] ?? null;
+        $hasPoll = $request->has('poll_question') || $request->has('poll_options_text');
+        $opts = ArticlePoll::cleanOptions(preg_split('/\R/', (string) ($data['poll_options_text'] ?? '')) ?: []);
+        $q = trim((string) ($data['poll_question'] ?? ''));
+        unset($data['poll_options_text'], $data['social_urls'], $data['poll_question']);
+
+        if ($hasPoll && ! ($q === '' && $opts === []) && ($q === '' || count($opts) < 2)) {
+            return back()->withInput()->withErrors(['poll_question' => 'Isi pertanyaan dan 2–4 pilihan (satu per baris), atau kosongkan keduanya untuk pertanyaan otomatis.']);
+        }
+
+        if ($hasPoll) {
+            $data['poll_question'] = $q === '' ? null : $q;
+            $data['poll_options'] = $q === '' ? null : $opts;
+        }
 
         $model->fill($data);
         $changed = array_keys($model->getDirty());
         $model->save();
+
+        if ($socialRaw !== null || $request->has('social_urls')) {
+            $bad = ArticlePoll::syncSocialPosts($model, preg_split('/\R/', (string) $socialRaw) ?: []);
+            $changed[] = 'social_posts';
+
+            if ($bad !== []) {
+                NewsCache::bump();
+                AdminAudit::log($request, 'news.update', 'article', $model->id, $model->title, ['fields' => $changed]);
+
+                return redirect()->route('panel.news.edit', $model->id)->with('toast_error', 'Disimpan, tapi URL ini dilewati (bukan link post x.com/…/status/…): '.implode(', ', $bad));
+            }
+        }
+
         NewsCache::bump();
         AdminAudit::log($request, 'news.update', 'article', $model->id, $model->title, ['fields' => $changed]);
 

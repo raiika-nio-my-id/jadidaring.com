@@ -27,6 +27,9 @@ final class NewsArticleCreator
             'published_at' => ['nullable', 'date'],
             'sources' => ['required', 'array', 'min:1', 'max:10'],
             'is_must_know' => ['sometimes', 'boolean'],
+            'poll_question' => ['nullable', 'string', 'min:8', 'max:160'],
+            'poll_options' => ['nullable', 'array', 'min:2', 'max:4', 'required_with:poll_question'],
+            'poll_options.*' => ['required', 'string', 'min:1', 'max:40'],
         ];
     }
 
@@ -60,6 +63,8 @@ final class NewsArticleCreator
             'sources' => $checked['sources'],
             'status' => $status,
             'is_must_know' => (bool) ($data['is_must_know'] ?? false),
+            'poll_question' => ! empty($data['poll_question']) && ! empty($data['poll_options']) ? trim($data['poll_question']) : null,
+            'poll_options' => ! empty($data['poll_question']) && ! empty($data['poll_options']) ? ArticlePoll::cleanOptions($data['poll_options']) : null,
             'published_at' => $status === 'published' ? ($data['published_at'] ?? now()) : null,
         ]);
         NewsCache::bump();

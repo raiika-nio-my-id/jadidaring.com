@@ -31,6 +31,9 @@ Route::delete('/news/articles/{article}', [NewsController::class, 'destroy'])->w
 Route::post('/news/articles/{article}/image', [NewsController::class, 'setImage'])->whereNumber('article')->middleware('throttle:30,1')->name('news.articles.image.set');
 Route::delete('/news/articles/{article}/image', [NewsController::class, 'clearImage'])->whereNumber('article')->name('news.articles.image.clear');
 
+Route::get('/news/articles/{article}/social-posts', [NewsController::class, 'socialPosts'])->whereNumber('article')->name('news.articles.social.index');
+Route::post('/news/articles/{article}/social-posts', [NewsController::class, 'setSocialPosts'])->whereNumber('article')->middleware('throttle:60,1')->name('news.articles.social.set');
+
 Route::get('/bedtime-stories', [ApiBedtimeStoryController::class, 'index'])->name('bedtime.stories.index');
 Route::post('/bedtime-stories', [ApiBedtimeStoryController::class, 'store'])->middleware('throttle:20,1')->name('bedtime.stories.store');
 Route::patch('/bedtime-stories/{bedtimeStory}', [ApiBedtimeStoryController::class, 'update'])->whereNumber('bedtimeStory')->name('bedtime.stories.update');

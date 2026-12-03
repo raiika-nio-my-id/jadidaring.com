@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\ArticleComment;
+use App\Services\ArticlePoll;
 use App\Services\NewsCache;
 use App\Services\NewsImage;
 use App\Services\TenantPath;
@@ -172,6 +173,8 @@ class NewsController extends Controller
                 'published_at' => $article->published_at?->toIso8601String(),
                 'updated_at' => $article->updated_at?->toIso8601String(),
                 'paragraphs' => self::paragraphs((string) $article->body),
+                'poll' => ArticlePoll::resolve($article->topic, $article->title, $article->poll_question, $article->poll_options),
+                'social' => ArticlePoll::socialPosts($article->id),
             ];
         });
 

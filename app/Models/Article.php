@@ -11,11 +11,11 @@ class Article extends Model
 {
     public const STATUSES = ['draft', 'published', 'hidden'];
 
-    protected $fillable = ['topic', 'slug', 'title', 'summary', 'body', 'image_url', 'image_path', 'image_alt', 'image_credit', 'image_source_url', 'image_license', 'image_updated_at', 'sources', 'status', 'published_at', 'is_must_know', 'meta_description', 'faq'];
+    protected $fillable = ['topic', 'slug', 'title', 'summary', 'body', 'image_url', 'image_path', 'image_alt', 'image_credit', 'image_source_url', 'image_license', 'image_updated_at', 'sources', 'status', 'published_at', 'is_must_know', 'meta_description', 'faq', 'poll_question', 'poll_options'];
 
     protected function casts(): array
     {
-        return ['sources' => 'array', 'faq' => 'array', 'published_at' => 'datetime', 'image_updated_at' => 'datetime', 'is_must_know' => 'boolean', 'push_notified_at' => 'datetime'];
+        return ['sources' => 'array', 'faq' => 'array', 'poll_options' => 'array', 'published_at' => 'datetime', 'image_updated_at' => 'datetime', 'is_must_know' => 'boolean', 'push_notified_at' => 'datetime'];
     }
 
     protected static function booted(): void

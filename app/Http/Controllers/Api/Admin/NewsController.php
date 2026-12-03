@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\NewsTopic;
+use App\Services\ArticlePoll;
 use App\Services\GameHub;
 use App\Services\NewsArticleCreator;
 use App\Services\NewsCache;
@@ -104,7 +105,25 @@ class NewsController extends Controller
             'faq' => ['sometimes', 'nullable', 'array', 'max:8'],
             'faq.*.q' => ['required', 'string', 'min:5', 'max:200'],
             'faq.*.a' => ['required', 'string', 'min:5', 'max:800'],
+            // Discussion question + 2-4 poll options (both null = generic per-topic fallback).
+            'poll_question' => ['sometimes', 'nullable', 'string', 'min:8', 'max:160'],
+            'poll_options' => ['sometimes', 'nullable', 'array', 'min:2', 'max:4'],
+            'poll_options.*' => ['required', 'string', 'min:1', 'max:40'],
         ]);
+
+        if (array_key_exists('poll_question', $data) || array_key_exists('poll_options', $data)) {
+            $q = trim((string) ($data['poll_question'] ?? ''));
+            $opts = ArticlePoll::cleanOptions($data['poll_options'] ?? null);
+
+            if ($q === '' && $opts === []) {
+                $data['poll_question'] = $data['poll_options'] = null; // back to the per-topic fallback
+            } elseif ($q === '' || count($opts) < 2) {
+                return response()->json(['message' => 'poll_question and poll_options (2-4) must be sent together; send both null to reset.'], 422);
+            } else {
+                $data['poll_question'] = $q;
+                $data['poll_options'] = $opts;
+            }
+        }
 
         if (array_key_exists('meta_description', $data)) {
             $data['meta_description'] = trim((string) $data['meta_description']) ?: null;
@@ -139,6 +158,37 @@ class NewsController extends Controller
         NewsCache::bump();
 
         return response()->json(['article' => $this->present($model->fresh())]);
+    }
+
+    /** GET /news/articles/{id}/social-posts */
+    public function socialPosts(int $article): JsonResponse
+    {
+        $model = Article::query()->find($article);
+
+        if (! $model instanceof Article) {
+            return response()->json(['message' => 'Article not found.'], 404);
+        }
+
+        return response()->json(['social_posts' => ArticlePoll::socialPosts($model->id)]);
+    }
+
+    /**
+     * POST /news/articles/{id}/social-posts {"urls": ["https://x.com/user/status/123", ...]}: REPLACES the article's
+     * "Kata netizen" posts (max 3, [] clears and hides the block). Only x.com/twitter.com status URLs; only the id and
+     * handle are stored, the page renders the official X embed. Invalid URLs are skipped and echoed in "skipped".
+     */
+    public function setSocialPosts(Request $request, int $article): JsonResponse
+    {
+        $model = Article::query()->find($article);
+
+        if (! $model instanceof Article) {
+            return response()->json(['message' => 'Article not found.'], 404);
+        }
+
+        $data = $request->validate(['urls' => ['present', 'array', 'max:10'], 'urls.*' => ['nullable', 'string', 'max:300']]);
+        $skipped = ArticlePoll::syncSocialPosts($model, array_values($data['urls']));
+
+        return response()->json(['social_posts' => ArticlePoll::socialPosts($model->id)] + ($skipped === [] ? [] : ['skipped' => $skipped]));
     }
 
     /** POST /news/articles/{id}/image: multipart `image` file or `image_url` (https), plus alt/credit/source_url/license. */
@@ -274,6 +324,8 @@ class NewsController extends Controller
             'sources' => $article->sources,
             'meta_description' => $article->meta_description,
             'faq' => $article->faq,
+            'poll' => ArticlePoll::resolve($article->topic, $article->title, $article->poll_question, $article->poll_options),
+            'social_posts' => ArticlePoll::socialPosts($article->id),
             'image' => NewsImage::meta($article) + ['url' => NewsImage::absolute($article->id, 1200, ($article->image_updated_at ?? $article->updated_at)?->timestamp)],
         ];
     }

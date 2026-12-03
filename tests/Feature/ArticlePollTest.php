@@ -1,0 +1,169 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Article;
+use App\Models\ArticlePollVote;
+use App\Models\ArticleSocialPost;
+use App\Services\ArticlePoll;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
+
+/** Discussion question + one-vote-per-device poll, and the "Kata netizen" X embed block (hidden when empty). */
+class ArticlePollTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SITE = 'http://jadidaring.test';
+
+    private const DEV = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Cache::flush();
+        config(['singlepage.members_only_games' => '', 'singlepage.git_games' => '']);
+    }
+
+    private function key(): array
+    {
+        return ['X-Admin-Api-Key' => 'testing-admin-api-secret'];
+    }
+
+    private function article(array $over = []): Article
+    {
+        return Article::query()->create($over + [
+            'topic' => 'ekonomi', 'slug' => 'harga-beras-uji', 'title' => 'Harga beras naik di sejumlah daerah minggu ini',
+            'summary' => 'Ringkasan artikel ekonomi yang cukup panjang untuk uji poll diskusi.',
+            'body' => "Paragraf pertama yang cukup panjang untuk dibaca.\n\nParagraf kedua.",
+            'sources' => [['url' => 'https://contoh.example/a', 'title' => 'A', 'domain' => 'contoh.example'], ['url' => 'https://lain.example/b', 'title' => 'B', 'domain' => 'lain.example']],
+            'status' => 'published', 'published_at' => now()->subHour(),
+        ]);
+    }
+
+    public function test_article_page_has_fallback_question_and_hides_netizen_block_when_empty(): void
+    {
+        $a = $this->article();
+        $html = $this->get(self::SITE.$a->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('Kamu setuju harga segini?', $html);
+        $this->assertStringContainsString('data-poll', $html);
+        $this->assertStringContainsString('Tulis komentar', $html);
+        $this->assertStringContainsString('data-opt="2"', $html);
+        $this->assertStringNotContainsString('Kata netizen', $html);
+        $this->assertStringNotContainsString('platform.twitter.com', $html);
+    }
+
+    public function test_topic_fallback_without_price_keyword(): void
+    {
+        $a = $this->article(['topic' => 'musibah', 'slug' => 'banjir-uji', 'title' => 'Banjir besar merendam ratusan rumah di kota']);
+        $this->get(self::SITE.$a->url())->assertSee('Apa yang kamu rasakan membaca ini?');
+    }
+
+    public function test_custom_question_wins(): void
+    {
+        $a = $this->article(['poll_question' => 'Apakah kamu mau coba sendiri?', 'poll_options' => ['Mau', 'Nanti dulu']]);
+        $html = $this->get(self::SITE.$a->url())->getContent();
+        $this->assertStringContainsString('Apakah kamu mau coba sendiri?', $html);
+        $this->assertStringNotContainsString('data-opt="2"', $html);
+    }
+
+    public function test_vote_is_deduped_per_device_and_counts_are_returned(): void
+    {
+        $a = $this->article();
+        $url = self::SITE.'/api/poll/'.$a->id;
+
+        $this->postJson($url.'/vote', ['option' => 1, 'v' => self::DEV])->assertOk()->assertJson(['mine' => 1, 'total' => 1, 'counts' => [0, 1, 0]]);
+        // same device again, different option: the first vote stands
+        $this->postJson($url.'/vote', ['option' => 0, 'v' => self::DEV])->assertOk()->assertJson(['mine' => 1, 'total' => 1]);
+        $this->assertSame(1, ArticlePollVote::query()->count());
+
+        $this->postJson($url.'/vote', ['option' => 0, 'v' => 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'])->assertOk()->assertJson(['total' => 2, 'counts' => [1, 1, 0]]);
+
+        $this->getJson($url.'?v='.self::DEV)->assertOk()->assertJson(['mine' => 1, 'total' => 2])->assertHeader('Cache-Control', 'no-store, private');
+        $this->getJson($url)->assertOk()->assertJson(['mine' => null, 'total' => 2]);
+        // raw device id is never stored
+        $this->assertSame(0, ArticlePollVote::query()->where('voter_hash', self::DEV)->count());
+    }
+
+    public function test_vote_validation_and_hidden_articles(): void
+    {
+        $a = $this->article();
+        $this->postJson(self::SITE.'/api/poll/'.$a->id.'/vote', ['option' => 5, 'v' => self::DEV])->assertStatus(422);
+        $this->postJson(self::SITE.'/api/poll/'.$a->id.'/vote', ['option' => 1, 'v' => 'not hex'])->assertStatus(422);
+        $h = $this->article(['slug' => 'draf-uji', 'status' => 'draft']);
+        $this->postJson(self::SITE.'/api/poll/'.$h->id.'/vote', ['option' => 1, 'v' => self::DEV])->assertNotFound();
+        $this->getJson(self::SITE.'/api/poll/'.$h->id)->assertNotFound();
+    }
+
+    public function test_ip_cap_per_article(): void
+    {
+        $a = $this->article();
+        $ip = ArticlePoll::ipHash('127.0.0.1');
+
+        for ($i = 0; $i < 30; $i++) {
+            ArticlePollVote::query()->create(['article_id' => $a->id, 'option' => 0, 'voter_hash' => hash('sha256', 'x'.$i), 'ip_hash' => $ip]);
+        }
+
+        $this->postJson(self::SITE.'/api/poll/'.$a->id.'/vote', ['option' => 1, 'v' => self::DEV])->assertStatus(429);
+    }
+
+    public function test_admin_api_sets_poll_fields_and_reset(): void
+    {
+        $a = $this->article();
+        $api = self::SITE.'/api/admin/news/articles/'.$a->id;
+
+        $this->patchJson($api, ['poll_question' => 'Apakah harga ini wajar?', 'poll_options' => ['Wajar', 'Mahal']], $this->key())
+            ->assertOk()->assertJsonPath('article.poll.q', 'Apakah harga ini wajar?')->assertJsonPath('article.poll.custom', true);
+        $this->patchJson($api, ['poll_question' => 'Hanya pertanyaan tanpa pilihan'], $this->key())->assertStatus(422);
+        $this->patchJson($api, ['poll_question' => null, 'poll_options' => null], $this->key())->assertOk()->assertJsonPath('article.poll.custom', false);
+        $this->patchJson($api, ['poll_question' => 'Apakah harga ini wajar?', 'poll_options' => ['A']], $this->key())->assertStatus(422);
+    }
+
+    public function test_social_posts_api_sets_renders_lazy_embed_and_clears(): void
+    {
+        $a = $this->article();
+        $api = self::SITE.'/api/admin/news/articles/'.$a->id.'/social-posts';
+
+        $this->postJson($api, ['urls' => []])->assertStatus(401);
+        $this->postJson($api, ['urls' => ['https://x.com/budi_santoso/status/1234567890123', 'https://twitter.com/ani/status/9999999999?s=20', 'https://evil.example/ani/status/123456', 'https://x.com/budi_santoso/status/1234567890123']], $this->key())
+            ->assertOk()->assertJsonCount(2, 'social_posts')->assertJsonPath('skipped.0', 'https://evil.example/ani/status/123456')
+            ->assertJsonPath('social_posts.1.url', 'https://x.com/ani/status/9999999999');
+
+        $html = $this->get(self::SITE.$a->url())->getContent();
+        $this->assertStringContainsString('Kata netizen', $html);
+        $this->assertStringContainsString('Dari X · bukan komentar pembaca Jadidaring', $html);
+        $this->assertSame(2, substr_count($html, 'class="twitter-tweet"'));
+        $this->assertStringContainsString('https://twitter.com/budi_santoso/status/1234567890123', $html);
+        // widgets.js is injected by js/news-poll.js on scroll, never in the HTML
+        $this->assertStringNotContainsString('platform.twitter.com', $html);
+
+        $this->getJson($api, $this->key())->assertOk()->assertJsonCount(2, 'social_posts');
+
+        $this->postJson($api, ['urls' => []], $this->key())->assertOk()->assertJsonCount(0, 'social_posts');
+        $this->assertSame(0, ArticleSocialPost::query()->count());
+        $this->assertStringNotContainsString('Kata netizen', $this->get(self::SITE.$a->url())->getContent());
+    }
+
+    public function test_social_posts_max_three(): void
+    {
+        $a = $this->article();
+        $urls = array_map(fn ($i) => 'https://x.com/u/status/10000000'.$i, range(1, 5));
+        $this->postJson(self::SITE.'/api/admin/news/articles/'.$a->id.'/social-posts', ['urls' => $urls], $this->key())->assertOk()->assertJsonCount(3, 'social_posts');
+    }
+
+    public function test_panel_editor_saves_poll_and_posts(): void
+    {
+        $admin = \App\Models\User::factory()->admin()->create();
+        $a = $this->article();
+        $this->actingAs($admin)->put(self::SITE.'/admin/berita/'.$a->id, [
+            'title' => $a->title, 'summary' => $a->summary, 'body' => str_repeat('Isi artikel. ', 30), 'topic' => 'ekonomi',
+            'poll_question' => 'Setujukah kamu dengan ini?', 'poll_options_text' => "Ya\nTidak",
+            'social_urls' => "https://x.com/foo/status/123456789\nngawur",
+        ])->assertRedirect();
+        $a->refresh();
+        $this->assertSame(['Ya', 'Tidak'], $a->poll_options);
+        $this->assertSame(1, ArticleSocialPost::query()->count());
+    }
+}

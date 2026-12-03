@@ -70,6 +70,44 @@
             </ul>
         </section>
 
+        <section class="clay-card clay-card--peach news-poll" id="diskusi" data-poll data-url="/api/poll/{{ $article['id'] }}" data-n="{{ count($article['poll']['options']) }}" aria-labelledby="poll-q">
+            <p class="news-poll__eyebrow">Diskusi</p>
+            <h2 id="poll-q" class="news-poll__q">{{ $article['poll']['q'] }}</h2>
+            <div class="news-poll__opts" role="group" aria-labelledby="poll-q">
+                @foreach ($article['poll']['options'] as $i => $opt)
+                    <button type="button" class="news-poll__opt" data-opt="{{ $i }}" aria-pressed="false">
+                        <span class="news-poll__bar" aria-hidden="true"></span>
+                        <span class="news-poll__label">{{ $opt }}</span>
+                        <span class="news-poll__pct" aria-hidden="true"></span>
+                    </button>
+                @endforeach
+            </div>
+            <p class="news-poll__note" role="status" aria-live="polite">Pilih satu jawaban, hasilnya langsung terlihat.</p>
+            <div class="news-poll__cta">
+                <span>Punya pendapat sendiri?</span>
+                <button type="button" class="clay-btn clay-btn--primary news-poll__write" data-poll-write>Tulis komentar</button>
+            </div>
+        </section>
+
+        @if (! empty($article['social']))
+        <section class="clay-card clay-card--sky news-netizen" id="kata-netizen" data-netizen aria-labelledby="netizen-h">
+            <h2 id="netizen-h">Kata netizen</h2>
+            <p class="news-netizen__label">Dari X · bukan komentar pembaca Jadidaring</p>
+            <div class="news-netizen__list">
+                @foreach ($article['social'] as $p)
+                    <div class="news-netizen__item">
+                        <blockquote class="twitter-tweet" data-dnt="true" data-lang="id" data-conversation="none"><a href="https://twitter.com/{{ $p['handle'] }}/status/{{ $p['id'] }}" rel="nofollow noopener noreferrer" target="_blank">Lihat post &#64;{{ $p['handle'] }} di X</a></blockquote>
+                    </div>
+                @endforeach
+            </div>
+            <p class="news-netizen__links">
+                @foreach ($article['social'] as $p)
+                    <a href="{{ 'https://x.com/'.$p['handle'].'/status/'.$p['id'] }}" rel="nofollow noopener noreferrer" target="_blank">Post asli {{ $loop->iteration }} ↗</a>
+                @endforeach
+            </p>
+        </section>
+        @endif
+
         <section class="clay-card clay-card--lavender news-comments" id="komentar"
             data-url="/berita/{{ $article['topic'] }}/{{ $article['slug'] }}/komentar"
             data-auth="{{ auth()->check() ? '1' : '0' }}"@can('access-admin-panel') data-mod-base="/admin/berita/komentar/"@endcan>
@@ -88,5 +126,6 @@
         </section>
     </article>
     <script src="{{ \App\Support\AssetUrl::to('js/news-comments.js') }}" defer></script>
+    <script src="{{ \App\Support\AssetUrl::to('js/news-poll.js') }}" defer></script>
     <script src="{{ \App\Support\AssetUrl::to('js/news-nav.js') }}" defer></script>
 @endsection

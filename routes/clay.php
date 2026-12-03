@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArticlePollController;
 use App\Http\Controllers\BedtimeStoryController;
 use App\Http\Controllers\ClayController;
 use App\Http\Controllers\CommunityController;
@@ -177,3 +178,9 @@ Route::get('/sw.js', function () {
         'Service-Worker-Allowed' => '/',
     ]);
 })->withoutMiddleware($guestCache)->name('pwa.sw'); // stateless: never starts a session
+
+// Article reaction poll: anonymous, device-id based (see ArticlePollController), no session/CSRF cookies.
+Route::prefix('/api/poll')->withoutMiddleware($guestCache)->middleware(OptionalSession::class)->group(function (): void {
+    Route::get('/{article}', [ArticlePollController::class, 'show'])->whereNumber('article')->middleware('throttle:90,1')->name('poll.show');
+    Route::post('/{article}/vote', [ArticlePollController::class, 'vote'])->whereNumber('article')->middleware('throttle:20,1')->name('poll.vote');
+});
