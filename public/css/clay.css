@@ -759,7 +759,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .news-article { max-width: 760px; margin-inline: auto; }
 .news-hero { width: 100%; border-radius: var(--radius-md); box-shadow: var(--clay-out); margin: 12px 0; }
 .news-lead { font-size: 1.15rem; font-weight: 700; }
-.news-body, .news-sources, .news-comments { padding: 20px; margin: 18px 0; }
+.news-body, .news-sources, .news-poll-card, .news-comments { padding: 20px; margin: 18px 0; }
 
 .news-sources ul { padding-left: 1.2rem; }
 .news-comment { padding: 10px 0; border-bottom: 1px solid rgba(120, 100, 170, .2); }
@@ -797,8 +797,10 @@ html { -webkit-tap-highlight-color: transparent; }
 .news-body p { margin: 0 0 1.4em; line-height: 1.8; max-width: 68ch; overflow-wrap: anywhere; }
 .news-body p:last-child { margin-bottom: 0; }
 .news-body .news-subhead { margin: 2em 0 .7em; font-size: 1.3rem; line-height: 1.35; }
-.news-sources, .news-comments { margin: 32px 0; padding: 24px; }
-.news-sources h2, .news-comments h2 { margin: 0 0 14px; }
+.news-sources, .news-poll-card, .news-comments { margin: 32px 0; padding: 24px; }
+.news-sources h2, .news-poll-card h2, .news-comments h2 { margin: 0 0 14px; }
+.news-poll-card { margin-bottom: 16px; }
+.news-poll-card + .news-comments { margin-top: 16px; }
 .news-sources li { margin-bottom: .7em; line-height: 1.6; }
 @media (min-width: 720px) { .news-body { font-size: 1.125rem; padding: 32px 36px; } }
 
@@ -1532,21 +1534,13 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .jd-ad__unit { min-height: 100px; }
 .jd-ad:has(.jd-ad__unit[data-ad-status="unfilled"]), .jd-ad__unit[data-ad-status="unfilled"] { display: none !important; }
 
-/* Discussion (poll + optional Kata netizen) lives inside the Komentar lavender card, same chrome as Sumber/Komentar. */
-#diskusi, #komentar, #tulis-komentar, .news-comments__sub { scroll-margin-top: 96px; }
-.news-comments h2, .news-sources h2, .news-faq h2 {
+/* Diskusi (poll) and Komentar are sibling lavender cards, same chrome as Sumber/FAQ, with a clear gap between them. */
+#diskusi, #komentar, #tulis-komentar { scroll-margin-top: 96px; }
+.news-poll-card h2, .news-comments h2, .news-sources h2, .news-faq h2 {
   font-family: var(--font-display);
   font-weight: 800;
 }
-.news-comments h3, .news-comments__sub {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.1rem;
-  line-height: 1.3;
-  color: inherit;
-}
-.news-poll { margin: 0 0 12px; padding: 0; }
+.news-poll { margin: 0; padding: 0; }
 .news-poll__q {
   margin: 0 0 14px;
   font-family: var(--font-display);
@@ -1680,4 +1674,4 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   box-shadow: var(--clay-pressed);
 }
 
-.news-comments__sub { margin: 22px 0 12px; padding-top: 18px; border-top: 1px solid rgba(120, 100, 170, .22); }
+

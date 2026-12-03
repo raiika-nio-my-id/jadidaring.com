@@ -59,6 +59,17 @@ class ArticlePollTest extends TestCase
         $this->assertStringContainsString('id="tulis-komentar"', $html);
         $this->assertLessThan(strpos($html, 'news-comments__list'), strpos($html, 'id="tulis-komentar"'));
         $this->assertStringNotContainsString('class="news-comment news-comment--sourced"', $html);
+        $pollCard = 'class="clay-card clay-card--lavender news-poll-card"';
+        $commentCard = 'class="clay-card clay-card--lavender news-comments" id="komentar"';
+        $this->assertNotFalse(strpos($html, $pollCard));
+        $this->assertNotFalse(strpos($html, $commentCard));
+        $this->assertLessThan(strpos($html, $commentCard), strpos($html, $pollCard));
+        $commentStart = strpos($html, $commentCard);
+        $commentHtml = substr($html, $commentStart, strpos($html, '</section>', $commentStart) - $commentStart);
+        $this->assertStringNotContainsString('data-poll', $commentHtml);
+        $this->assertStringNotContainsString('news-poll__opt', $commentHtml);
+        $this->assertStringContainsString('>Komentar</h2>', $commentHtml);
+        $this->assertStringNotContainsString('news-comments__sub', $commentHtml);
     }
 
     public function test_topic_fallback_without_price_keyword(): void

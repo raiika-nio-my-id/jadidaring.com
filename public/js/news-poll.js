@@ -1,5 +1,5 @@
 (function () {
-    /* Reaction poll: one vote per device, can be moved to another option. "Tulis komentar" focuses the box in the same card. */
+    /* Reaction poll: one vote per device, can be moved to another option. "Tulis komentar" scrolls to the composer in the Komentar card. */
     var box = document.querySelector('[data-poll]');
     if (!box) { return; }
     var VID = 'jd:vid';

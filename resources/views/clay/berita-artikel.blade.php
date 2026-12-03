@@ -70,12 +70,9 @@
             </ul>
         </section>
 
-        <section class="clay-card clay-card--lavender news-comments" id="komentar"
-            data-url="/berita/{{ $article['topic'] }}/{{ $article['slug'] }}/komentar"
-            data-auth="{{ auth()->check() ? '1' : '0' }}"@can('access-admin-panel') data-mod-base="/admin/berita/komentar/"@endcan>
-            <h2>Diskusi</h2>
-
-            <div class="news-poll" id="diskusi" data-poll data-url="/api/poll/{{ $article['id'] }}" data-n="{{ count($article['poll']['options']) }}">
+        <section class="clay-card clay-card--lavender news-poll-card" id="diskusi" aria-labelledby="diskusi-h">
+            <h2 id="diskusi-h">Diskusi</h2>
+            <div class="news-poll" data-poll data-url="/api/poll/{{ $article['id'] }}" data-n="{{ count($article['poll']['options']) }}">
                 <p class="news-poll__q" id="poll-q">{{ $article['poll']['q'] }}</p>
                 <div class="news-poll__opts" role="group" aria-labelledby="poll-q">
                     @foreach ($article['poll']['options'] as $i => $opt)
@@ -89,8 +86,12 @@
                 <p class="news-poll__note" role="status" aria-live="polite">Pilih satu jawaban, hasilnya langsung terlihat.</p>
                 <p class="news-poll__cta">Punya pendapat sendiri? <button type="button" class="news-poll__write" data-poll-write>Tulis komentar</button></p>
             </div>
+        </section>
 
-            <h3 class="news-comments__sub">Komentar</h3>
+        <section class="clay-card clay-card--lavender news-comments" id="komentar"
+            data-url="/berita/{{ $article['topic'] }}/{{ $article['slug'] }}/komentar"
+            data-auth="{{ auth()->check() ? '1' : '0' }}"@can('access-admin-panel') data-mod-base="/admin/berita/komentar/"@endcan>
+            <h2>Komentar</h2>
             @auth
                 <form class="clay-form news-comments__form" id="tulis-komentar">
                     <label class="sr-only" for="c-body">Tulis komentar</label>
