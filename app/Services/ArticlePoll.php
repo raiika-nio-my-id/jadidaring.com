@@ -105,36 +105,103 @@ final class ArticlePoll
         return ['handle' => $m[1], 'id' => $m[2]];
     }
 
+    public static function cleanExcerpt(string $text): string
+    {
+        $t = trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $t = preg_replace('#https://t\.co/\S+#i', '', $t) ?? $t;
+        $t = preg_replace('/^(?:@[A-Za-z0-9_]+\s+)+/', '', $t) ?? $t; // reply mentions, not part of the comment
+        $t = trim(preg_replace("/[ \t]+/u", ' ', $t) ?? $t);
+        $t = trim(preg_replace("/\n{3,}/", "\n\n", $t) ?? $t);
+
+        return $t === '' ? '' : Str::limit($t, 400, '…');
+    }
+
+    public static function initials(?string $name, string $handle): string
+    {
+        $name = trim((string) $name);
+        $letters = '';
+
+        if ($name !== '') {
+            foreach (preg_split('/\s+/', $name) ?: [] as $part) {
+                if ($part !== '') {
+                    $letters .= mb_strtoupper(mb_substr($part, 0, 1));
+                }
+
+                if (mb_strlen($letters) >= 2) {
+                    break;
+                }
+            }
+        }
+
+        return $letters !== '' ? $letters : mb_strtoupper(mb_substr($handle, 0, 1));
+    }
+
     /**
      * Replace an article's X posts (max 3, order kept, duplicates dropped). Returns the invalid URLs it skipped.
+     * Each item is a URL string or {url, name?, text?, posted_at?}. Name/text already stored for the same tweet
+     * are kept when a later save only sends the URL (the /admin form pastes URLs only).
      *
-     * @param  list<string>  $urls
+     * @param  list<string|array<string, mixed>>  $items
      * @return list<string>
      */
-    public static function syncSocialPosts(Article $article, array $urls): array
+    public static function syncSocialPosts(Article $article, array $items): array
     {
+        $existing = ArticleSocialPost::query()->where('article_id', $article->id)->get()->keyBy('tweet_id');
         $good = [];
         $bad = [];
 
-        foreach ($urls as $u) {
-            $p = self::parseTweetUrl((string) $u);
+        foreach ($items as $item) {
+            $row = is_array($item) ? $item : ['url' => $item];
+            $url = (string) ($row['url'] ?? $row['href'] ?? '');
+            $p = self::parseTweetUrl($url);
 
             if ($p === null) {
-                if (trim((string) $u) !== '') {
-                    $bad[] = (string) $u;
+                if (trim($url) !== '') {
+                    $bad[] = $url;
                 }
 
                 continue;
             }
 
-            $good[$p['id']] = $p;
+            $name = trim(strip_tags((string) ($row['name'] ?? '')));
+            $text = self::cleanExcerpt((string) ($row['text'] ?? $row['excerpt'] ?? ''));
+            $at = $row['posted_at'] ?? null;
+
+            if ($name === '' && $text === '' && $existing->has($p['id'])) {
+                $old = $existing->get($p['id']);
+                $name = (string) ($old->display_name ?? '');
+                $text = (string) ($old->excerpt ?? '');
+                $at = $old->posted_at?->toIso8601String();
+            }
+
+            try {
+                $posted = $at ? \Illuminate\Support\Carbon::parse($at) : null;
+            } catch (\Throwable) {
+                $posted = null;
+            }
+
+            $good[$p['id']] = [
+                'handle' => $p['handle'],
+                'id' => $p['id'],
+                'name' => $name === '' ? null : Str::limit($name, 80, ''),
+                'excerpt' => $text === '' ? null : $text,
+                'posted_at' => $posted,
+            ];
         }
 
         $good = array_slice(array_values($good), 0, 3);
         ArticleSocialPost::query()->where('article_id', $article->id)->delete();
 
         foreach ($good as $i => $p) {
-            ArticleSocialPost::query()->create(['article_id' => $article->id, 'tweet_id' => $p['id'], 'handle' => $p['handle'], 'position' => $i]);
+            ArticleSocialPost::query()->create([
+                'article_id' => $article->id,
+                'tweet_id' => $p['id'],
+                'handle' => $p['handle'],
+                'display_name' => $p['name'],
+                'excerpt' => $p['excerpt'],
+                'posted_at' => $p['posted_at'],
+                'position' => $i,
+            ]);
         }
 
         NewsCache::bump();
@@ -142,10 +209,24 @@ final class ArticlePoll
         return $bad;
     }
 
-    /** @return list<array{id: string, handle: string, url: string}> */
+    /**
+     * @return list<array{id: string, handle: string, url: string, name: string, excerpt: ?string, posted: ?string, initials: string}>
+     */
     public static function socialPosts(int $articleId): array
     {
         return ArticleSocialPost::query()->where('article_id', $articleId)->orderBy('position')->get()
-            ->map(fn (ArticleSocialPost $p): array => ['id' => $p->tweet_id, 'handle' => $p->handle, 'url' => $p->url()])->all();
+            ->map(function (ArticleSocialPost $p): array {
+                $name = trim((string) $p->display_name) !== '' ? (string) $p->display_name : $p->handle;
+
+                return [
+                    'id' => $p->tweet_id,
+                    'handle' => $p->handle,
+                    'url' => $p->url(),
+                    'name' => $name,
+                    'excerpt' => $p->excerpt ?: null,
+                    'posted' => $p->posted_at?->timezone('Asia/Makassar')->locale('id')->translatedFormat('j M Y'),
+                    'initials' => self::initials($p->display_name, $p->handle),
+                ];
+            })->all();
     }
 }

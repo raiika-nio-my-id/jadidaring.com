@@ -44,5 +44,5 @@
                 @error('poll_question')<p class="adm-muted" style="color:#b3261e">{{ $message }}</p>@enderror
                 <label for="social_urls">Kata netizen: link post X (maks. 3, satu per baris)</label>
                 <textarea class="clay-input" id="social_urls" name="social_urls" rows="3" maxlength="1500" placeholder="https://x.com/akun/status/123…">{{ old('social_urls', collect(\App\Services\ArticlePoll::socialPosts($article->id))->pluck('url')->implode("\n")) }}</textarea>
-                <p class="adm-muted" style="margin:0">Hanya post publik yang relevan; tampil sebagai embed resmi X. Kosong = blok disembunyikan.</p>
+                <p class="adm-muted" style="margin:0">Hanya post publik dari akun perorangan (bukan media/akun resmi). Teks kutipan dilengkapi lewat API. Kosong = bagian disembunyikan.</p>
             @endif

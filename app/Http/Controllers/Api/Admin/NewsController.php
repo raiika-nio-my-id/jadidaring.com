@@ -196,9 +196,10 @@ class NewsController extends Controller
     }
 
     /**
-     * POST /news/articles/{id}/social-posts {"urls": ["https://x.com/user/status/123", ...]}: REPLACES the article's
-     * "Kata netizen" posts (max 3, [] clears and hides the block). Only x.com/twitter.com status URLs; only the id and
-     * handle are stored, the page renders the official X embed. Invalid URLs are skipped and echoed in "skipped".
+     * POST /news/articles/{id}/social-posts: REPLACES the article's "Kata netizen" posts (max 3, [] clears and hides the
+     * block). Prefer {"posts":[{"url":"https://x.com/user/status/123","name":"…","text":"…","posted_at":"ISO8601"}]};
+     * {"urls":[…]} still works (handle + id only). Only x.com/twitter.com status URLs. Invalid ones go in "skipped".
+     * The page renders a native card (excerpt + attribution + link), never an official X embed or widgets.js.
      */
     public function setSocialPosts(Request $request, int $article): JsonResponse
     {
@@ -208,8 +209,22 @@ class NewsController extends Controller
             return response()->json(['message' => 'Article not found.'], 404);
         }
 
-        $data = $request->validate(['urls' => ['present', 'array', 'max:10'], 'urls.*' => ['nullable', 'string', 'max:300']]);
-        $skipped = ArticlePoll::syncSocialPosts($model, array_values($data['urls']));
+        $data = $request->validate([
+            'urls' => ['sometimes', 'array', 'max:10'],
+            'urls.*' => ['nullable', 'string', 'max:300'],
+            // Optional richer payload: name, text excerpt and time are stored at curation and rendered as a native card.
+            'posts' => ['sometimes', 'array', 'max:10'],
+            'posts.*.url' => ['required', 'string', 'max:300'],
+            'posts.*.name' => ['nullable', 'string', 'max:80'],
+            'posts.*.text' => ['nullable', 'string', 'max:2000'],
+            'posts.*.posted_at' => ['nullable', 'date'],
+        ]);
+
+        if (! array_key_exists('urls', $data) && ! array_key_exists('posts', $data)) {
+            return response()->json(['message' => 'Send "posts" or "urls".'], 422);
+        }
+
+        $skipped = ArticlePoll::syncSocialPosts($model, array_values($data['posts'] ?? $data['urls']));
 
         return response()->json(['social_posts' => ArticlePoll::socialPosts($model->id)] + ($skipped === [] ? [] : ['skipped' => $skipped]));
     }

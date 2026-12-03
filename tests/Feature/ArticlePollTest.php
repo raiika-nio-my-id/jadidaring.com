@@ -121,7 +121,7 @@ class ArticlePollTest extends TestCase
         $this->patchJson($api, ['poll_question' => 'Apakah harga ini wajar?', 'poll_options' => ['A']], $this->key())->assertStatus(422);
     }
 
-    public function test_social_posts_api_sets_renders_lazy_embed_and_clears(): void
+    public function test_social_posts_api_sets_renders_native_cards_and_clears(): void
     {
         $a = $this->article();
         $api = self::SITE.'/api/admin/news/articles/'.$a->id.'/social-posts';
@@ -134,16 +134,47 @@ class ArticlePollTest extends TestCase
         $html = $this->get(self::SITE.$a->url())->getContent();
         $this->assertStringContainsString('Kata netizen', $html);
         $this->assertStringContainsString('Dari X · bukan komentar pembaca Jadidaring', $html);
-        $this->assertSame(2, substr_count($html, 'class="twitter-tweet"'));
-        $this->assertStringContainsString('https://twitter.com/budi_santoso/status/1234567890123', $html);
-        // widgets.js is injected by js/news-poll.js on scroll, never in the HTML
+        $this->assertStringContainsString('Lihat di X', $html);
+        $this->assertStringContainsString('https://x.com/budi_santoso/status/1234567890123', $html);
+        $this->assertStringContainsString('class="news-netizen__post"', $html);
+        $this->assertStringContainsString('>B</span>', $html);
+        $this->assertStringNotContainsString('twitter-tweet', $html);
         $this->assertStringNotContainsString('platform.twitter.com', $html);
+        $this->assertStringNotContainsString('widgets.js', $html);
 
         $this->getJson($api, $this->key())->assertOk()->assertJsonCount(2, 'social_posts');
 
         $this->postJson($api, ['urls' => []], $this->key())->assertOk()->assertJsonCount(0, 'social_posts');
         $this->assertSame(0, ArticleSocialPost::query()->count());
         $this->assertStringNotContainsString('Kata netizen', $this->get(self::SITE.$a->url())->getContent());
+    }
+
+    public function test_social_posts_payload_stores_excerpt_and_panel_keeps_it(): void
+    {
+        $a = $this->article();
+        $api = self::SITE.'/api/admin/news/articles/'.$a->id.'/social-posts';
+
+        $this->postJson($api, ['posts' => [[
+            'url' => 'https://x.com/sari_w/status/11111111111',
+            'name' => 'Sari Wibowo',
+            'text' => "Tarifnya naik tapi golongan gratis nambah. Menurutku masih oke.\nhttps://t.co/abcdefg",
+            'posted_at' => '2026-12-03T07:04:53Z',
+        ]]], $this->key())->assertOk()
+            ->assertJsonPath('social_posts.0.name', 'Sari Wibowo')
+            ->assertJsonPath('social_posts.0.initials', 'SW')
+            ->assertJsonPath('social_posts.0.handle', 'sari_w');
+
+        $html = $this->get(self::SITE.$a->url())->getContent();
+        $this->assertStringContainsString('Sari Wibowo', $html);
+        $this->assertStringContainsString('Tarifnya naik tapi golongan gratis nambah. Menurutku masih oke.', $html);
+        $this->assertStringNotContainsString('t.co/abcdefg', $html);
+        $this->assertStringContainsString('3 Des 2026', $html);
+        $this->assertStringContainsString('>SW</span>', $html);
+
+        // The /admin form only pastes URLs: the stored excerpt must survive a URL-only rewrite of the same post.
+        $this->postJson($api, ['urls' => ['https://x.com/sari_w/status/11111111111']], $this->key())
+            ->assertOk()->assertJsonPath('social_posts.0.name', 'Sari Wibowo')
+            ->assertJsonPath('social_posts.0.excerpt', 'Tarifnya naik tapi golongan gratis nambah. Menurutku masih oke.');
     }
 
     public function test_admin_can_remove_one_device_vote_or_reset_all(): void
