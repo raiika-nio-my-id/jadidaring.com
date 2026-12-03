@@ -70,6 +70,7 @@
             </ul>
         </section>
 
+        @if (\App\Services\ArticlePoll::enabled())
         <section class="clay-card clay-card--lavender news-poll-card" id="diskusi" aria-labelledby="diskusi-h">
             <h2 id="diskusi-h">Diskusi</h2>
             <div class="news-poll" data-poll data-url="/api/poll/{{ $article['id'] }}" data-n="{{ count($article['poll']['options']) }}">
@@ -87,6 +88,7 @@
                 <p class="news-poll__cta">Punya pendapat sendiri? <button type="button" class="news-poll__write" data-poll-write>Tulis komentar</button></p>
             </div>
         </section>
+        @endif
 
         <section class="clay-card clay-card--lavender news-comments" id="komentar"
             data-url="/berita/{{ $article['topic'] }}/{{ $article['slug'] }}/komentar"
@@ -114,6 +116,8 @@
         </section>
     </article>
     <script src="{{ \App\Support\AssetUrl::to('js/news-comments.js') }}" defer></script>
+    @if (\App\Services\ArticlePoll::enabled())
     <script src="{{ \App\Support\AssetUrl::to('js/news-poll.js') }}" defer></script>
+    @endif
     <script src="{{ \App\Support\AssetUrl::to('js/news-nav.js') }}" defer></script>
 @endsection

@@ -5,7 +5,10 @@ namespace App\Services;
 use App\Models\Article;
 use App\Models\ArticlePollVote;
 use App\Models\ArticleSocialPost;
+use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Discussion question + 2-4 answer options per article. An article's own poll_question/poll_options win;
@@ -29,6 +32,28 @@ final class ArticlePoll
     private const GENERIC = ['Kamu setuju dengan berita ini?', ['Setuju', 'Tidak setuju', 'Belum tahu']];
 
     private const PRICE = ['Kamu setuju harga segini?', ['Wajar', 'Terlalu mahal', 'Belum tahu']];
+
+
+    public const SETTING = 'poll_enabled';
+
+    private const SETTING_CACHE = 'setting:poll_enabled';
+
+    /** Admin toggle "Tampilkan polling pembaca" (default off). Vote data and editor fields stay either way. */
+    public static function enabled(): bool
+    {
+        try {
+            return Cache::rememberForever(self::SETTING_CACHE, fn (): string => Setting::getValue(self::SETTING, '0') ?? '0') === '1';
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    public static function setEnabled(bool $on): void
+    {
+        Setting::query()->updateOrCreate(['key' => self::SETTING], ['value' => $on ? '1' : '0']);
+        Cache::forget(self::SETTING_CACHE);
+        NewsCache::bump();
+    }
 
     /**
      * @param  mixed  $options  poll_options column

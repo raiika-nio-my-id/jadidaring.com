@@ -11,6 +11,7 @@ use App\Http\Controllers\Panel\GameController;
 use App\Http\Controllers\Panel\LogController;
 use App\Http\Controllers\Panel\MessageController;
 use App\Http\Controllers\Panel\NewsController;
+use App\Http\Controllers\Panel\SettingsController;
 use App\Http\Controllers\Panel\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -97,6 +98,9 @@ Route::prefix('admin')->name('panel.')->middleware('panel.admin')->group(functio
 
     Route::get('/iklan', [AdSenseController::class, 'edit'])->name('ads');
     Route::put('/iklan', [AdSenseController::class, 'update'])->name('ads.update');
+
+    Route::get('/pengaturan', [SettingsController::class, 'edit'])->name('settings');
+    Route::put('/pengaturan', [SettingsController::class, 'update'])->name('settings.update');
 
     Route::get('/log', [LogController::class, 'index'])->name('log');
     Route::get('/backup', [BackupController::class, 'index'])->name('backups');

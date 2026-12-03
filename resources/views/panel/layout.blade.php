@@ -12,6 +12,7 @@
         ['panel.pages', 'Custom Page', '🧩', ['panel.pages*']],
         ['panel.messages', 'Pesan', '✉️', ['panel.messages*']],
         ['panel.ads', 'Iklan', '💰', ['panel.ads*']],
+        ['panel.settings', 'Pengaturan', '⚙️', ['panel.settings*']],
         ['panel.log', 'Log', '🧾', ['panel.log']],
         ['panel.backups', 'Backup', '💾', ['panel.backups*']],
     ];

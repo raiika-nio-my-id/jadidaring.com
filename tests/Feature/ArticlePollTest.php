@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdminAuditLog;
 use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\ArticlePollVote;
@@ -26,6 +27,7 @@ class ArticlePollTest extends TestCase
         parent::setUp();
         Cache::flush();
         config(['singlepage.members_only_games' => '', 'singlepage.git_games' => '']);
+        ArticlePoll::setEnabled(true);
     }
 
     private function key(): array
@@ -317,5 +319,66 @@ class ArticlePollTest extends TestCase
         $a->refresh();
         $this->assertSame(['Ya', 'Tidak'], $a->poll_options);
         $this->assertSame(1, ArticleSocialPost::query()->count());
+    }
+
+    public function test_poll_card_is_hidden_when_disabled(): void
+    {
+        ArticlePoll::setEnabled(false);
+        $a = $this->article();
+        $html = $this->get(self::SITE.$a->url())->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('class="clay-card clay-card--lavender news-poll-card"', $html);
+        $this->assertStringNotContainsString('data-poll', $html);
+        $this->assertStringNotContainsString('data-poll-write', $html);
+        $this->assertStringNotContainsString('id="diskusi"', $html);
+        $this->assertStringNotContainsString('news-poll.js', $html);
+        $this->assertStringNotContainsString('>Diskusi</h2>', $html);
+        $this->assertStringContainsString('class="clay-card clay-card--lavender news-comments" id="komentar"', $html);
+        $this->assertStringContainsString('>Komentar</h2>', $html);
+        $this->assertStringContainsString('id="tulis-komentar"', $html);
+
+        // Endpoints and stored data stay available while the card is hidden.
+        $this->postJson(self::SITE.'/api/poll/'.$a->id.'/vote', ['option' => 0, 'v' => self::DEV])
+            ->assertOk()->assertJsonPath('total', 1);
+        $this->assertSame(1, ArticlePollVote::query()->count());
+    }
+
+    public function test_admin_can_toggle_the_poll_and_it_is_off_by_default(): void
+    {
+        ArticlePoll::setEnabled(false);
+        $this->assertFalse(ArticlePoll::enabled());
+        $this->assertDatabaseMissing('settings', ['key' => 'poll_enabled', 'value' => '1']);
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)->get(self::SITE.'/admin/pengaturan')->assertOk()
+            ->assertSee('Tampilkan polling pembaca di artikel');
+
+        $this->from(self::SITE.'/admin/pengaturan')->put(self::SITE.'/admin/pengaturan', ['poll_enabled' => '1'])
+            ->assertRedirect(self::SITE.'/admin/pengaturan');
+        $this->assertTrue(ArticlePoll::enabled());
+        $this->assertDatabaseHas('settings', ['key' => 'poll_enabled', 'value' => '1']);
+        $this->assertSame(1, AdminAuditLog::query()->where('action', 'poll.toggle')->where('target_label', 'on')->count());
+
+        $a = $this->article();
+        $this->get(self::SITE.$a->url())->assertOk()
+            ->assertSee('class="clay-card clay-card--lavender news-poll-card"', false)
+            ->assertSee('data-poll', false);
+
+        $this->from(self::SITE.'/admin/pengaturan')->put(self::SITE.'/admin/pengaturan', [])
+            ->assertRedirect(self::SITE.'/admin/pengaturan');
+        $this->assertFalse(ArticlePoll::enabled());
+        $this->assertSame(1, AdminAuditLog::query()->where('action', 'poll.toggle')->where('target_label', 'off')->count());
+        $this->get(self::SITE.$a->url())->assertOk()
+            ->assertDontSee('class="clay-card clay-card--lavender news-poll-card"', false)
+            ->assertDontSee('data-poll', false)
+            ->assertDontSee('news-poll.js', false);
+    }
+
+    public function test_members_cannot_toggle_the_poll(): void
+    {
+        ArticlePoll::setEnabled(false);
+        $member = User::factory()->member()->create(['username' => 'budi_99']);
+        $this->actingAs($member)->put(self::SITE.'/admin/pengaturan', ['poll_enabled' => '1'])->assertForbidden();
+        $this->assertFalse(ArticlePoll::enabled());
     }
 }
