@@ -1587,17 +1587,20 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   position: absolute;
   inset: 0 auto 0 0;
   width: 0;
-  background: color-mix(in srgb, var(--clay-lavender) 72%, var(--clay-surface));
+  background: color-mix(in srgb, var(--clay-lavender) 48%, var(--clay-surface));
   opacity: 0;
   transition: width .45s ease, opacity .2s ease;
 }
 .news-poll__label, .news-poll__pct { position: relative; }
 .news-poll__pct { font-variant-numeric: tabular-nums; min-width: 3.5ch; text-align: right; font-weight: 800; }
-.news-poll.is-voted .news-poll__opt { cursor: default; box-shadow: var(--clay-in); }
+.news-poll.is-voted .news-poll__opt { cursor: default; box-shadow: var(--clay-out); }
 .news-poll.is-voted .news-poll__opt:hover { transform: none; }
 .news-poll.is-voted .news-poll__bar { opacity: 1; }
+.news-poll__opt.is-mine {
+  box-shadow: var(--clay-out), 0 0 0 2px color-mix(in srgb, var(--clay-lavender-ink) 26%, transparent);
+}
 .news-poll__opt.is-mine .news-poll__bar {
-  background: var(--clay-lavender);
+  background: color-mix(in srgb, var(--clay-lavender) 70%, var(--clay-surface));
 }
 .news-poll__opt.is-mine .news-poll__label::after { content: " ✓"; }
 .news-poll__opt.is-pending { opacity: .85; }
