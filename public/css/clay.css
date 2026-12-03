@@ -1546,7 +1546,7 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   line-height: 1.3;
   color: inherit;
 }
-.news-poll { margin: 0 0 8px; padding: 0; }
+.news-poll { margin: 0 0 12px; padding: 0; }
 .news-poll__q {
   margin: 0 0 14px;
   font-family: var(--font-display);
@@ -1557,24 +1557,26 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .news-poll__opts { display: flex; flex-direction: column; gap: 10px; }
 .news-poll__opt {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-height: 48px;
   padding: 10px 16px;
-  border: 0;
+  border: 2px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--clay-surface);
-  color: inherit;
+  color: var(--clay-lavender-ink);
   font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--clay-out);
-  transition: transform .1s ease, box-shadow .1s ease;
+  transition: transform .1s ease, box-shadow .1s ease, border-color .15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .news-poll__opt:hover { transform: translateY(-1px); }
 .news-poll__opt:active {
@@ -1583,24 +1585,32 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   transition: none;
 }
 .news-poll__opt:focus-visible { outline: 3px solid var(--clay-focus); outline-offset: 2px; }
-.news-poll__bar {
+/* Track sits inset so the pill chrome (shadow, border) never disappears, even at 100%. */
+.news-poll__track {
   position: absolute;
-  inset: 0 auto 0 0;
+  z-index: 0;
+  inset: 3px;
+  border-radius: calc(var(--radius-sm) - 5px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.news-poll__bar {
+  display: block;
+  height: 100%;
   width: 0;
-  background: color-mix(in srgb, var(--clay-lavender) 48%, var(--clay-surface));
+  background: color-mix(in srgb, var(--clay-focus) 26%, var(--clay-surface));
   opacity: 0;
   transition: width .45s ease, opacity .2s ease;
 }
-.news-poll__label, .news-poll__pct { position: relative; }
+.news-poll__label, .news-poll__pct { position: relative; z-index: 1; color: inherit; }
 .news-poll__pct { font-variant-numeric: tabular-nums; min-width: 3.5ch; text-align: right; font-weight: 800; }
-.news-poll.is-voted .news-poll__opt { cursor: default; box-shadow: var(--clay-out); }
-.news-poll.is-voted .news-poll__opt:hover { transform: none; }
 .news-poll.is-voted .news-poll__bar { opacity: 1; }
 .news-poll__opt.is-mine {
-  box-shadow: var(--clay-out), 0 0 0 2px color-mix(in srgb, var(--clay-lavender-ink) 26%, transparent);
+  border-color: color-mix(in srgb, var(--clay-lavender-ink) 72%, transparent);
+  box-shadow: var(--clay-out);
 }
 .news-poll__opt.is-mine .news-poll__bar {
-  background: color-mix(in srgb, var(--clay-lavender) 70%, var(--clay-surface));
+  background: color-mix(in srgb, var(--clay-focus) 40%, var(--clay-surface));
 }
 .news-poll__opt.is-mine .news-poll__label::after { content: " ✓"; }
 .news-poll__opt.is-pending { opacity: .85; }
@@ -1623,50 +1633,33 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .news-poll__write:active { opacity: .7; }
 .news-poll__write:focus-visible { outline: 3px solid var(--clay-focus); outline-offset: 3px; border-radius: 6px; }
 
+/* Kata netizen: same .news-comment rows as the article comment list, plus a source line. */
 .news-netizen { margin: 22px 0 8px; padding: 18px 0 0; border-top: 1px solid rgba(120, 100, 170, .22); }
-.news-netizen__label { margin: 0 0 12px; opacity: .8; font-size: .85rem; line-height: 1.45; }
-.news-netizen__list { display: flex; flex-direction: column; gap: 0; }
-.news-netizen__post {
-  padding: 12px 0;
-  border-bottom: 1px solid rgba(120, 100, 170, .2);
-}
-.news-netizen__post:first-child { padding-top: 0; }
-.news-netizen__post:last-child { border-bottom: 0; padding-bottom: 0; }
-.news-netizen__who { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.news-netizen__ava {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--clay-surface);
-  color: var(--clay-lavender-ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: .85rem;
-  letter-spacing: .02em;
-  box-shadow: var(--clay-in);
-}
-.news-netizen__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.news-netizen__id strong { font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
-.news-netizen__meta { color: inherit; opacity: .75; font-size: .8rem; font-weight: 700; overflow-wrap: anywhere; }
-.news-netizen__text {
-  margin: 8px 0 0;
-  line-height: 1.55;
+.news-netizen > .news-comments__hint { margin: 0 0 12px; color: inherit; opacity: .8; }
+.news-netizen .news-comment:first-child { padding-top: 0; }
+.news-netizen .news-comment:last-child { border-bottom: 0; padding-bottom: 0; }
+.news-comment__meta {
+  margin-left: 8px;
+  font-size: .8rem;
+  font-weight: 700;
+  opacity: .75;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  color: inherit;
 }
-.news-netizen__link {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 4px 0;
-  font-weight: 800;
-  font-size: .9rem;
+.news-comment time.news-date { margin-left: 8px; color: inherit; opacity: .75; }
+.news-comment__source {
+  margin: 8px 0 0;
+  font-size: .85rem;
+  font-weight: 700;
+  line-height: 1.45;
+  opacity: .85;
+}
+.news-comment__source a {
   color: inherit;
+  font-weight: 800;
   text-underline-offset: 3px;
 }
-.news-netizen__link:hover { text-decoration-thickness: 2px; }
+.news-comment__source a:hover { text-decoration-thickness: 2px; }
+.news-comment__source a:active { opacity: .7; }
+.news-comment__source a:focus-visible { outline: 3px solid var(--clay-focus); outline-offset: 3px; border-radius: 6px; }
+
 .news-comments__sub { margin: 22px 0 12px; padding-top: 18px; border-top: 1px solid rgba(120, 100, 170, .22); }

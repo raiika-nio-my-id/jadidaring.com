@@ -91,18 +91,96 @@ final class ArticlePoll
         return hash_hmac('sha256', 'poll-ip:'.$ip, (string) config('app.key'));
     }
 
+    /** @var array<string, string> */
+    public const PLATFORMS = [
+        'x' => 'X',
+        'youtube' => 'YouTube',
+        'instagram' => 'Instagram',
+        'tiktok' => 'TikTok',
+        'facebook' => 'Facebook',
+        'threads' => 'Threads',
+        'reddit' => 'Reddit',
+    ];
+
+    public static function platformLabel(string $platform): string
+    {
+        return self::PLATFORMS[$platform] ?? Str::title($platform);
+    }
+
     /**
-     * Accepts https://x.com|twitter.com|mobile.twitter.com/{handle}/status/{id} (query/fragment ignored).
+     * Accepts a public post/comment URL from a known platform. Query/fragment ignored except where required (YouTube lc).
      *
+     * @return array{platform: string, handle: string, id: string, url: string}|null
+     */
+    public static function parseSocialUrl(string $url): ?array
+    {
+        $url = trim($url);
+        if ($url === '' || preg_match('#^https://#i', $url) !== 1) {
+            return null;
+        }
+
+        if (preg_match('#^https://(?:www\.|mobile\.)?(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/status/(\d{5,25})(?:[/?\#].*)?$#i', $url, $m) === 1) {
+            return ['platform' => 'x', 'handle' => $m[1], 'id' => $m[2], 'url' => 'https://x.com/'.$m[1].'/status/'.$m[2]];
+        }
+
+        if (preg_match('~^https://(?:www\.)?youtube\.com/watch\?([^#]+)~i', $url, $m) === 1) {
+            parse_str($m[1], $q);
+            $v = (string) ($q['v'] ?? '');
+            if (preg_match('/^[A-Za-z0-9_-]{6,}$/', $v) === 1) {
+                $canonical = 'https://www.youtube.com/watch?v='.$v;
+                $id = $v;
+                if (isset($q['lc']) && is_string($q['lc']) && $q['lc'] !== '') {
+                    $canonical .= '&lc='.rawurlencode($q['lc']);
+                    $id = $q['lc'];
+                }
+
+                return ['platform' => 'youtube', 'handle' => '', 'id' => Str::limit($id, 64, ''), 'url' => $canonical];
+            }
+        }
+
+        if (preg_match('#^https://youtu\.be/([A-Za-z0-9_-]{6,})#i', $url, $m) === 1) {
+            return ['platform' => 'youtube', 'handle' => '', 'id' => $m[1], 'url' => 'https://www.youtube.com/watch?v='.$m[1]];
+        }
+
+        if (preg_match('#^https://(?:www\.)?instagram\.com/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)#i', $url, $m) === 1) {
+            return ['platform' => 'instagram', 'handle' => '', 'id' => $m[1], 'url' => 'https://www.instagram.com/p/'.$m[1].'/'];
+        }
+
+        if (preg_match('#^https://(?:www\.)?tiktok\.com/@([A-Za-z0-9._]+)/video/(\d+)#i', $url, $m) === 1) {
+            return ['platform' => 'tiktok', 'handle' => $m[1], 'id' => $m[2], 'url' => 'https://www.tiktok.com/@'.$m[1].'/video/'.$m[2]];
+        }
+
+        if (preg_match('#^https://(?:www\.)?(?:facebook\.com|fb\.com|fb\.watch)/.+#i', $url) === 1) {
+            return self::genericSocial('facebook', $url);
+        }
+
+        if (preg_match('#^https://(?:www\.)?threads\.(?:net|com)/.+#i', $url) === 1) {
+            return self::genericSocial('threads', $url);
+        }
+
+        if (preg_match('#^https://(?:www\.)?reddit\.com/.+#i', $url) === 1) {
+            return self::genericSocial('reddit', $url);
+        }
+
+        return null;
+    }
+
+    /** @return array{platform: string, handle: string, id: string, url: string} */
+    private static function genericSocial(string $platform, string $url): array
+    {
+        $clean = preg_replace('/[?#].*$/', '', $url) ?? $url;
+
+        return ['platform' => $platform, 'handle' => '', 'id' => substr(hash('sha256', $clean), 0, 24), 'url' => $clean];
+    }
+
+    /**
      * @return array{handle: string, id: string}|null
      */
     public static function parseTweetUrl(string $url): ?array
     {
-        if (preg_match('#^https://(?:www\.|mobile\.)?(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/status/(\d{5,25})(?:[/?\#].*)?$#', trim($url), $m) !== 1) {
-            return null;
-        }
+        $p = self::parseSocialUrl($url);
 
-        return ['handle' => $m[1], 'id' => $m[2]];
+        return $p && $p['platform'] === 'x' ? ['handle' => $p['handle'], 'id' => $p['id']] : null;
     }
 
     public static function cleanExcerpt(string $text): string
@@ -116,7 +194,7 @@ final class ArticlePoll
         return $t === '' ? '' : Str::limit($t, 400, '…');
     }
 
-    public static function initials(?string $name, string $handle): string
+    public static function initials(?string $name, ?string $handle = ''): string
     {
         $name = trim((string) $name);
         $letters = '';
@@ -133,13 +211,15 @@ final class ArticlePoll
             }
         }
 
-        return $letters !== '' ? $letters : mb_strtoupper(mb_substr($handle, 0, 1));
+        $handle = trim((string) $handle);
+
+        return $letters !== '' ? $letters : ($handle !== '' ? mb_strtoupper(mb_substr($handle, 0, 1)) : '?');
     }
 
     /**
-     * Replace an article's X posts (max 3, order kept, duplicates dropped). Returns the invalid URLs it skipped.
-     * Each item is a URL string or {url, name?, text?, posted_at?}. Name/text already stored for the same tweet
-     * are kept when a later save only sends the URL (the /admin form pastes URLs only).
+     * Replace an article's sourced comments (max 3, order kept, duplicates dropped). Returns the invalid URLs it skipped.
+     * Each item is a URL string or {url, platform?, name?, text?, posted_at?}. Name/text already stored for the same
+     * item are kept when a later save only sends the URL (the /admin form pastes URLs only).
      *
      * @param  list<string|array<string, mixed>>  $items
      * @return list<string>
@@ -153,7 +233,7 @@ final class ArticlePoll
         foreach ($items as $item) {
             $row = is_array($item) ? $item : ['url' => $item];
             $url = (string) ($row['url'] ?? $row['href'] ?? '');
-            $p = self::parseTweetUrl($url);
+            $p = self::parseSocialUrl($url);
 
             if ($p === null) {
                 if (trim($url) !== '') {
@@ -161,6 +241,11 @@ final class ArticlePoll
                 }
 
                 continue;
+            }
+
+            $platform = strtolower(trim((string) ($row['platform'] ?? '')));
+            if ($platform !== '' && isset(self::PLATFORMS[$platform])) {
+                $p['platform'] = $platform;
             }
 
             $name = trim(strip_tags((string) ($row['name'] ?? '')));
@@ -172,6 +257,9 @@ final class ArticlePoll
                 $name = (string) ($old->display_name ?? '');
                 $text = (string) ($old->excerpt ?? '');
                 $at = $old->posted_at?->toIso8601String();
+                if (empty($p['handle']) && is_string($old->handle)) {
+                    $p['handle'] = $old->handle;
+                }
             }
 
             try {
@@ -180,9 +268,16 @@ final class ArticlePoll
                 $posted = null;
             }
 
-            $good[$p['id']] = [
+            $extId = $p['id'];
+            if (strlen($extId) > 25) {
+                $extId = substr(hash('sha256', $p['platform'].':'.$extId), 0, 24);
+            }
+
+            $good[$p['platform'].':'.$extId] = [
+                'platform' => $p['platform'],
                 'handle' => $p['handle'],
-                'id' => $p['id'],
+                'id' => $extId,
+                'url' => $p['url'],
                 'name' => $name === '' ? null : Str::limit($name, 80, ''),
                 'excerpt' => $text === '' ? null : $text,
                 'posted_at' => $posted,
@@ -195,8 +290,10 @@ final class ArticlePoll
         foreach ($good as $i => $p) {
             ArticleSocialPost::query()->create([
                 'article_id' => $article->id,
+                'platform' => $p['platform'],
                 'tweet_id' => $p['id'],
                 'handle' => $p['handle'],
+                'source_url' => $p['url'],
                 'display_name' => $p['name'],
                 'excerpt' => $p['excerpt'],
                 'posted_at' => $p['posted_at'],
@@ -210,22 +307,29 @@ final class ArticlePoll
     }
 
     /**
-     * @return list<array{id: string, handle: string, url: string, name: string, excerpt: ?string, posted: ?string, initials: string}>
+     * @return list<array{id: string, platform: string, platform_label: string, handle: string, url: string, name: string, excerpt: ?string, posted: ?string, initials: string}>
      */
     public static function socialPosts(int $articleId): array
     {
         return ArticleSocialPost::query()->where('article_id', $articleId)->orderBy('position')->get()
             ->map(function (ArticleSocialPost $p): array {
-                $name = trim((string) $p->display_name) !== '' ? (string) $p->display_name : $p->handle;
+                $platform = isset(self::PLATFORMS[$p->platform]) ? (string) $p->platform : 'x';
+                $handle = (string) $p->handle;
+                $name = trim((string) $p->display_name);
+                if ($name === '') {
+                    $name = $handle !== '' ? $handle : self::platformLabel($platform);
+                }
 
                 return [
                     'id' => $p->tweet_id,
-                    'handle' => $p->handle,
+                    'platform' => $platform,
+                    'platform_label' => self::platformLabel($platform),
+                    'handle' => $handle,
                     'url' => $p->url(),
                     'name' => $name,
                     'excerpt' => $p->excerpt ?: null,
                     'posted' => $p->posted_at?->timezone('Asia/Makassar')->locale('id')->translatedFormat('j M Y'),
-                    'initials' => self::initials($p->display_name, $p->handle),
+                    'initials' => self::initials($p->display_name, $handle),
                 ];
             })->all();
     }

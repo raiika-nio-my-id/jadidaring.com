@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 /**
  * Public reaction poll (/api/poll/{article}). No login, no CSRF session: a random device id from the browser
- * is hashed (one vote per device per article) and the IP is hashed for a generous per-article rate cap.
+ * is hashed (one vote per device per article; a later tap moves that vote) and the IP is hashed for a generous per-article rate cap.
  */
 class ArticlePollController extends Controller
 {
@@ -43,8 +43,14 @@ class ArticlePollController extends Controller
         $voter = ArticlePoll::voterHash($data['v']);
         $existing = ArticlePollVote::query()->where('article_id', $model->id)->where('voter_hash', $voter)->value('option');
 
+        $choice = (int) $data['option'];
+
         if ($existing !== null) {
-            return $this->out($model, $poll, (int) $existing);
+            if ((int) $existing !== $choice) {
+                ArticlePollVote::query()->where('article_id', $model->id)->where('voter_hash', $voter)->update(['option' => $choice]);
+            }
+
+            return $this->out($model, $poll, $choice);
         }
 
         $ip = ArticlePoll::ipHash((string) $request->ip());
@@ -54,11 +60,12 @@ class ArticlePollController extends Controller
         }
 
         try {
-            ArticlePollVote::query()->create(['article_id' => $model->id, 'option' => (int) $data['option'], 'voter_hash' => $voter, 'ip_hash' => $ip]);
-            $mine = (int) $data['option'];
+            ArticlePollVote::query()->create(['article_id' => $model->id, 'option' => $choice, 'voter_hash' => $voter, 'ip_hash' => $ip]);
+            $mine = $choice;
         } catch (QueryException) {
-            // double tap / race: the unique (article, device) row already exists, report that one
-            $mine = (int) ArticlePollVote::query()->where('article_id', $model->id)->where('voter_hash', $voter)->value('option');
+            // race: the unique (article, device) row appeared; move it to this choice
+            ArticlePollVote::query()->where('article_id', $model->id)->where('voter_hash', $voter)->update(['option' => $choice]);
+            $mine = $choice;
         }
 
         return $this->out($model, $poll, $mine);

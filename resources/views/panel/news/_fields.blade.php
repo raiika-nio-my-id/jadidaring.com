@@ -42,7 +42,7 @@
                 <label for="poll_options_text">Pilihan jawaban (2–4, satu per baris)</label>
                 <textarea class="clay-input" id="poll_options_text" name="poll_options_text" rows="4" maxlength="400" placeholder="Setuju&#10;Tidak setuju&#10;Belum tahu">{{ old('poll_options_text', implode("\n", (array) $article->poll_options)) }}</textarea>
                 @error('poll_question')<p class="adm-muted" style="color:#b3261e">{{ $message }}</p>@enderror
-                <label for="social_urls">Kata netizen: link post X (maks. 3, satu per baris)</label>
+                <label for="social_urls">Kata netizen: link komentar publik (maks. 3, satu per baris)</label>
                 <textarea class="clay-input" id="social_urls" name="social_urls" rows="3" maxlength="1500" placeholder="https://x.com/akun/status/123…">{{ old('social_urls', collect(\App\Services\ArticlePoll::socialPosts($article->id))->pluck('url')->implode("\n")) }}</textarea>
-                <p class="adm-muted" style="margin:0">Hanya post publik dari akun perorangan (bukan media/akun resmi). Teks kutipan dilengkapi lewat API. Kosong = bagian disembunyikan.</p>
+                <p class="adm-muted" style="margin:0">Hanya komentar publik dari akun perorangan (bukan media/akun resmi). Bisa dari X, YouTube, Instagram, TikTok, dan platform lain. Teks kutipan dilengkapi lewat API. Kosong = bagian disembunyikan.</p>
             @endif

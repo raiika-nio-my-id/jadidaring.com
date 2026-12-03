@@ -80,7 +80,7 @@
                 <div class="news-poll__opts" role="group" aria-labelledby="poll-q">
                     @foreach ($article['poll']['options'] as $i => $opt)
                         <button type="button" class="news-poll__opt" data-opt="{{ $i }}" aria-pressed="false">
-                            <span class="news-poll__bar" aria-hidden="true"></span>
+                            <span class="news-poll__track" aria-hidden="true"><span class="news-poll__bar"></span></span>
                             <span class="news-poll__label">{{ $opt }}</span>
                             <span class="news-poll__pct" aria-hidden="true"></span>
                         </button>
@@ -93,24 +93,10 @@
             @if (! empty($article['social']))
             <div class="news-netizen" id="kata-netizen" aria-labelledby="netizen-h">
                 <h3 id="netizen-h">Kata netizen</h3>
-                <p class="news-netizen__label">Dari X · bukan komentar pembaca Jadidaring</p>
-                <div class="news-netizen__list">
-                    @foreach ($article['social'] as $p)
-                        <article class="news-netizen__post">
-                            <div class="news-netizen__who">
-                                <span class="news-netizen__ava" aria-hidden="true">{{ $p['initials'] }}</span>
-                                <div class="news-netizen__id">
-                                    <strong>{{ $p['name'] }}</strong>
-                                    <span class="news-netizen__meta">&#64;{{ $p['handle'] }}@if (! empty($p['posted'])) <span aria-hidden="true">·</span> {{ $p['posted'] }}@endif</span>
-                                </div>
-                            </div>
-                            @if (! empty($p['excerpt']))
-                                <p class="news-netizen__text">{{ $p['excerpt'] }}</p>
-                            @endif
-                            <a class="news-netizen__link" href="{{ $p['url'] }}" rel="nofollow noopener noreferrer" target="_blank">Lihat di X ↗</a>
-                        </article>
-                    @endforeach
-                </div>
+                <p class="news-comments__hint">Bukan komentar pembaca Jadidaring. Tiap entri merujuk ke komentar aslinya di platform lain.</p>
+                @foreach ($article['social'] as $p)
+                    @include('clay._news-sourced-comment', ['p' => $p])
+                @endforeach
             </div>
             @endif
 

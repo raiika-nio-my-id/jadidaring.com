@@ -197,9 +197,10 @@ class NewsController extends Controller
 
     /**
      * POST /news/articles/{id}/social-posts: REPLACES the article's "Kata netizen" posts (max 3, [] clears and hides the
-     * block). Prefer {"posts":[{"url":"https://x.com/user/status/123","name":"…","text":"…","posted_at":"ISO8601"}]};
-     * {"urls":[…]} still works (handle + id only). Only x.com/twitter.com status URLs. Invalid ones go in "skipped".
-     * The page renders a native card (excerpt + attribution + link), never an official X embed or widgets.js.
+     * block). Prefer {"posts":[{"url":"https://…","platform":"x","name":"…","text":"…","posted_at":"ISO8601"}]};
+     * {"urls":[…]} still works. URL required; platform is inferred from the host when omitted (x, youtube, instagram,
+     * tiktok, facebook, threads, reddit). Invalid ones go in "skipped". Rendered with the site comment markup plus a
+     * per-item "Dari {platform} · Lihat komentar asli" link, never an official embed.
      */
     public function setSocialPosts(Request $request, int $article): JsonResponse
     {
@@ -211,10 +212,11 @@ class NewsController extends Controller
 
         $data = $request->validate([
             'urls' => ['sometimes', 'array', 'max:10'],
-            'urls.*' => ['nullable', 'string', 'max:300'],
+            'urls.*' => ['nullable', 'string', 'max:500'],
             // Optional richer payload: name, text excerpt and time are stored at curation and rendered as a native card.
             'posts' => ['sometimes', 'array', 'max:10'],
-            'posts.*.url' => ['required', 'string', 'max:300'],
+            'posts.*.url' => ['required', 'string', 'max:500'],
+            'posts.*.platform' => ['nullable', 'string', 'max:20'],
             'posts.*.name' => ['nullable', 'string', 'max:80'],
             'posts.*.text' => ['nullable', 'string', 'max:2000'],
             'posts.*.posted_at' => ['nullable', 'date'],

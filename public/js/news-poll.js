@@ -1,5 +1,5 @@
 (function () {
-    /* Reaction poll: one vote per device, instant percentage bars. "Tulis komentar" focuses the box in the same card. */
+    /* Reaction poll: one vote per device, can be moved to another option. "Tulis komentar" focuses the box in the same card. */
     var box = document.querySelector('[data-poll]');
     if (!box) { return; }
     var VID = 'jd:vid';
@@ -18,6 +18,12 @@
     var busy = false;
     var key = 'jd:poll:' + url;
 
+    function currentMine() {
+        var mine = null;
+        opts.forEach(function (o, j) { if (o.classList.contains('is-mine')) mine = j; });
+        return mine;
+    }
+
     function show(counts, mine) {
         var total = counts.reduce(function (s, n) { return s + n; }, 0);
         box.classList.add('is-voted');
@@ -28,7 +34,7 @@
             b.classList.toggle('is-mine', i === mine);
             b.setAttribute('aria-pressed', i === mine ? 'true' : 'false');
         });
-        note.textContent = total + ' suara' + (mine !== null ? ' · pilihanmu ditandai' : '');
+        note.textContent = total + ' suara' + (mine !== null ? ' · tap pilihan lain untuk ganti' : '');
     }
 
     function post(i) {
@@ -41,9 +47,12 @@
 
     opts.forEach(function (b, i) {
         b.addEventListener('click', function () {
-            if (busy || box.classList.contains('is-voted')) { return; }
+            if (busy) { return; }
+            var prev = currentMine();
+            if (prev === i) { return; }
             busy = true;
             var base = (box._counts || opts.map(function () { return 0; })).slice();
+            if (prev !== null && base[prev] > 0) { base[prev] -= 1; }
             base[i] += 1;
             b.classList.add('is-pending');
             show(base, i);
@@ -53,9 +62,19 @@
                 show(res.d.counts, res.d.mine);
                 try { localStorage.setItem(key, String(res.d.mine)); } catch (e) {}
             }).catch(function (err) {
-                box.classList.remove('is-voted');
-                opts.forEach(function (o) { o.classList.remove('is-mine'); o.setAttribute('aria-pressed', 'false'); });
-                note.textContent = (err && err.message && err.message !== 'gagal' && err.message !== 'Failed to fetch') ? err.message : 'Suara belum terkirim. Coba lagi.';
+                if (prev === null) {
+                    box.classList.remove('is-voted');
+                    opts.forEach(function (o) {
+                        o.classList.remove('is-mine');
+                        o.setAttribute('aria-pressed', 'false');
+                        o.querySelector('.news-poll__bar').style.width = '0';
+                        o.querySelector('.news-poll__pct').textContent = '';
+                    });
+                    note.textContent = (err && err.message && err.message !== 'gagal' && err.message !== 'Failed to fetch') ? err.message : 'Suara belum terkirim. Coba lagi.';
+                } else {
+                    show(box._counts || base, prev);
+                    note.textContent = (err && err.message && err.message !== 'gagal' && err.message !== 'Failed to fetch') ? err.message : 'Suara belum terganti. Coba lagi.';
+                }
             }).then(function () { b.classList.remove('is-pending'); busy = false; });
         });
     });

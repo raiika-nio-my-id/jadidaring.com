@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
-/** Discussion question + one-vote-per-device poll, and the "Kata netizen" X embed block (hidden when empty). */
+/** Discussion question + one-vote-per-device poll (vote can be moved), and the "Kata netizen" block (hidden when empty). */
 class ArticlePollTest extends TestCase
 {
     use RefreshDatabase;
@@ -69,19 +69,25 @@ class ArticlePollTest extends TestCase
         $this->assertStringNotContainsString('data-opt="2"', $html);
     }
 
-    public function test_vote_is_deduped_per_device_and_counts_are_returned(): void
+    public function test_change_vote_updates_and_never_double_counts(): void
     {
         $a = $this->article();
         $url = self::SITE.'/api/poll/'.$a->id;
 
         $this->postJson($url.'/vote', ['option' => 1, 'v' => self::DEV])->assertOk()->assertJson(['mine' => 1, 'total' => 1, 'counts' => [0, 1, 0]]);
-        // same device again, different option: the first vote stands
-        $this->postJson($url.'/vote', ['option' => 0, 'v' => self::DEV])->assertOk()->assertJson(['mine' => 1, 'total' => 1]);
+        // same device, different option: the row moves, counts stay at one vote
+        $this->postJson($url.'/vote', ['option' => 0, 'v' => self::DEV])->assertOk()->assertJson(['mine' => 0, 'total' => 1, 'counts' => [1, 0, 0]]);
+        $this->assertSame(1, ArticlePollVote::query()->count());
+        // same choice again: kept, still one row
+        $this->postJson($url.'/vote', ['option' => 0, 'v' => self::DEV])->assertOk()->assertJson(['mine' => 0, 'total' => 1, 'counts' => [1, 0, 0]]);
         $this->assertSame(1, ArticlePollVote::query()->count());
 
-        $this->postJson($url.'/vote', ['option' => 0, 'v' => 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'])->assertOk()->assertJson(['total' => 2, 'counts' => [1, 1, 0]]);
+        $this->postJson($url.'/vote', ['option' => 1, 'v' => 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'])->assertOk()->assertJson(['total' => 2, 'counts' => [1, 1, 0]]);
+        // first device moves again while a second vote is present
+        $this->postJson($url.'/vote', ['option' => 2, 'v' => self::DEV])->assertOk()->assertJson(['mine' => 2, 'total' => 2, 'counts' => [0, 1, 1]]);
+        $this->assertSame(2, ArticlePollVote::query()->count());
 
-        $this->getJson($url.'?v='.self::DEV)->assertOk()->assertJson(['mine' => 1, 'total' => 2])->assertHeader('Cache-Control', 'no-store, private');
+        $this->getJson($url.'?v='.self::DEV)->assertOk()->assertJson(['mine' => 2, 'total' => 2])->assertHeader('Cache-Control', 'no-store, private');
         $this->getJson($url)->assertOk()->assertJson(['mine' => null, 'total' => 2]);
         // raw device id is never stored
         $this->assertSame(0, ArticlePollVote::query()->where('voter_hash', self::DEV)->count());
@@ -133,11 +139,12 @@ class ArticlePollTest extends TestCase
 
         $html = $this->get(self::SITE.$a->url())->getContent();
         $this->assertStringContainsString('Kata netizen', $html);
-        $this->assertStringContainsString('Dari X · bukan komentar pembaca Jadidaring', $html);
-        $this->assertStringContainsString('Lihat di X', $html);
+        $this->assertStringContainsString('Bukan komentar pembaca Jadidaring', $html);
+        $this->assertStringContainsString('Dari X', $html);
+        $this->assertStringContainsString('Lihat komentar asli', $html);
         $this->assertStringContainsString('https://x.com/budi_santoso/status/1234567890123', $html);
-        $this->assertStringContainsString('class="news-netizen__post"', $html);
-        $this->assertStringContainsString('>B</span>', $html);
+        $this->assertStringContainsString('class="news-comment news-comment--sourced"', $html);
+        $this->assertStringNotContainsString('news-netizen__post', $html);
         $this->assertStringNotContainsString('twitter-tweet', $html);
         $this->assertStringNotContainsString('platform.twitter.com', $html);
         $this->assertStringNotContainsString('widgets.js', $html);
@@ -161,6 +168,8 @@ class ArticlePollTest extends TestCase
             'posted_at' => '2026-12-03T07:04:53Z',
         ]]], $this->key())->assertOk()
             ->assertJsonPath('social_posts.0.name', 'Sari Wibowo')
+            ->assertJsonPath('social_posts.0.platform', 'x')
+            ->assertJsonPath('social_posts.0.platform_label', 'X')
             ->assertJsonPath('social_posts.0.initials', 'SW')
             ->assertJsonPath('social_posts.0.handle', 'sari_w');
 
@@ -169,7 +178,9 @@ class ArticlePollTest extends TestCase
         $this->assertStringContainsString('Tarifnya naik tapi golongan gratis nambah. Menurutku masih oke.', $html);
         $this->assertStringNotContainsString('t.co/abcdefg', $html);
         $this->assertStringContainsString('3 Des 2026', $html);
-        $this->assertStringContainsString('>SW</span>', $html);
+        $this->assertStringContainsString('Dari X', $html);
+        $this->assertStringContainsString('Lihat komentar asli', $html);
+        $this->assertStringContainsString('class="news-comment news-comment--sourced"', $html);
 
         // The /admin form only pastes URLs: the stored excerpt must survive a URL-only rewrite of the same post.
         $this->postJson($api, ['urls' => ['https://x.com/sari_w/status/11111111111']], $this->key())
@@ -190,6 +201,28 @@ class ArticlePollTest extends TestCase
         $this->assertSame(1, ArticlePollVote::query()->count());
         $this->deleteJson($api, [], $this->key())->assertOk()->assertJson(['deleted' => 1]);
         $this->assertSame(0, ArticlePollVote::query()->count());
+    }
+
+    public function test_social_posts_accept_other_platforms_and_label_the_source(): void
+    {
+        $a = $this->article();
+        $api = self::SITE.'/api/admin/news/articles/'.$a->id.'/social-posts';
+
+        $this->postJson($api, ['posts' => [[
+            'url' => 'https://www.youtube.com/watch?v=dQw4w9wgGcQ&lc=UgxCommentId',
+            'name' => 'Rina',
+            'text' => 'Setuju, tarifnya memang terasa mahal.',
+        ]]], $this->key())->assertOk()
+            ->assertJsonPath('social_posts.0.platform', 'youtube')
+            ->assertJsonPath('social_posts.0.platform_label', 'YouTube')
+            ->assertJsonPath('social_posts.0.url', 'https://www.youtube.com/watch?v=dQw4w9wgGcQ&lc=UgxCommentId');
+
+        $html = $this->get(self::SITE.$a->url())->getContent();
+        $this->assertStringContainsString('Dari YouTube', $html);
+        $this->assertStringContainsString('Lihat komentar asli', $html);
+        $this->assertStringContainsString('class="news-comment news-comment--sourced"', $html);
+        $this->assertStringContainsString('Setuju, tarifnya memang terasa mahal.', $html);
+        $this->assertStringNotContainsString('twitter-tweet', $html);
     }
 
     public function test_social_posts_max_three(): void
