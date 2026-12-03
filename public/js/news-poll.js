@@ -92,16 +92,13 @@
         write.addEventListener('click', function () {
             var c = document.getElementById('komentar');
             if (!c) { return; }
-            var sub = c.querySelector('.news-comments__sub') || c;
-            sub.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            var tries = 0;
-            (function focusIt() {
-                var ta = c.querySelector('textarea');
-                var form = c.querySelector('.news-comments__form');
-                var target = ta && form && !form.hidden ? ta : (!ta && tries > 2 ? c.querySelector('a[href="/masuk"]') : null);
-                if (target) { target.focus({ preventScroll: true }); return; }
-                if (++tries < 20) { setTimeout(focusIt, 150); }
-            })();
+            var slot = document.getElementById('tulis-komentar') || c;
+            slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (typeof c.__openComposer === 'function') { c.__openComposer(); return; }
+            var ta = c.querySelector('#c-body');
+            var login = c.querySelector('.news-comments__login a[href="/masuk"]');
+            if (ta) { ta.focus({ preventScroll: true }); }
+            else if (login) { login.focus({ preventScroll: true }); }
         });
     }
 })();

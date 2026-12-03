@@ -3,14 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use App\Models\ArticleComment;
 use App\Models\ArticlePollVote;
 use App\Models\ArticleSocialPost;
+use App\Models\User;
 use App\Services\ArticlePoll;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
-/** Discussion question + one-vote-per-device poll (vote can be moved), and the "Kata netizen" block (hidden when empty). */
+/** Discussion question + one-vote-per-device poll (vote can be moved), and sourced comments mixed into Komentar. */
 class ArticlePollTest extends TestCase
 {
     use RefreshDatabase;
@@ -52,7 +54,11 @@ class ArticlePollTest extends TestCase
         $this->assertStringContainsString('Tulis komentar', $html);
         $this->assertStringContainsString('data-opt="2"', $html);
         $this->assertStringNotContainsString('Kata netizen', $html);
+        $this->assertStringNotContainsString('Bukan komentar pembaca Jadidaring', $html);
         $this->assertStringNotContainsString('platform.twitter.com', $html);
+        $this->assertStringContainsString('id="tulis-komentar"', $html);
+        $this->assertLessThan(strpos($html, 'news-comments__list'), strpos($html, 'id="tulis-komentar"'));
+        $this->assertStringNotContainsString('class="news-comment news-comment--sourced"', $html);
     }
 
     public function test_topic_fallback_without_price_keyword(): void
@@ -138,16 +144,26 @@ class ArticlePollTest extends TestCase
             ->assertJsonPath('social_posts.1.url', 'https://x.com/ani/status/9999999999');
 
         $html = $this->get(self::SITE.$a->url())->getContent();
-        $this->assertStringContainsString('Kata netizen', $html);
-        $this->assertStringContainsString('Bukan komentar pembaca Jadidaring', $html);
-        $this->assertStringContainsString('Dari X', $html);
-        $this->assertStringContainsString('Lihat komentar asli', $html);
+        $this->assertStringNotContainsString('Kata netizen', $html);
+        $this->assertStringNotContainsString('Bukan komentar pembaca Jadidaring', $html);
+        $this->assertStringContainsString('dari X', $html);
+        $this->assertStringContainsString('lihat asli', $html);
         $this->assertStringContainsString('https://x.com/budi_santoso/status/1234567890123', $html);
         $this->assertStringContainsString('class="news-comment news-comment--sourced"', $html);
+        $this->assertStringContainsString('id="tulis-komentar"', $html);
+        $this->assertLessThan(strpos($html, 'news-comments__list'), strpos($html, 'id="tulis-komentar"'));
+        $listStart = strpos($html, 'news-comments__list');
+        $this->assertNotFalse($listStart);
+        $this->assertGreaterThan($listStart, strpos($html, 'news-comment--sourced', $listStart));
         $this->assertStringNotContainsString('news-netizen__post', $html);
         $this->assertStringNotContainsString('twitter-tweet', $html);
         $this->assertStringNotContainsString('platform.twitter.com', $html);
         $this->assertStringNotContainsString('widgets.js', $html);
+
+        $this->getJson(self::SITE.$a->url().'/komentar')->assertOk()
+            ->assertJsonCount(2, 'comments')
+            ->assertJsonPath('comments.0.source.label', 'X')
+            ->assertJsonPath('comments.0.source.platform', 'x');
 
         $this->getJson($api, $this->key())->assertOk()->assertJsonCount(2, 'social_posts');
 
@@ -177,10 +193,12 @@ class ArticlePollTest extends TestCase
         $this->assertStringContainsString('Sari Wibowo', $html);
         $this->assertStringContainsString('Tarifnya naik tapi golongan gratis nambah. Menurutku masih oke.', $html);
         $this->assertStringNotContainsString('t.co/abcdefg', $html);
-        $this->assertStringContainsString('3 Des 2026', $html);
-        $this->assertStringContainsString('Dari X', $html);
-        $this->assertStringContainsString('Lihat komentar asli', $html);
+        $this->assertStringContainsString('dari X', $html);
+        $this->assertStringContainsString('lihat asli', $html);
         $this->assertStringContainsString('class="news-comment news-comment--sourced"', $html);
+        $this->assertStringNotContainsString('Kata netizen', $html);
+        $this->assertSame('3 Des 2026', ArticlePoll::socialPosts($a->id)[0]['posted']);
+        $this->assertSame('2026-12-03T07:04:53+00:00', ArticlePoll::socialPosts($a->id)[0]['at']);
 
         // The /admin form only pastes URLs: the stored excerpt must survive a URL-only rewrite of the same post.
         $this->postJson($api, ['urls' => ['https://x.com/sari_w/status/11111111111']], $this->key())
@@ -218,11 +236,55 @@ class ArticlePollTest extends TestCase
             ->assertJsonPath('social_posts.0.url', 'https://www.youtube.com/watch?v=dQw4w9wgGcQ&lc=UgxCommentId');
 
         $html = $this->get(self::SITE.$a->url())->getContent();
-        $this->assertStringContainsString('Dari YouTube', $html);
-        $this->assertStringContainsString('Lihat komentar asli', $html);
+        $this->assertStringContainsString('dari YouTube', $html);
+        $this->assertStringContainsString('lihat asli', $html);
+        $this->assertStringNotContainsString('Kata netizen', $html);
         $this->assertStringContainsString('class="news-comment news-comment--sourced"', $html);
         $this->assertStringContainsString('Setuju, tarifnya memang terasa mahal.', $html);
         $this->assertStringNotContainsString('twitter-tweet', $html);
+    }
+
+    public function test_sourced_and_local_comments_share_one_list_sorted_by_date(): void
+    {
+        $a = $this->article();
+        $user = User::factory()->member()->create(['username' => 'rani']);
+        $local = ArticleComment::query()->create([
+            'article_id' => $a->id,
+            'user_id' => $user->id,
+            'body' => 'Komentar lokal lebih lama',
+        ]);
+        $local->forceFill([
+            'created_at' => '2026-12-01T10:00:00Z',
+            'updated_at' => '2026-12-01T10:00:00Z',
+        ])->save();
+        $this->postJson(self::SITE.'/api/admin/news/articles/'.$a->id.'/social-posts', ['posts' => [[
+            'url' => 'https://x.com/sari_w/status/11111111111',
+            'name' => 'Sari Wibowo',
+            'text' => 'Komentar dari X lebih baru',
+            'posted_at' => '2026-12-03T07:04:53Z',
+        ]]], $this->key())->assertOk();
+
+        $this->getJson(self::SITE.$a->url().'/komentar')->assertOk()
+            ->assertJsonCount(2, 'comments')
+            ->assertJsonPath('comments.0.user', 'Sari Wibowo')
+            ->assertJsonPath('comments.0.body', 'Komentar dari X lebih baru')
+            ->assertJsonPath('comments.0.source.label', 'X')
+            ->assertJsonPath('comments.0.source.url', 'https://x.com/sari_w/status/11111111111')
+            ->assertJsonPath('comments.1.user', 'rani')
+            ->assertJsonPath('comments.1.body', 'Komentar lokal lebih lama')
+            ->assertJsonPath('comments.1.source', null);
+
+        $html = $this->get(self::SITE.$a->url())->getContent();
+        $this->assertStringNotContainsString('Kata netizen', $html);
+        $this->assertStringNotContainsString('Belum ada komentar.', $html);
+        $this->assertStringContainsString('id="tulis-komentar"', $html);
+        $this->assertLessThan(strpos($html, 'news-comments__list'), strpos($html, 'id="tulis-komentar"'));
+        $this->assertGreaterThan(strpos($html, 'news-comments__list'), strpos($html, 'news-comment--sourced'));
+
+        $htmlAuth = $this->actingAs($user)->get(self::SITE.$a->url())->getContent();
+        $this->assertStringContainsString('placeholder="Tulis komentar…"', $htmlAuth);
+        $this->assertLessThan(strpos($htmlAuth, 'news-comments__list'), strpos($htmlAuth, 'id="tulis-komentar"'));
+        $this->assertStringContainsString('id="c-body"', $htmlAuth);
     }
 
     public function test_social_posts_max_three(): void

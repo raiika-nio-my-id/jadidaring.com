@@ -318,7 +318,7 @@ class NewsController extends Controller
     {
         $article = $this->articleFor($slug);
 
-        $comments = ArticleComment::query()
+        $local = ArticleComment::query()
             ->with('user:id,username,name')
             ->where('article_id', $article->id)->where('is_hidden', false)
             ->orderByDesc('id')->limit(50)->get()
@@ -327,7 +327,24 @@ class NewsController extends Controller
                 'user' => $c->user?->username ?? $c->user?->name ?? 'anon',
                 'body' => $c->body,
                 'at' => $c->created_at?->toIso8601String(),
+                'source' => null,
             ]);
+
+        $sourced = collect(ArticlePoll::socialPosts($article->id))->map(fn (array $p): array => [
+            'id' => null,
+            'user' => $p['name'],
+            'body' => $p['excerpt'] ?? '',
+            'at' => $p['at'],
+            'source' => [
+                'platform' => $p['platform'],
+                'label' => $p['platform_label'],
+                'url' => $p['url'],
+            ],
+        ]);
+
+        $comments = $local->concat($sourced)
+            ->sortByDesc(fn (array $c): int => ! empty($c['at']) ? Carbon::parse($c['at'])->getTimestamp() : 0)
+            ->values();
 
         return response()->json(['comments' => $comments])->header('Cache-Control', 'no-store');
     }

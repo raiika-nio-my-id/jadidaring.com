@@ -6,17 +6,45 @@
     var url = box.getAttribute('data-url');
     var loaded = false;
 
+    function sourceLine(source) {
+        var line = document.createElement('p');
+        line.className = 'news-comment__source';
+        line.appendChild(document.createTextNode('dari ' + (source.label || source.platform || 'X') + ' · '));
+        var a = document.createElement('a');
+        a.href = source.url;
+        a.rel = 'nofollow noopener noreferrer';
+        a.target = '_blank';
+        a.appendChild(document.createTextNode('lihat asli '));
+        var arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+        a.appendChild(arrow);
+        line.appendChild(a);
+        return line;
+    }
+
     function render(c) {
         var item = document.createElement('div');
         item.className = 'news-comment';
-        item.setAttribute('data-mod-item', '');
         var who = document.createElement('strong');
         who.textContent = c.user;
-        var text = document.createElement('p');
-        text.textContent = c.body;
+        if (c.source && c.source.url) {
+            item.className = 'news-comment news-comment--sourced';
+            if (c.source.platform) { item.setAttribute('data-platform', c.source.platform); }
+            item.appendChild(who);
+            item.appendChild(sourceLine(c.source));
+            if (c.body) {
+                var text = document.createElement('p');
+                text.textContent = c.body;
+                item.appendChild(text);
+            }
+            return item;
+        }
+        item.setAttribute('data-mod-item', '');
+        var body = document.createElement('p');
+        body.textContent = c.body;
         var modBase = box.getAttribute('data-mod-base');
         if (modBase && c.id && window.JdMod) {
-            /* admin-only (attribute rendered for panel admins); the /admin route is the real guard */
             var head = document.createElement('div');
             head.className = 'news-comment__head';
             head.appendChild(who);
@@ -25,8 +53,20 @@
         } else {
             item.appendChild(who);
         }
-        item.appendChild(text);
+        item.appendChild(body);
         return item;
+    }
+
+    function paint(comments) {
+        list.textContent = '';
+        if (!comments.length) {
+            var p = document.createElement('p');
+            p.className = 'news-comments__hint';
+            p.textContent = 'Belum ada komentar.';
+            list.appendChild(p);
+            return;
+        }
+        comments.forEach(function (c) { list.appendChild(render(c)); });
     }
 
     function load() {
@@ -34,17 +74,7 @@
         loaded = true;
         fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
-            .then(function (d) {
-                list.textContent = '';
-                if (!d.comments.length) {
-                    var p = document.createElement('p');
-                    p.className = 'news-comments__hint';
-                    p.textContent = 'Belum ada komentar.';
-                    list.appendChild(p);
-                }
-                d.comments.forEach(function (c) { list.appendChild(render(c)); });
-                if (form) { form.hidden = false; }
-            })
+            .then(function (d) { paint(d.comments || []); })
             .catch(function () { list.textContent = 'Komentar gagal dimuat.'; loaded = false; });
     }
 
@@ -58,6 +88,21 @@
     }
 
     if (form) {
+        var ta = form.querySelector('#c-body') || form.body;
+        function openComposer() { form.classList.add('is-open'); }
+        function closeComposer() {
+            if (ta && !ta.value.trim() && !form.contains(document.activeElement)) {
+                form.classList.remove('is-open');
+            }
+        }
+        if (ta) {
+            ta.addEventListener('focus', openComposer);
+            form.addEventListener('focusout', function () { setTimeout(closeComposer, 0); });
+        }
+        box.__openComposer = function () {
+            openComposer();
+            if (ta) { ta.focus({ preventScroll: true }); }
+        };
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var msg = form.querySelector('.news-comments__msg');
@@ -76,6 +121,8 @@
                   list.insertBefore(render(res.d.comment), list.firstChild);
                   if (window.jdTrack) { window.jdTrack('comment_post', { content_type: 'article' }); }
                   form.body.value = '';
+                  form.classList.remove('is-open');
+                  if (ta) { ta.blur(); }
               }).catch(function () { msg.textContent = 'Gagal mengirim komentar.'; });
         });
     }

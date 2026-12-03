@@ -1533,12 +1533,12 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .jd-ad:has(.jd-ad__unit[data-ad-status="unfilled"]), .jd-ad__unit[data-ad-status="unfilled"] { display: none !important; }
 
 /* Discussion (poll + optional Kata netizen) lives inside the Komentar lavender card, same chrome as Sumber/Komentar. */
-#diskusi, #kata-netizen, #komentar, .news-comments__sub { scroll-margin-top: 96px; }
+#diskusi, #komentar, #tulis-komentar, .news-comments__sub { scroll-margin-top: 96px; }
 .news-comments h2, .news-sources h2, .news-faq h2 {
   font-family: var(--font-display);
   font-weight: 800;
 }
-.news-comments h3, .news-comments__sub, .news-netizen h3 {
+.news-comments h3, .news-comments__sub {
   margin: 0 0 8px;
   font-family: var(--font-display);
   font-weight: 800;
@@ -1633,19 +1633,7 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .news-poll__write:active { opacity: .7; }
 .news-poll__write:focus-visible { outline: 3px solid var(--clay-focus); outline-offset: 3px; border-radius: 6px; }
 
-/* Kata netizen: same .news-comment rows as the article comment list, plus a source line. */
-.news-netizen { margin: 22px 0 8px; padding: 18px 0 0; border-top: 1px solid rgba(120, 100, 170, .22); }
-.news-netizen > .news-comments__hint { margin: 0 0 12px; color: inherit; opacity: .8; }
-.news-netizen .news-comment:first-child { padding-top: 0; }
-.news-netizen .news-comment:last-child { border-bottom: 0; padding-bottom: 0; }
-.news-comment__meta {
-  margin-left: 8px;
-  font-size: .8rem;
-  font-weight: 700;
-  opacity: .75;
-  overflow-wrap: anywhere;
-}
-.news-comment time.news-date { margin-left: 8px; color: inherit; opacity: .75; }
+/* Sourced comments share .news-comment; a source line under the name marks the origin. */
 .news-comment__source {
   margin: 8px 0 0;
   font-size: .85rem;
@@ -1661,5 +1649,35 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .news-comment__source a:hover { text-decoration-thickness: 2px; }
 .news-comment__source a:active { opacity: .7; }
 .news-comment__source a:focus-visible { outline: 3px solid var(--clay-focus); outline-offset: 3px; border-radius: 6px; }
+
+.news-comments__form { margin: 0 0 16px; }
+.news-comments__login { margin: 0 0 16px; }
+.news-comments__form textarea.clay-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  max-height: 44px;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.45;
+  transition: min-height .15s ease, max-height .15s ease;
+}
+.news-comments__form.is-open textarea.clay-input {
+  min-height: 96px;
+  max-height: 240px;
+  overflow: auto;
+  resize: vertical;
+}
+.news-comments__actions {
+  display: none;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.news-comments__form.is-open .news-comments__actions { display: flex; }
+.news-comments__actions .clay-btn:active {
+  transform: translateY(1px) scale(.98);
+  box-shadow: var(--clay-pressed);
+}
 
 .news-comments__sub { margin: 22px 0 12px; padding-top: 18px; border-top: 1px solid rgba(120, 100, 170, .22); }

@@ -307,7 +307,7 @@ final class ArticlePoll
     }
 
     /**
-     * @return list<array{id: string, platform: string, platform_label: string, handle: string, url: string, name: string, excerpt: ?string, posted: ?string, initials: string}>
+     * @return list<array{id: string, platform: string, platform_label: string, handle: string, url: string, name: string, excerpt: ?string, posted: ?string, at: ?string, initials: string}>
      */
     public static function socialPosts(int $articleId): array
     {
@@ -329,6 +329,7 @@ final class ArticlePoll
                     'name' => $name,
                     'excerpt' => $p->excerpt ?: null,
                     'posted' => $p->posted_at?->timezone('Asia/Makassar')->locale('id')->translatedFormat('j M Y'),
+                    'at' => $p->posted_at?->toIso8601String(),
                     'initials' => self::initials($p->display_name, $handle),
                 ];
             })->all();

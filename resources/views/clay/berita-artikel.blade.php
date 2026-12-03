@@ -90,28 +90,26 @@
                 <p class="news-poll__cta">Punya pendapat sendiri? <button type="button" class="news-poll__write" data-poll-write>Tulis komentar</button></p>
             </div>
 
-            @if (! empty($article['social']))
-            <div class="news-netizen" id="kata-netizen" aria-labelledby="netizen-h">
-                <h3 id="netizen-h">Kata netizen</h3>
-                <p class="news-comments__hint">Bukan komentar pembaca Jadidaring. Tiap entri merujuk ke komentar aslinya di platform lain.</p>
-                @foreach ($article['social'] as $p)
-                    @include('clay._news-sourced-comment', ['p' => $p])
-                @endforeach
-            </div>
-            @endif
-
             <h3 class="news-comments__sub">Komentar</h3>
-            <div class="news-comments__list" aria-live="polite"><p class="news-comments__hint">Komentar dimuat saat Anda menggulir ke sini…</p></div>
             @auth
-                <form class="clay-form news-comments__form" hidden>
-                    <label for="c-body">Tulis komentar</label>
-                    <textarea class="clay-input" id="c-body" name="body" rows="3" maxlength="1000" required></textarea>
-                    <button class="clay-btn clay-btn--primary" type="submit">Kirim</button>
+                <form class="clay-form news-comments__form" id="tulis-komentar">
+                    <label class="sr-only" for="c-body">Tulis komentar</label>
+                    <textarea class="clay-input" id="c-body" name="body" rows="1" maxlength="1000" required placeholder="Tulis komentar…"></textarea>
+                    <div class="news-comments__actions">
+                        <button class="clay-btn clay-btn--primary" type="submit">Kirim</button>
+                    </div>
                     <p class="news-comments__msg" role="status"></p>
                 </form>
             @else
-                <p><a href="/masuk">Masuk</a> atau <a href="/daftar">daftar</a> untuk berkomentar.</p>
+                <p class="news-comments__login" id="tulis-komentar"><a href="/masuk">Masuk</a> atau <a href="/daftar">daftar</a> untuk berkomentar.</p>
             @endauth
+            <div class="news-comments__list" aria-live="polite">
+                @forelse (($article['social'] ?? []) as $p)
+                    @include('clay._news-sourced-comment', ['p' => $p])
+                @empty
+                    <p class="news-comments__hint">Komentar dimuat saat Anda menggulir ke sini…</p>
+                @endforelse
+            </div>
         </section>
     </article>
     <script src="{{ \App\Support\AssetUrl::to('js/news-comments.js') }}" defer></script>
