@@ -1,7 +1,7 @@
 /* Jadidaring service worker. Network-first, no content caching.
    Only the offline fallback page (+ logo) is precached. Bump VERSION to roll a new worker.
    Also shows Web Push notifications (news / Bed Time Stories) and opens their page on click. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'jd-offline-' + VERSION;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/marketing/images/logo-mark-light.svg'];
@@ -32,21 +32,43 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+// Quiet hours use the device's local clock (not the server). 21:00–06:59 is silent; 07:00–20:59 is unchanged.
+// Exported for unit tests via the same source file (see tests/js/quiet-hours.test.cjs).
+const QUIET_HOUR_START = 21; // inclusive
+const QUIET_HOUR_END = 7;    // exclusive — 07:00 is loud again
+const QUIET_HOUR_NOTE = '🔕 Masuk tanpa suara (jam tenang 21.00–07.00, jam HP kamu)';
+
+function isQuietHour(now) {
+  const h = (now instanceof Date ? now : new Date()).getHours();
+  return h >= QUIET_HOUR_START || h < QUIET_HOUR_END;
+}
+
+function pushNotificationInit(data, now) {
+  const quiet = isQuietHour(now);
+  let body = data.body || '';
+  if (quiet) body = body ? (body + '\n' + QUIET_HOUR_NOTE) : QUIET_HOUR_NOTE;
+  const options = {
+    body: body,
+    icon: data.icon || '/web-app-manifest-192x192.png?v=2',
+    badge: data.badge || '/images/push-badge-96.png?v=1',
+    tag: data.tag || undefined,
+    renotify: quiet ? false : !!data.tag,
+    lang: 'id',
+    data: { url: (typeof data.url === 'string' && data.url.charAt(0) === '/') ? data.url : '/' }
+  };
+  if (quiet) {
+    options.silent = true;
+    options.vibrate = [];
+  }
+  return { title: data.title || 'Jadidaring', options: options };
+}
+
 // Web Push: payload {title, body, url, icon, badge, tag} (JSON). Always show something: iOS/Chrome revoke silent pushes.
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
-  const title = data.title || 'Jadidaring';
-  const url = (typeof data.url === 'string' && data.url.charAt(0) === '/') ? data.url : '/';
-  event.waitUntil(self.registration.showNotification(title, {
-    body: data.body || '',
-    icon: data.icon || '/web-app-manifest-192x192.png?v=2',
-    badge: data.badge || '/images/push-badge-96.png?v=1',
-    tag: data.tag || undefined,
-    renotify: !!data.tag,
-    lang: 'id',
-    data: { url: url }
-  }));
+  const shown = pushNotificationInit(data, new Date());
+  event.waitUntil(self.registration.showNotification(shown.title, shown.options));
 });
 
 self.addEventListener('notificationclick', (event) => {

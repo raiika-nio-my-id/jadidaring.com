@@ -34,7 +34,7 @@
   }
   function registration() {
     return navigator.serviceWorker.getRegistration('/').then(function (reg) {
-      return reg || navigator.serviceWorker.register('/sw.js?v=2', { scope: '/' });
+      return reg || navigator.serviceWorker.register('/sw.js?v=3', { scope: '/' });
     }).then(function () { return navigator.serviceWorker.ready; });
   }
   function currentSub() {
@@ -73,6 +73,7 @@
         '<div class="jd-push-head"><h2 id="jd-push-title"><span aria-hidden="true">🔔</span> Notifikasi Jaring</h2>' +
         '<button type="button" class="clay-pill jd-push-x" data-push-close aria-label="Tutup">✕</button></div>' +
         '<p class="jd-push-lead" id="jd-push-lead">Pilih kabar yang mau kamu terima di perangkat ini. Bisa diubah kapan saja.</p>' +
+        '<p class="jd-push-quiet">Notifikasi jam 21.00–07.00 (jam HP kamu) masuk tanpa suara.</p>' +
         '<div class="jd-push-note jd-push-note--ios" data-note="ios" hidden><strong>Pakai iPhone/iPad?</strong> Notifikasi hanya bisa diaktifkan dari aplikasi di Layar Utama:' +
           '<ol><li>Di Safari, ketuk ikon <strong>Bagikan (Share)</strong>, lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>' +
           '<li>Buka <strong>Jaring</strong> dari ikon tersebut, lalu aktifkan notifikasi di sini.</li></ol></div>' +

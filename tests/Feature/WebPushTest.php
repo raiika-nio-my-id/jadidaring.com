@@ -366,9 +366,15 @@ class WebPushTest extends TestCase
         $this->assertStringContainsString('showNotification', $sw);
         $this->assertStringContainsString("addEventListener('notificationclick'", $sw);
         $this->assertStringContainsString('openWindow', $sw);
+        $this->assertStringContainsString('function isQuietHour', $sw);
+        $this->assertStringContainsString('options.silent = true', $sw);
+        $this->assertStringContainsString('options.vibrate = []', $sw);
+        $this->assertStringContainsString('renotify: quiet ? false : !!data.tag', $sw);
+        $this->assertStringContainsString('Masuk tanpa suara (jam tenang 21.00–07.00, jam HP kamu)', $sw);
 
         $js = (string) file_get_contents(public_path('js/jd-push.js'));
         $this->assertStringContainsString('role="dialog" aria-modal="true"', $js);
+        $this->assertStringContainsString('Notifikasi jam 21.00–07.00 (jam HP kamu) masuk tanpa suara.', $js);
         $this->assertStringContainsString('Tambah ke Layar Utama (Add to Home Screen)', $js);
         $this->assertStringContainsString("matchMedia('(display-mode: standalone)')", $js);
         // requestPermission only inside save() (the button click), never at load.

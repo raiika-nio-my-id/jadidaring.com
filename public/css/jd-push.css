@@ -11,7 +11,7 @@
 .jd-push-on .jd-push-cta__btn { background: var(--clay-surface); color: var(--clay-ink); }
 
 .jd-push-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 20px 0; padding: 14px 16px; border-radius: var(--radius-md); background: var(--clay-surface); color: var(--clay-ink); box-shadow: var(--clay-out), var(--clay-in); }
-.jd-push-row__text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 200px; min-width: 0; }
+.jd-push-row__text { display: flex; flex-direction: column; gap: 8px; flex: 1 1 200px; min-width: 0; }
 
 /* Sheet (mobile) / centered dialog (desktop) */
 html.jd-push-lock, html.jd-push-lock body { overflow: hidden; }
@@ -30,7 +30,8 @@ html.jd-push-lock, html.jd-push-lock body { overflow: hidden; }
 .jd-push-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .jd-push-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
 .jd-push-x { padding: 0; width: 44px; color: var(--clay-ink); font-size: 18px; flex: 0 0 auto; }
-.jd-push-lead { margin: 0 0 16px; color: var(--clay-ink-2); line-height: 1.5; }
+.jd-push-lead { margin: 0; color: var(--clay-ink-2); line-height: 1.5; }
+.jd-push-quiet { margin: 8px 0 16px; color: var(--clay-ink-2); font-size: 14px; line-height: 1.45; }
 
 .jd-push-note { margin: 0 0 16px; padding: 14px 16px; border-radius: var(--radius-sm); line-height: 1.5; font-size: 15px; }
 .jd-push-note[hidden] { display: none; }

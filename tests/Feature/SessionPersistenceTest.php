@@ -28,7 +28,7 @@ class SessionPersistenceTest extends TestCase
         $member = User::factory()->member()->create();
         $this->actingAs($member);
 
-        foreach (['/sw.js', '/sw.js?v=2', '/site.webmanifest', '/robots.txt', '/sitemap.xml', '/a/css/jd-vt.css', '/tidak-ada.css', '/tidak-ada.webp'] as $uri) {
+        foreach (['/sw.js', '/sw.js?v=3', '/site.webmanifest', '/robots.txt', '/sitemap.xml', '/a/css/jd-vt.css', '/tidak-ada.css', '/tidak-ada.webp'] as $uri) {
             $this->assertNoCookies($this->withCookie(config('session.cookie'), 'x')->get(self::H.$uri), $uri);
         }
         $this->assertNoCookies($this->get(self::H.'/sw.js'), '/sw.js (anonymous)');

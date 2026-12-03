@@ -28,6 +28,7 @@
                 <div class="jd-push-row__text">
                     <strong>Notifikasi</strong>
                     <span class="news-meta"><span class="jd-push-when-off">Belum aktif di perangkat ini.</span><span class="jd-push-when-on">Aktif di perangkat ini.</span> Atur berita &amp; dongeng yang mau kamu terima.</span>
+                    <span class="news-meta jd-push-quiet-hint">Notifikasi jam 21.00–07.00 (jam HP kamu) masuk tanpa suara.</span>
                 </div>
                 <button type="button" class="clay-btn clay-btn--secondary" data-push-open data-push-context="akun" aria-haspopup="dialog"><span aria-hidden="true">🔔</span> <span class="jd-push-when-off">Atur Notifikasi</span><span class="jd-push-when-on">Kelola</span></button>
             </div>
