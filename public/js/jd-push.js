@@ -34,7 +34,7 @@
   }
   function registration() {
     return navigator.serviceWorker.getRegistration('/').then(function (reg) {
-      return reg || navigator.serviceWorker.register('/sw.js?v=3', { scope: '/' });
+      return reg || navigator.serviceWorker.register('/sw.js?v=4', { scope: '/' });
     }).then(function () { return navigator.serviceWorker.ready; });
   }
   function currentSub() {
@@ -279,4 +279,12 @@
   else if (root.classList.contains('jd-push-on')) { setOn(false); }
 
   window.jdPush = { open: open, close: close, refresh: refresh, isIOS: isIOS, standalone: standalone, supported: supported };
+
+  // Open the settings sheet from a notification action (/notifikasi or ?notif=atur). Never requests permission here.
+  var autoOpen = location.pathname === '/notifikasi' || /(?:^|[?&])notif=atur(?:&|$)/.test(location.search);
+  if (autoOpen) {
+    var start = function () { open(document.querySelector('[data-push-open]')); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  }
 })();

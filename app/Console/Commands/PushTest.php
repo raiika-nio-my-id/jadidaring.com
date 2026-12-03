@@ -119,10 +119,11 @@ class PushTest extends Command
         return [
             'title' => 'Tes notifikasi Jadidaring',
             'body' => 'Kalau kamu lihat logo JR di pojok kiri atas, badge baru sudah jalan ✅',
-            'url' => 'https://jadidaring.com/',
+            'url' => '/',
             'icon' => '/web-app-manifest-192x192.png?v=2',
             'badge' => '/images/push-badge-96.png?v=1',
-            'tag' => 'push-test-'.now()->timestamp,
+            'tag' => 'jd-berita',
+            'kind' => 'berita',
         ];
     }
 

@@ -171,6 +171,28 @@ class WebPushTest extends TestCase
         $this->postJson(self::SITE.'/api/push/unsubscribe', ['endpoint' => $endpoint])->assertOk()->assertJson(['deleted' => false]);
     }
 
+    public function test_unsubscribe_deletes_only_the_matching_endpoint(): void
+    {
+        $this->enablePush();
+        $keep = 'https://fcm.googleapis.com/fcm/send/keep-one';
+        $drop = 'https://fcm.googleapis.com/fcm/send/drop-one';
+        $this->postJson(self::SITE.'/api/push/subscribe', $this->subscribePayload($keep, ['must_know' => true]))->assertCreated();
+        $this->postJson(self::SITE.'/api/push/subscribe', $this->subscribePayload($drop, ['bedtime_stories' => true]))->assertCreated();
+        $this->assertSame(2, PushSubscription::query()->count());
+
+        $this->postJson(self::SITE.'/api/push/unsubscribe', ['endpoint' => $drop])
+            ->assertOk()
+            ->assertJson(['subscribed' => false, 'deleted' => true]);
+
+        $this->assertSame(1, PushSubscription::query()->count());
+        $this->assertTrue(PushSubscription::query()->where('endpoint', $keep)->exists());
+        $this->assertFalse(PushSubscription::query()->where('endpoint', $drop)->exists());
+        $this->postJson(self::SITE.'/api/push/unsubscribe', ['endpoint' => $keep])
+            ->assertOk()
+            ->assertJson(['deleted' => true]);
+        $this->assertSame(0, PushSubscription::query()->count());
+    }
+
     public function test_subscribe_validation(): void
     {
         $endpoint = 'https://push.example.com/x';
@@ -358,6 +380,38 @@ class WebPushTest extends TestCase
             ->assertSee('data-push-open data-push-context="akun"', false);
     }
 
+    public function test_notifikasi_page_is_public_and_loads_the_settings_sheet(): void
+    {
+        $html = $this->get(self::SITE.'/notifikasi')->assertOk()
+            ->assertSee('Atur notifikasi')
+            ->assertSee('Notifikasi jam 21.00–07.00 (jam HP kamu) masuk tanpa suara.')
+            ->assertSee('data-push-open data-push-context="berita"', false)
+            ->assertSee('/a/js/jd-push.js?v=', false)
+            ->assertSee("register('/sw.js?v=4'", false)
+            ->getContent();
+        $this->assertSame(1, substr_count($html, 'js/jd-push.js'));
+    }
+
+    public function test_payloads_use_kind_and_group_tags(): void
+    {
+        $article = $this->article('teknologi', false);
+        $news = WebPush::articlePayload($article);
+        $this->assertSame('berita', $news['kind']);
+        $this->assertSame('jd-berita', $news['tag']);
+        $this->assertSame($article->url(), $news['url']);
+        $this->assertSame($article->title, $news['body']);
+
+        $story = BedtimeStory::query()->create([
+            'title' => 'Dongeng uji grouping', 'slug' => 'dongeng-uji-grouping', 'author' => 'Penulis', 'language' => 'id',
+            'body' => 'Isi dongeng.', 'status' => 'published', 'published_at' => now()->subMinute(),
+        ]);
+        $bed = WebPush::bedtimePayload($story);
+        $this->assertSame('dongeng', $bed['kind']);
+        $this->assertSame('jd-dongeng', $bed['tag']);
+        $this->assertSame($story->url(), $bed['url']);
+        $this->assertSame($story->title, $bed['body']);
+    }
+
     public function test_service_worker_handles_push_and_click_and_ui_never_auto_prompts(): void
     {
         $this->get(self::SITE.'/sw.js')->assertOk()->assertHeader('Content-Type', 'application/javascript; charset=utf-8');
@@ -371,6 +425,18 @@ class WebPushTest extends TestCase
         $this->assertStringContainsString('options.vibrate = []', $sw);
         $this->assertStringContainsString('renotify: quiet ? false : !!data.tag', $sw);
         $this->assertStringContainsString('Masuk tanpa suara (jam tenang 21.00–07.00, jam HP kamu)', $sw);
+        $this->assertStringContainsString("action: 'settings'", $sw);
+        $this->assertStringContainsString("title: 'Atur topik'", $sw);
+        $this->assertStringContainsString("action: 'unsubscribe'", $sw);
+        $this->assertStringContainsString("title: 'Berhenti'", $sw);
+        $this->assertStringContainsString("'/api/push/unsubscribe'", $sw);
+        $this->assertStringContainsString("function unsubscribeFromNotification", $sw);
+        $this->assertStringContainsString('Notifikasi Jadidaring dimatikan', $sw);
+        $this->assertStringContainsString('Mau nyalakan lagi? Tap di sini.', $sw);
+        $this->assertStringContainsString('jd-berita', $sw);
+        $this->assertStringContainsString('jd-dongeng', $sw);
+        $this->assertStringContainsString('function shownFromPayload', $sw);
+        $this->assertStringContainsString("SETTINGS_URL = '/notifikasi'", $sw);
 
         $js = (string) file_get_contents(public_path('js/jd-push.js'));
         $this->assertStringContainsString('role="dialog" aria-modal="true"', $js);

@@ -29,6 +29,7 @@ $cached = static fn (Illuminate\Routing\Route $r) => $r->withoutMiddleware($gues
 // Canonical public host (bare domain). Static paths are registered before
 // the legacy /{tenant} client-site group, so they always win.
 $cached(Route::get('/', [ClayController::class, 'home'])->name('clay.home'));
+$cached(Route::get('/notifikasi', [ClayController::class, 'notifications'])->name('clay.notifikasi'));
 $cached(Route::get('/berita/rss.xml', [FeedController::class, 'rss'])->name('clay.rss'));
 $cached(Route::get('/berita', [NewsController::class, 'index'])->name('clay.berita'));
 $cached(Route::get('/berita/{topik}', [NewsController::class, 'topic'])->name('clay.berita.topik'));

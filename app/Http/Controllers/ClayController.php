@@ -72,6 +72,15 @@ class ClayController extends Controller
         ]);
     }
 
+    public function notifications(): View
+    {
+        return view('clay.notifikasi', [
+            'metaTitle' => 'Atur notifikasi',
+            'metaDescription' => 'Atur notifikasi berita dan dongeng Jadidaring di perangkat ini. Jam 21.00–07.00 (jam HP kamu) masuk tanpa suara.',
+            'canonicalUrl' => 'https://'.TenantPath::host().'/notifikasi',
+        ]);
+    }
+
     public function game(Request $request): View|Response
     {
         $sort = strtolower((string) $request->query('sort', 'views'));

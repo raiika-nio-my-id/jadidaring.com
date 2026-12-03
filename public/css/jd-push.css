@@ -76,3 +76,7 @@ html.jd-push-lock, html.jd-push-lock body { overflow: hidden; }
 .jd-push-actions .clay-btn[hidden] { display: none; }
 .jd-push-off { background: transparent; color: var(--clay-danger); box-shadow: var(--clay-out), inset 0 0 0 2px color-mix(in srgb, var(--clay-danger) 55%, transparent); }
 .jd-push-save.is-busy, .jd-push-off.is-busy { opacity: .7; pointer-events: none; }
+
+.jd-push-page { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 20px; }
+.jd-push-page > * { margin: 0; }
+.jd-push-page .clay-btn { gap: 8px; }

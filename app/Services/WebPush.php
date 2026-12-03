@@ -90,7 +90,7 @@ final class WebPush
     }
 
     /**
-     * @return array{title: string, body: string, url: string, icon: string, badge: string, tag: string}
+     * @return array{title: string, body: string, url: string, icon: string, badge: string, tag: string, kind: string}
      */
     public static function articlePayload(Article $article): array
     {
@@ -102,12 +102,13 @@ final class WebPush
             'url' => $article->url(),
             'icon' => '/web-app-manifest-192x192.png?v=2',
             'badge' => '/images/push-badge-96.png?v=1',
-            'tag' => 'news-'.$article->id,
+            'tag' => 'jd-berita',
+            'kind' => 'berita',
         ];
     }
 
     /**
-     * @return array{title: string, body: string, url: string, icon: string, badge: string, tag: string}
+     * @return array{title: string, body: string, url: string, icon: string, badge: string, tag: string, kind: string}
      */
     public static function bedtimePayload(BedtimeStory $story): array
     {
@@ -117,7 +118,8 @@ final class WebPush
             'url' => $story->url(),
             'icon' => '/web-app-manifest-192x192.png?v=2',
             'badge' => '/images/push-badge-96.png?v=1',
-            'tag' => 'bedtime-'.$story->id,
+            'tag' => 'jd-dongeng',
+            'kind' => 'dongeng',
         ];
     }
 
