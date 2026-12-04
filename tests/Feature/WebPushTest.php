@@ -387,7 +387,7 @@ class WebPushTest extends TestCase
             ->assertSee('Notifikasi jam 21.00–07.00 (jam HP kamu) masuk tanpa suara.')
             ->assertSee('data-push-open data-push-context="berita"', false)
             ->assertSee('/a/js/jd-push.js?v=', false)
-            ->assertSee("register('/sw.js?v=4'", false)
+            ->assertSee("register('/sw.js?v=5'", false)
             ->getContent();
         $this->assertSame(1, substr_count($html, 'js/jd-push.js'));
     }

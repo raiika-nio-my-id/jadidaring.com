@@ -1,7 +1,7 @@
 /* Jadidaring service worker. Network-first, no content caching.
    Only the offline fallback page (+ logo) is precached. Bump VERSION to roll a new worker.
    Also shows Web Push notifications (news / Bed Time Stories) and opens their page on click. */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'jd-offline-' + VERSION;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/marketing/images/logo-mark-light.svg'];
@@ -225,6 +225,33 @@ function unsubscribeFromNotification() {
   })();
 }
 
+
+// If actions / a large data payload can't be shown, fall back to a minimal notification
+// so Chrome does not treat the push as silent (and the reader still sees the headline).
+function fallbackShowOptions(options) {
+  const o = Object.assign({}, options || {});
+  delete o.actions;
+  delete o.vibrate;
+  const data = o.data && typeof o.data === 'object' ? o.data : {};
+  o.data = { url: data.url || '/', kind: data.kind || 'berita' };
+  return o;
+}
+
+function leftoverNotifications(all, kind, keepTag) {
+  const list = Array.isArray(all) ? all : [];
+  return list.filter(function (n) {
+    return notificationKind(n) === kind && n.tag !== keepTag;
+  });
+}
+
+async function showPushNotification(shown) {
+  try {
+    await self.registration.showNotification(shown.title, shown.options);
+  } catch (e) {
+    await self.registration.showNotification(shown.title, fallbackShowOptions(shown.options));
+  }
+}
+
 // Web Push: payload {title, body, url, icon, badge, tag, kind} (JSON). Always show something: iOS/Chrome revoke silent pushes.
 self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
@@ -237,8 +264,15 @@ self.addEventListener('push', (event) => {
       existing = all.filter((n) => notificationKind(n) === kind);
     } catch (e) { existing = []; }
     const shown = shownFromPayload(data, new Date(), existing);
-    await Promise.all(existing.map((n) => { try { n.close(); } catch (e) {} return null; }));
-    await self.registration.showNotification(shown.title, shown.options);
+    // Show first: closing the current tray item before showNotification can
+    // leave a stale notification (or none) if the rich payload fails to display.
+    await showPushNotification(shown);
+    try {
+      const after = await self.registration.getNotifications();
+      leftoverNotifications(after, kindOf(data), shown.options && shown.options.tag).forEach(function (n) {
+        try { n.close(); } catch (e) {}
+      });
+    } catch (e) {}
   })());
 });
 

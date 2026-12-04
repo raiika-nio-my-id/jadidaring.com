@@ -159,3 +159,33 @@ test('unsubscribe confirmation is silent and points at /notifikasi, without acti
   assert.equal(conf.options.data.url, '/notifikasi');
   assert.equal('actions' in conf.options, false);
 });
+
+test('leftoverNotifications keeps the just-shown tag and only closes other tags of the same kind', () => {
+  const tray = [
+    existingNote({ tag: 'jd-berita' }),
+    existingNote({ tag: 'news-629', data: { kind: 'berita', url: '/berita/teknologi/jensen' } }),
+    existingNote({
+      title: 'Dongeng · Jadidaring',
+      tag: 'jd-dongeng',
+      data: { kind: 'dongeng', url: '/bed-time-stories/x', items: [] },
+    }),
+  ];
+  const left = sw.leftoverNotifications(tray, 'berita', 'jd-berita');
+  assert.equal(left.length, 1);
+  assert.equal(left[0].tag, 'news-629');
+});
+
+test('fallbackShowOptions strips actions and items so a failed rich payload can still be shown', () => {
+  const shown = sw.shownFromPayload(
+    { title: 'Indonesia · Jadidaring', body: 'Sampah Besar di Jakarta', url: '/berita/indonesia/sampah', tag: 'jd-berita', kind: 'news' },
+    atHour(14, 30),
+    []
+  );
+  const fallback = sw.fallbackShowOptions(shown.options);
+  assert.equal('actions' in fallback, false);
+  assert.equal('vibrate' in fallback, false);
+  assert.equal(fallback.data.url, '/berita/indonesia/sampah');
+  assert.equal(fallback.data.kind, 'berita');
+  assert.equal('items' in fallback.data, false);
+  assert.equal(shown.options.actions.length, 2);
+});

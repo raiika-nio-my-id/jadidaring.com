@@ -34,7 +34,7 @@ class PwaTest extends TestCase
         $this->assertStringContainsString('no-cache', $res->headers->get('Cache-Control'));
 
         $js = (string) file_get_contents(resource_path('pwa/sw.js'));
-        $this->assertStringContainsString("const VERSION = 'v5'", $js);
+        $this->assertStringContainsString("const VERSION = 'v6'", $js);
         $this->assertStringContainsString('function isQuietHour', $js);
         $this->assertStringContainsString("silent = true", $js);
         $this->assertStringContainsString('Masuk tanpa suara (jam tenang 21.00–07.00, jam HP kamu)', $js);
@@ -85,8 +85,8 @@ class PwaTest extends TestCase
 
     public function test_public_pages_register_the_worker_but_admin_does_not(): void
     {
-        $this->get('http://jadidaring.test/')->assertSee("register('/sw.js?v=4'", false);
-        $this->get('http://jadidaring.test/berita')->assertSee("register('/sw.js?v=4'", false);
+        $this->get('http://jadidaring.test/')->assertSee("register('/sw.js?v=5'", false);
+        $this->get('http://jadidaring.test/berita')->assertSee("register('/sw.js?v=5'", false);
         $this->get('http://admin.jadidaring.test/login')->assertDontSee('serviceWorker', false);
     }
 }
