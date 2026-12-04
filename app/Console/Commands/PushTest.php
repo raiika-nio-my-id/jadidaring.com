@@ -122,7 +122,7 @@ class PushTest extends Command
             'url' => '/',
             'icon' => '/web-app-manifest-192x192.png?v=2',
             'badge' => '/images/push-badge-96.png?v=1',
-            'tag' => 'jd-berita',
+            'tag' => 'jd-berita-test',
             'kind' => 'berita',
         ];
     }

@@ -387,17 +387,17 @@ class WebPushTest extends TestCase
             ->assertSee('Notifikasi jam 21.00–07.00 (jam HP kamu) masuk tanpa suara.')
             ->assertSee('data-push-open data-push-context="berita"', false)
             ->assertSee('/a/js/jd-push.js?v=', false)
-            ->assertSee("register('/sw.js?v=5'", false)
+            ->assertSee("register('/sw.js?v=6'", false)
             ->getContent();
         $this->assertSame(1, substr_count($html, 'js/jd-push.js'));
     }
 
-    public function test_payloads_use_kind_and_group_tags(): void
+    public function test_payloads_use_kind_and_unique_tags(): void
     {
         $article = $this->article('teknologi', false);
         $news = WebPush::articlePayload($article);
         $this->assertSame('berita', $news['kind']);
-        $this->assertSame('jd-berita', $news['tag']);
+        $this->assertSame('jd-berita-'.$article->id, $news['tag']);
         $this->assertSame($article->url(), $news['url']);
         $this->assertSame($article->title, $news['body']);
 
@@ -407,7 +407,7 @@ class WebPushTest extends TestCase
         ]);
         $bed = WebPush::bedtimePayload($story);
         $this->assertSame('dongeng', $bed['kind']);
-        $this->assertSame('jd-dongeng', $bed['tag']);
+        $this->assertSame('jd-dongeng-'.$story->id, $bed['tag']);
         $this->assertSame($story->url(), $bed['url']);
         $this->assertSame($story->title, $bed['body']);
     }
@@ -433,9 +433,12 @@ class WebPushTest extends TestCase
         $this->assertStringContainsString("function unsubscribeFromNotification", $sw);
         $this->assertStringContainsString('Notifikasi Jadidaring dimatikan', $sw);
         $this->assertStringContainsString('Mau nyalakan lagi? Tap di sini.', $sw);
-        $this->assertStringContainsString('jd-berita', $sw);
-        $this->assertStringContainsString('jd-dongeng', $sw);
         $this->assertStringContainsString('function shownFromPayload', $sw);
+        $this->assertStringContainsString('function fallbackShowOptions', $sw);
+        $this->assertStringContainsString('function showPushNotification', $sw);
+        $this->assertStringNotContainsString('berita baru dari Jadidaring', $sw);
+        $this->assertStringNotContainsString('function leftoverNotifications', $sw);
+        $this->assertStringNotContainsString('function summaryCopy', $sw);
         $this->assertStringContainsString("SETTINGS_URL = '/notifikasi'", $sw);
 
         $js = (string) file_get_contents(public_path('js/jd-push.js'));

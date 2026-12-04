@@ -34,7 +34,7 @@
   }
   function registration() {
     return navigator.serviceWorker.getRegistration('/').then(function (reg) {
-      return reg || navigator.serviceWorker.register('/sw.js?v=5', { scope: '/' });
+      return reg || navigator.serviceWorker.register('/sw.js?v=6', { scope: '/' });
     }).then(function () { return navigator.serviceWorker.ready; });
   }
   function currentSub() {

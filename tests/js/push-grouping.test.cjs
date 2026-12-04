@@ -35,119 +35,77 @@ function atHour(hour, minutes) {
   return new Date(2026, 11, 4, hour, minutes == null ? 0 : minutes, 0);
 }
 
-function existingNote(partial) {
-  return Object.assign({
-    title: 'Teknologi · Jadidaring',
-    tag: 'jd-berita',
-    data: {
-      kind: 'berita',
-      url: '/berita/teknologi/a',
-      items: [{ title: 'Teknologi · Jadidaring', headline: 'Artikel lama', url: '/berita/teknologi/a' }],
-    },
-  }, partial);
-}
-
-test('single news push stays a single notification and opens the article', () => {
+test('single news push stays a single notification, keeps the unique tag, and opens the article', () => {
   const shown = sw.shownFromPayload(
-    { title: 'Teknologi · Jadidaring', body: 'Laravel merilis pembaruan', url: '/berita/teknologi/laravel', kind: 'berita' },
-    atHour(10, 0),
-    []
+    { title: 'Teknologi · Jadidaring', body: 'Laravel merilis pembaruan', url: '/berita/teknologi/laravel', tag: 'jd-berita-12', kind: 'berita' },
+    atHour(14, 30)
   );
   assert.equal(shown.title, 'Teknologi · Jadidaring');
   assert.equal(shown.options.body, 'Laravel merilis pembaruan');
+  assert.equal(shown.options.tag, 'jd-berita-12');
+  assert.equal(shown.options.renotify, true);
+  assert.equal(shown.options.silent, undefined);
   assert.equal(shown.options.data.url, '/berita/teknologi/laravel');
-  assert.equal(shown.options.tag, 'jd-berita');
   assert.equal(shown.options.data.kind, 'berita');
-  assert.equal(shown.options.data.items.length, 1);
-  assert.equal(shown.options.renotify, true);
-  assert.equal('silent' in shown.options, false);
-  const actionLabels = shown.options.actions.map((a) => a.action + ':' + a.title);
-  assert.equal(actionLabels.length, 2);
-  assert.equal(actionLabels[0], 'settings:Atur topik');
-  assert.equal(actionLabels[1], 'unsubscribe:Berhenti');
+  assert.equal('items' in shown.options.data, false);
+  assert.equal(shown.options.actions.length, 2);
+  assert.equal(shown.options.actions[0].action, 'settings');
+  assert.equal(shown.options.actions[0].title, 'Atur topik');
+  assert.equal(shown.options.actions[1].action, 'unsubscribe');
+  assert.equal(shown.options.actions[1].title, 'Berhenti');
 });
 
-test('a second news push of the same kind becomes a summary of both', () => {
-  const shown = sw.shownFromPayload(
-    { title: 'Saham · Jadidaring', body: 'IHSG ditutup menguat', url: '/berita/saham/ihsg', kind: 'berita' },
-    atHour(10, 0),
-    [existingNote()]
+test('a second news push stays its own notification and does not become a summary', () => {
+  const first = sw.shownFromPayload(
+    { title: 'Teknologi · Jadidaring', body: 'Artikel lama', url: '/berita/teknologi/a', tag: 'jd-berita-1', kind: 'berita' },
+    atHour(14, 30)
   );
-  assert.equal(shown.title, '2 berita baru dari Jadidaring');
-  assert.equal(shown.options.body, 'Artikel lama\nIHSG ditutup menguat');
-  assert.equal(shown.options.data.url, '/berita');
-  assert.equal(shown.options.data.items.length, 2);
-  assert.equal(shown.options.tag, 'jd-berita');
-  assert.equal(shown.options.renotify, true);
-});
-
-test('summary body lists only the latest 3 titles when more are stacked', () => {
-  const existing = [
-    existingNote({ data: { kind: 'berita', url: '/berita/teknologi/a', items: [
-      { title: 't1', headline: 'Satu', url: '/1' },
-      { title: 't2', headline: 'Dua', url: '/2' },
-      { title: 't3', headline: 'Tiga', url: '/3' },
-    ] } }),
-  ];
-  const shown = sw.shownFromPayload(
-    { title: 'Baru', body: 'Empat', url: '/berita/teknologi/empat', kind: 'berita' },
-    atHour(10, 0),
-    existing
-  );
-  assert.equal(shown.title, '4 berita baru dari Jadidaring');
-  assert.equal(shown.options.body, 'Dua\nTiga\nEmpat');
-  assert.equal(shown.options.data.items.length, 4);
-  assert.equal(shown.options.data.url, '/berita');
-});
-
-test('dongeng groups separately from berita and opens the bedtime index', () => {
-  const newsStillOpen = [existingNote()];
-  const firstStory = sw.shownFromPayload(
-    { title: 'Dongeng malam ini 🌙', body: 'Si Kancil', url: '/bed-time-stories/si-kancil', kind: 'dongeng' },
-    atHour(20, 0),
-    newsStillOpen.filter((n) => sw.notificationKind(n) === 'dongeng')
-  );
-  assert.equal(firstStory.title, 'Dongeng malam ini 🌙');
-  assert.equal(firstStory.options.data.url, '/bed-time-stories/si-kancil');
-  assert.equal(firstStory.options.tag, 'jd-dongeng');
-
   const second = sw.shownFromPayload(
-    { title: 'Dongeng malam ini 🌙', body: 'Malin Kundang', url: '/bed-time-stories/malin', kind: 'dongeng' },
-    atHour(20, 0),
-    [{ tag: 'jd-dongeng', title: 'Dongeng malam ini 🌙', data: { kind: 'dongeng', url: '/bed-time-stories/si-kancil', items: [
-      { title: 'Dongeng malam ini 🌙', headline: 'Si Kancil', url: '/bed-time-stories/si-kancil' },
-    ] } }]
+    { title: 'Saham · Jadidaring', body: 'IHSG ditutup menguat', url: '/berita/saham/ihsg', tag: 'jd-berita-2', kind: 'berita' },
+    atHour(14, 31),
+    [{ title: first.title, tag: first.options.tag, data: first.options.data }]
   );
-  assert.equal(second.title, '2 dongeng baru dari Jadidaring');
-  assert.equal(second.options.body, 'Si Kancil\nMalin Kundang');
-  assert.equal(second.options.data.url, '/bed-time-stories');
-  assert.equal(second.options.tag, 'jd-dongeng');
+  assert.equal(second.title, 'Saham · Jadidaring');
+  assert.equal(second.options.body, 'IHSG ditutup menguat');
+  assert.equal(second.options.tag, 'jd-berita-2');
+  assert.notEqual(second.options.tag, first.options.tag);
+  assert.equal(second.title.includes('berita baru'), false);
+  assert.equal(second.options.data.url, '/berita/saham/ihsg');
 });
 
-test('summary respects quiet hours: silent, no renotify, note appended', () => {
-  const quiet = sw.shownFromPayload(
-    { title: 'Saham · Jadidaring', body: 'IHSG ditutup menguat', url: '/berita/saham/ihsg', kind: 'berita' },
-    atHour(21, 0),
-    [existingNote()]
+test('dongeng stays one notification per story with its own tag', () => {
+  const firstStory = sw.shownFromPayload(
+    { title: 'Dongeng malam ini 🌙', body: 'Si Kancil', url: '/bed-time-stories/si-kancil', tag: 'jd-dongeng-8', kind: 'dongeng' },
+    atHour(20, 5)
   );
-  assert.equal(quiet.title, '2 berita baru dari Jadidaring');
+  const second = sw.shownFromPayload(
+    { title: 'Dongeng malam ini 🌙', body: 'Malin Kundang', url: '/bed-time-stories/malin', tag: 'jd-dongeng-9', kind: 'dongeng' },
+    atHour(20, 6),
+    [{ tag: firstStory.options.tag, title: firstStory.title, data: firstStory.options.data }]
+  );
+  assert.equal(firstStory.options.tag, 'jd-dongeng-8');
+  assert.equal(firstStory.options.data.url, '/bed-time-stories/si-kancil');
+  assert.equal(second.title, 'Dongeng malam ini 🌙');
+  assert.equal(second.options.body, 'Malin Kundang');
+  assert.equal(second.options.tag, 'jd-dongeng-9');
+  assert.equal(second.options.data.url, '/bed-time-stories/malin');
+  assert.equal(second.title.includes('dongeng baru'), false);
+});
+
+test('quiet hours stay silent on a single article, with unique tag and no summary', () => {
+  const quiet = sw.shownFromPayload(
+    { title: 'Saham · Jadidaring', body: 'IHSG ditutup menguat', url: '/berita/saham/ihsg', tag: 'jd-berita-9', kind: 'berita' },
+    atHour(22, 0)
+  );
+  assert.equal(quiet.title, 'Saham · Jadidaring');
+  assert.equal(quiet.options.tag, 'jd-berita-9');
   assert.equal(quiet.options.silent, true);
   assert.equal(quiet.options.renotify, false);
   assert.ok(Array.isArray(quiet.options.vibrate) && quiet.options.vibrate.length === 0);
   assert.equal(
     quiet.options.body,
-    'Artikel lama\nIHSG ditutup menguat\n🔕 Masuk tanpa suara (jam tenang 21.00–07.00, jam HP kamu)'
+    'IHSG ditutup menguat\n🔕 Masuk tanpa suara (jam tenang 21.00–07.00, jam HP kamu)'
   );
-  assert.equal(quiet.options.data.items[0].headline, 'Artikel lama');
-  assert.equal(quiet.options.data.items[1].headline, 'IHSG ditutup menguat');
-});
-
-test('kindOf infers dongeng from bedtime url or tag when kind is missing', () => {
-  assert.equal(sw.kindOf({ url: '/bed-time-stories/x' }), 'dongeng');
-  assert.equal(sw.kindOf({ tag: 'bedtime-12' }), 'dongeng');
-  assert.equal(sw.kindOf({ tag: 'jd-dongeng' }), 'dongeng');
-  assert.equal(sw.kindOf({ kind: 'news', url: '/berita/x' }), 'berita');
-  assert.equal(sw.kindOf({ tag: 'news-9' }), 'berita');
 });
 
 test('unsubscribe confirmation is silent and points at /notifikasi, without actions', () => {
@@ -160,26 +118,10 @@ test('unsubscribe confirmation is silent and points at /notifikasi, without acti
   assert.equal('actions' in conf.options, false);
 });
 
-test('leftoverNotifications keeps the just-shown tag and only closes other tags of the same kind', () => {
-  const tray = [
-    existingNote({ tag: 'jd-berita' }),
-    existingNote({ tag: 'news-629', data: { kind: 'berita', url: '/berita/teknologi/jensen' } }),
-    existingNote({
-      title: 'Dongeng · Jadidaring',
-      tag: 'jd-dongeng',
-      data: { kind: 'dongeng', url: '/bed-time-stories/x', items: [] },
-    }),
-  ];
-  const left = sw.leftoverNotifications(tray, 'berita', 'jd-berita');
-  assert.equal(left.length, 1);
-  assert.equal(left[0].tag, 'news-629');
-});
-
-test('fallbackShowOptions strips actions and items so a failed rich payload can still be shown', () => {
+test('fallbackShowOptions strips actions so a failed rich payload can still be shown', () => {
   const shown = sw.shownFromPayload(
-    { title: 'Indonesia · Jadidaring', body: 'Sampah Besar di Jakarta', url: '/berita/indonesia/sampah', tag: 'jd-berita', kind: 'news' },
-    atHour(14, 30),
-    []
+    { title: 'Indonesia · Jadidaring', body: 'Sampah Besar di Jakarta', url: '/berita/indonesia/sampah', tag: 'jd-berita-631', kind: 'berita' },
+    atHour(14, 30)
   );
   const fallback = sw.fallbackShowOptions(shown.options);
   assert.equal('actions' in fallback, false);
@@ -188,4 +130,11 @@ test('fallbackShowOptions strips actions and items so a failed rich payload can 
   assert.equal(fallback.data.kind, 'berita');
   assert.equal('items' in fallback.data, false);
   assert.equal(shown.options.actions.length, 2);
+});
+
+test('grouping helpers are gone from the worker', () => {
+  assert.equal(typeof sw.leftoverNotifications, 'undefined');
+  assert.equal(typeof sw.summaryCopy, 'undefined');
+  assert.equal(typeof sw.kindTag, 'undefined');
+  assert.equal(typeof sw.collectGroupItems, 'undefined');
 });

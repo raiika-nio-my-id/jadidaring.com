@@ -102,7 +102,7 @@ final class WebPush
             'url' => $article->url(),
             'icon' => '/web-app-manifest-192x192.png?v=2',
             'badge' => '/images/push-badge-96.png?v=1',
-            'tag' => 'jd-berita',
+            'tag' => 'jd-berita-'.$article->id,
             'kind' => 'berita',
         ];
     }
@@ -118,7 +118,7 @@ final class WebPush
             'url' => $story->url(),
             'icon' => '/web-app-manifest-192x192.png?v=2',
             'badge' => '/images/push-badge-96.png?v=1',
-            'tag' => 'jd-dongeng',
+            'tag' => 'jd-dongeng-'.$story->id,
             'kind' => 'dongeng',
         ];
     }

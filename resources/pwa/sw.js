@@ -1,7 +1,7 @@
 /* Jadidaring service worker. Network-first, no content caching.
    Only the offline fallback page (+ logo) is precached. Bump VERSION to roll a new worker.
    Also shows Web Push notifications (news / Bed Time Stories) and opens their page on click. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'jd-offline-' + VERSION;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/marketing/images/logo-mark-light.svg'];
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 // Quiet hours use the device's local clock (not the server). 21:00–06:59 is silent; 07:00–20:59 is unchanged.
-// Exported for unit tests via the same source file (see tests/js/quiet-hours.test.cjs, tests/js/push-grouping.test.cjs).
+// Exported for unit tests via the same source file (see tests/js/quiet-hours.test.cjs and tests/js/push-grouping.test.cjs).
 const QUIET_HOUR_START = 21; // inclusive
 const QUIET_HOUR_END = 7;    // exclusive — 07:00 is loud again
 const QUIET_HOUR_NOTE = '🔕 Masuk tanpa suara (jam tenang 21.00–07.00, jam HP kamu)';
@@ -69,8 +69,7 @@ function pushNotificationInit(data, now) {
     lang: 'id',
     data: {
       url: safeUrl(data.url),
-      kind: data.kind || undefined,
-      items: data.items || undefined
+      kind: data.kind || undefined
     }
   };
   if (!data.noActions) options.actions = pushActions();
@@ -81,88 +80,19 @@ function pushNotificationInit(data, now) {
   return { title: data.title || 'Jadidaring', options: options };
 }
 
-function kindOf(data) {
+// One notification per article. The unique tag comes from the payload (jd-berita-<id> / jd-dongeng-<id>)
+// so Android can group them natively without this worker collapsing earlier items.
+function shownFromPayload(data, now) {
   data = data || {};
-  const kind = data.kind;
-  if (kind === 'dongeng' || kind === 'bedtime') return 'dongeng';
-  if (kind === 'berita' || kind === 'news') return 'berita';
-  const tag = String(data.tag || '');
-  if (tag === 'jd-dongeng' || tag.indexOf('bedtime') === 0) return 'dongeng';
-  if (tag === 'jd-berita' || tag.indexOf('news-') === 0) return 'berita';
-  const url = String(data.url || '');
-  if (url.indexOf('/bed-time-stories') === 0) return 'dongeng';
-  return 'berita';
-}
-
-function kindTag(kind) {
-  return kind === 'dongeng' ? 'jd-dongeng' : 'jd-berita';
-}
-
-function itemFromPayload(data) {
-  data = data || {};
-  return {
-    title: data.title || 'Jadidaring',
-    headline: data.body || '',
-    url: safeUrl(data.url)
-  };
-}
-
-function notificationKind(n) {
-  const tag = (n && n.tag) || '';
-  if (tag === 'jd-unsubscribed') return null;
-  const data = (n && n.data) || {};
-  return kindOf({ kind: data.kind, tag: tag, url: data.url });
-}
-
-function itemsFromNotification(n) {
-  const data = (n && n.data) || {};
-  if (Array.isArray(data.items) && data.items.length) return data.items.slice();
-  return [{
-    title: data.itemTitle || (n && n.title) || 'Jadidaring',
-    headline: data.headline || '',
-    url: safeUrl(data.url)
-  }];
-}
-
-function collectGroupItems(existingNotifications, newItem) {
-  const items = [];
-  (existingNotifications || []).forEach(function (n) {
-    itemsFromNotification(n).forEach(function (it) { items.push(it); });
-  });
-  items.push(newItem);
-  return items;
-}
-
-function summaryCopy(kind, items) {
-  const n = items.length;
-  const word = kind === 'dongeng' ? 'dongeng' : 'berita';
-  const listUrl = kind === 'dongeng' ? '/bed-time-stories' : '/berita';
-  if (n <= 1) {
-    const it = items[0] || { title: 'Jadidaring', headline: '', url: listUrl };
-    return { title: it.title, body: it.headline, url: it.url };
-  }
-  const latest = items.slice(-3);
-  return {
-    title: n + ' ' + word + ' baru dari Jadidaring',
-    body: latest.map(function (it) { return it.headline || it.title; }).join('\n'),
-    url: listUrl
-  };
-}
-
-function shownFromPayload(data, now, existingNotifications) {
-  const kind = kindOf(data);
-  const item = itemFromPayload(data);
-  const items = collectGroupItems(existingNotifications, item);
-  const copy = summaryCopy(kind, items);
   return pushNotificationInit({
-    title: copy.title,
-    body: copy.body,
-    url: copy.url,
-    icon: data && data.icon,
-    badge: data && data.badge,
-    tag: kindTag(kind),
-    kind: kind,
-    items: items
+    title: data.title || 'Jadidaring',
+    body: data.body || '',
+    url: data.url,
+    icon: data.icon,
+    badge: data.badge,
+    tag: data.tag,
+    kind: data.kind,
+    noActions: data.noActions
   }, now);
 }
 
@@ -237,13 +167,6 @@ function fallbackShowOptions(options) {
   return o;
 }
 
-function leftoverNotifications(all, kind, keepTag) {
-  const list = Array.isArray(all) ? all : [];
-  return list.filter(function (n) {
-    return notificationKind(n) === kind && n.tag !== keepTag;
-  });
-}
-
 async function showPushNotification(shown) {
   try {
     await self.registration.showNotification(shown.title, shown.options);
@@ -257,22 +180,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     let data = {};
     try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
-    let existing = [];
-    try {
-      const kind = kindOf(data);
-      const all = await self.registration.getNotifications();
-      existing = all.filter((n) => notificationKind(n) === kind);
-    } catch (e) { existing = []; }
-    const shown = shownFromPayload(data, new Date(), existing);
-    // Show first: closing the current tray item before showNotification can
-    // leave a stale notification (or none) if the rich payload fails to display.
+    const shown = shownFromPayload(data, new Date());
     await showPushNotification(shown);
-    try {
-      const after = await self.registration.getNotifications();
-      leftoverNotifications(after, kindOf(data), shown.options && shown.options.tag).forEach(function (n) {
-        try { n.close(); } catch (e) {}
-      });
-    } catch (e) {}
   })());
 });
 
