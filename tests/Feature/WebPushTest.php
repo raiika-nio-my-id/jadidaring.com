@@ -485,4 +485,37 @@ class WebPushTest extends TestCase
         $this->assertCount(2, $this->delivered);
         $this->artisan('push:test --send')->assertFailed();
     }
+
+    public function test_push_diag_lists_prefs_and_article_claim_times_without_secrets(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->sub('mine', [
+            'user_id' => $admin->id,
+            'must_know' => true,
+            'all_topics' => true,
+            'topics' => null,
+            'bedtime_stories' => true,
+            'last_notified_at' => now()->subHour(),
+        ]);
+        $sent = $this->article('teknologi', true, ['slug' => 'jensen-uji-diag', 'title' => 'Jensen uji diag', 'published_at' => now()->subMinutes(40)]);
+        $sent->forceFill(['push_notified_at' => now()->subMinutes(38)])->saveQuietly();
+        $pending = $this->article('indonesia', false, ['slug' => 'sampah-uji-diag', 'title' => 'Sampah uji diag', 'published_at' => now()->subMinutes(10)]);
+        $this->enablePush();
+
+        \Illuminate\Support\Facades\Artisan::call('push:diag');
+        $out = \Illuminate\Support\Facades\Artisan::output();
+        $this->assertStringContainsString('prefs=must_know/all_topics/topics=[]/bedtime', $out);
+        $this->assertStringContainsString('topic=teknologi must_know=1', $out);
+        $this->assertStringContainsString('topic=indonesia must_know=0', $out);
+        $this->assertStringContainsString('title=Jensen uji diag', $out);
+        $this->assertStringContainsString('title=Sampah uji diag', $out);
+        $this->assertStringContainsString('push_notified=null', $out);
+        $this->assertStringContainsString('enabled_topic_slugs=', $out);
+        $this->assertStringNotContainsString('https://push.example.com/mine', $out);
+        $this->assertStringNotContainsString((string) config('webpush.private_key'), $out);
+
+        $this->assertNotNull($sent->push_notified_at);
+        $this->assertNull($pending->fresh()->push_notified_at);
+        $this->artisan('push:diag --hours=99')->assertFailed();
+    }
 }
