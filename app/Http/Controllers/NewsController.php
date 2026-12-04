@@ -222,7 +222,8 @@ class NewsController extends Controller
             'article' => $data,
             'topicName' => ClayController::TOPICS[$data['topic']],
             'jsonLd' => self::articleLd($data, $url, $wita, $topicName),
-        ])->header('Last-Modified', Carbon::parse($data['updated_at'])->toRfc7231String());
+        ])->header('Last-Modified', Carbon::parse($data['updated_at'])->toRfc7231String())
+            ->header('X-No-Public-Cache', '1');
     }
 
     /**

@@ -96,6 +96,8 @@ class SeoInfraTest extends TestCase
         $art = $this->get(self::SITE.'/berita/teknologi/'.$a->slug)->assertOk();
         $this->assertNotNull($art->headers->get('Last-Modified'));
         $this->assertEmpty($art->headers->getCookies());
+        $this->assertSame('1', $art->headers->get('X-No-Public-Cache'));
+        $this->assertStringNotContainsString('s-maxage', (string) $art->headers->get('Cache-Control'));
 
         $this->withUnencryptedCookie(config('session.cookie'), 'x')->get(self::SITE.'/berita')->assertOk();
         $login = $this->get(self::SITE.'/masuk');
