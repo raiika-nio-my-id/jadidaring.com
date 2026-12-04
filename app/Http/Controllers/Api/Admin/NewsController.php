@@ -18,6 +18,7 @@ use App\Services\NewsSources;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -286,19 +287,65 @@ class NewsController extends Controller
     public function index(Request $request): JsonResponse
     {
         $status = $request->query('status');
+        $full = $request->boolean('full');
+        $perPage = $this->indexPerPage($request);
+        $page = max(1, (int) $request->query('page', 1));
+        $columns = array_merge(
+            ['id', 'topic', 'slug', 'title', 'status', 'is_must_know', 'published_at', 'created_at', 'image_path', 'meter_label', 'meter_value', 'meter_min_label', 'meter_max_label', 'meter_reason', 'meter_tone'],
+            $full ? ['body', 'summary'] : [],
+        );
 
-        $items = Article::query()
+        $paginator = Article::query()
             ->when(in_array($status, Article::STATUSES, true), fn ($q) => $q->where('status', $status))
             ->when(ctype_digit((string) $request->query('after_id', '')), fn ($q) => $q->where('id', '>', (int) $request->query('after_id')))
-            ->orderBy('id')->limit(500)
-            ->get(array_merge(['id', 'topic', 'slug', 'title', 'status', 'is_must_know', 'published_at', 'created_at', 'image_path'], $request->boolean('full') ? ['body', 'summary'] : []))
-            ->map(fn (Article $a): array => ($request->boolean('full') ? ['body' => $a->body, 'summary' => $a->summary] : []) + [
-                'id' => $a->id, 'topic' => $a->topic, 'slug' => $a->slug, 'title' => $a->title, 'status' => $a->status, 'is_must_know' => (bool) $a->is_must_know,
-                'published_at' => $a->published_at?->toIso8601String(), 'created_at' => $a->created_at?->toIso8601String(),
-                'has_photo' => (bool) $a->image_path,
-            ]);
+            ->when($request->boolean('missing_meter'), fn ($q) => $q->whereNull('meter_label'))
+            ->when($this->indexSince($request), fn ($q, $since) => $q->where('published_at', '>=', $since))
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->paginate($perPage, $columns, 'page', $page);
 
-        return response()->json(['articles' => $items]);
+        $items = $paginator->getCollection()->map(fn (Article $a): array => ($full ? ['body' => $a->body, 'summary' => $a->summary] : []) + [
+            'id' => $a->id, 'topic' => $a->topic, 'slug' => $a->slug, 'title' => $a->title, 'status' => $a->status, 'is_must_know' => (bool) $a->is_must_know,
+            'published_at' => $a->published_at?->toIso8601String(), 'created_at' => $a->created_at?->toIso8601String(),
+            'has_photo' => (bool) $a->image_path,
+            'has_meter' => ArticleMeter::present($a) !== null,
+        ]);
+
+        return response()->json([
+            'articles' => $items,
+            'meta' => [
+                'total' => $paginator->total(),
+                'page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'next_page' => $paginator->hasMorePages() ? $paginator->currentPage() + 1 : null,
+            ],
+        ]);
+    }
+
+    /** Default 500 matches the old hard cap so callers that do not paginate still get a large first page. */
+    private function indexPerPage(Request $request): int
+    {
+        $raw = $request->query('per_page');
+        if ($raw === null || $raw === '') {
+            return 500;
+        }
+
+        return max(1, min(500, (int) $raw));
+    }
+
+    private function indexSince(Request $request): ?Carbon
+    {
+        $raw = $request->query('since');
+        if (! is_string($raw) || $raw === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($raw);
+        } catch (\Throwable) {
+            throw ValidationException::withMessages(['since' => 'since must be an ISO 8601 date or datetime.']);
+        }
     }
 
     public function destroy(int $article): JsonResponse

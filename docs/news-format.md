@@ -8,7 +8,24 @@ Bodies are plain text blocks separated by blank lines (HTML is always escaped):
 - A block made only of `- ` lines renders a bullet list.
 
 `POST /api/admin/news/articles` returns a `warnings` array when the body lacks a `##` heading or the key-points box.
-`GET /api/admin/news/articles?full=1` includes `body` and `summary`.
+
+## Admin article list
+
+`GET /api/admin/news/articles` lists articles newest first (`published_at` descending, then `id` descending). The default page size is **500** (the previous hard cap), so callers that do not paginate still get a large first page — now the latest 500, not the oldest. The `articles` array keeps the same fields (`id`, `topic`, `slug`, `title`, `status`, `is_must_know`, `published_at`, `created_at`, `has_photo`) and adds `has_meter`. `?full=1` still includes `body` and `summary`.
+
+Query parameters:
+
+| Param | Notes |
+|---|---|
+| `page` | 1-based page, default 1 |
+| `per_page` | 1–500, default 500 |
+| `status` | `draft`, `published`, or `hidden` |
+| `after_id` | Cursor: only rows with `id` greater than this value |
+| `missing_meter` | `1` to list articles that have no meter |
+| `since` | ISO 8601 date or datetime; `published_at >= since` |
+| `full` | `1` to include `body` and `summary` |
+
+The response also has `meta`: `{total, page, per_page, last_page, next_page}`. `next_page` is `null` on the last page. Existing callers can keep reading `articles` and ignore `meta`.
 
 ## Article images
 
