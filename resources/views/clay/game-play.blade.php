@@ -86,6 +86,7 @@
         .game-guide__body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 20px 22px; font-size: 16px; line-height: 1.6; }
         .game-guide__body h3 { margin: 18px 0 8px; font-size: 17px; }
         .game-guide__body p, .game-guide__body ol, .game-guide__body ul { margin: 0 0 10px; }
+        .game-guide__body ol, .game-guide__body ul { padding-left: 24px; }
         .game-guide__body li + li { margin-top: 8px; }
         .game-guide__faq h4 { margin: 12px 0 4px; font-size: 16px; }
         @media (max-width: 767px) {
