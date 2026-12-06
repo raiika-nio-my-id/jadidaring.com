@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\BedtimeStory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -35,40 +36,28 @@ class BedtimeCache
         return Cache::remember('bedtime:v'.self::version().':'.$key, self::TTL, $callback);
     }
 
-    public static function total(): int
+    public static function total(string $lang = 'en'): int
     {
-        return self::remember('total', fn (): int => BedtimeStory::query()->visible()->count());
+        return self::remember('total:'.$lang, fn (): int => self::query($lang)->count());
     }
 
     /**
      * @return list<array<string, mixed>>
      */
-    public static function page(int $page, int $per = self::PER_PAGE): array
+    public static function page(int $page, int $per = self::PER_PAGE, string $lang = 'en'): array
     {
-        return self::remember('page:'.$per.':'.$page, function () use ($page, $per): array {
-            return BedtimeStory::query()->visible()
+        return self::remember('page:'.$lang.':'.$per.':'.$page, function () use ($page, $per, $lang): array {
+            return self::query($lang)
                 ->orderByDesc('published_at')->orderByDesc('id')
                 ->offset(($page - 1) * $per)->limit($per)
                 ->get()
-                ->map(fn (BedtimeStory $s): array => [
-                    'id' => $s->id,
-                    'title' => $s->title,
-                    'slug' => $s->slug,
-                    'author' => $s->author,
-                    'author_origin' => $s->author_origin,
-                    'adapter' => $s->adapter,
-                    'language' => $s->language,
-                    'summary' => $s->summary ?: BedtimeStory::deriveSummary((string) $s->body),
-                    'moral' => $s->moral,
-                    'img' => BedtimeImage::meta($s),
-                    'published_at' => $s->published_at?->toIso8601String(),
-                    'updated_at' => $s->updated_at?->toIso8601String(),
-                    'url' => $s->url(),
-                ])->all();
+                ->map(fn (BedtimeStory $s): array => self::card($s, $lang))->all();
         });
     }
 
     /**
+     * English story by its slug, with Indonesian alternate data when a translation exists.
+     *
      * @return array<string, mixed>|null
      */
     public static function find(string $slug): ?array
@@ -76,27 +65,72 @@ class BedtimeCache
         return self::remember('story:'.$slug, function () use ($slug): ?array {
             $story = BedtimeStory::query()->visible()->where('slug', $slug)->first();
 
-            if (! $story instanceof BedtimeStory) {
-                return null;
-            }
-
-            return [
-                'id' => $story->id,
-                'title' => $story->title,
-                'slug' => $story->slug,
-                'author' => $story->author,
-                'author_origin' => $story->author_origin,
-                'adapter' => $story->adapter,
-                'language' => $story->language,
-                'summary' => $story->summary ?: BedtimeStory::deriveSummary((string) $story->body),
-                'body' => $story->body,
-                'moral' => $story->moral,
-                'img' => BedtimeImage::meta($story),
-                'published_at' => $story->published_at?->toIso8601String(),
-                'updated_at' => $story->updated_at?->toIso8601String(),
-                'paragraphs' => $story->paragraphs(),
-                'url' => $story->url(),
-            ];
+            return $story instanceof BedtimeStory ? self::detail($story, 'en') : null;
         });
+    }
+
+    /**
+     * Indonesian version by its slug_id; null when missing or not translated.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function findId(string $slugId): ?array
+    {
+        return self::remember('story-id:'.$slugId, function () use ($slugId): ?array {
+            $story = BedtimeStory::query()->visible()->translated()->where('slug_id', $slugId)->first();
+
+            return $story instanceof BedtimeStory && $story->hasTranslation() ? self::detail($story, 'id') : null;
+        });
+    }
+
+    /** @return Builder<BedtimeStory> */
+    public static function query(string $lang = 'en'): Builder
+    {
+        $q = BedtimeStory::query()->visible();
+
+        return $lang === 'id' ? $q->translated() : $q;
+    }
+
+    /**
+     * Listing card data in the requested language.
+     *
+     * @return array<string, mixed>
+     */
+    public static function card(BedtimeStory $s, string $lang = 'en'): array
+    {
+        $id = $lang === 'id';
+
+        return [
+            'id' => $s->id,
+            'lang' => $lang,
+            'title' => $id ? $s->title_id : $s->title,
+            'slug' => $id ? $s->slug_id : $s->slug,
+            'author' => $s->author,
+            'author_origin' => $id ? ($s->author_origin_id ?: $s->author_origin) : $s->author_origin,
+            'adapter' => $s->adapter,
+            'language' => $id ? 'id' : $s->language,
+            'summary' => $id ? ($s->summary_id ?: BedtimeStory::deriveSummary((string) $s->body_id)) : ($s->summary ?: BedtimeStory::deriveSummary((string) $s->body)),
+            'moral' => $id ? $s->moral_id : $s->moral,
+            'img' => BedtimeImage::meta($s),
+            'published_at' => $s->published_at?->toIso8601String(),
+            'updated_at' => $s->updated_at?->toIso8601String(),
+            'url' => $id ? (string) $s->urlId() : $s->url(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function detail(BedtimeStory $s, string $lang): array
+    {
+        $id = $lang === 'id';
+
+        return self::card($s, $lang) + [
+            'body' => $id ? $s->body_id : $s->body,
+            'paragraphs' => $id ? $s->paragraphsId() : $s->paragraphs(),
+            'url_en' => $s->url(),
+            'url_id' => $s->urlId(),
+            'title_en' => $s->title,
+        ];
     }
 }

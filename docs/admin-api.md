@@ -11,6 +11,8 @@ Machine-to-machine HTTP API for creating and updating company clients (`CompanyP
 
 Path prefix: `/api/admin`
 
+Bed Time Stories endpoints (`/bedtime-stories`, English + optional Indonesian version) are documented in [bedtime-stories-api.md](bedtime-stories-api.md).
+
 ## Authentication
 
 Send the shared secret on every request:

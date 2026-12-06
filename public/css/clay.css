@@ -1433,6 +1433,62 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   margin: 0 0 16px;
 }
 
+/* Bed Time Stories EN / ID switch: two links to the paired pages (own URLs), pressed state on tap. */
+.bt-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--clay-surface);
+  box-shadow: var(--clay-in);
+  margin: 0 0 12px;
+}
+.bt-lang__opt {
+  min-width: 52px;
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--clay-ink-2);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .15s ease, color .15s ease, transform .1s ease, box-shadow .15s ease;
+}
+.bt-lang__opt small { font-family: var(--font-body); font-weight: 600; font-size: 0.75rem; opacity: 0.85; }
+.bt-lang__opt:hover { color: var(--clay-ink); }
+.bt-lang__opt[aria-current="true"] {
+  background: var(--clay-lavender);
+  color: var(--clay-lavender-ink);
+  box-shadow: var(--clay-out);
+}
+.bt-lang__opt:active,
+.bt-lang__opt.is-pressed {
+  transform: scale(.94);
+  box-shadow: var(--clay-pressed);
+  background: color-mix(in srgb, var(--clay-lavender) 70%, var(--clay-surface));
+  color: var(--clay-lavender-ink);
+}
+.bt-lang__opt:focus-visible { outline: 3px solid var(--clay-focus); outline-offset: 2px; }
+.clay-section__header .bt-lang { flex-basis: auto; margin: 0; }
+.bedtime-article .bt-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.bedtime-article .bt-topline .news-kicker,
+.bedtime-article .bt-topline .bt-lang { margin: 0; }
+
 /* Mobile bottom nav is 68px: leave nav height + 16px gap + home-indicator so last lines stay clear. */
 @media (max-width: 767px) {
   .clay-main {

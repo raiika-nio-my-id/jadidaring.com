@@ -17,6 +17,11 @@ class BedtimeStory extends Model
 
     public const STATUSES = ['draft', 'published'];
 
+    /** Optional Indonesian-version fields, accepted by the admin form and the admin API. */
+    public const TRANSLATION_FIELDS = ['title_id', 'slug_id', 'author_origin_id', 'summary_id', 'body_id', 'moral_id'];
+
+    public const SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
+
     protected $fillable = [
         'title',
         'slug',
@@ -27,6 +32,12 @@ class BedtimeStory extends Model
         'summary',
         'body',
         'moral',
+        'title_id',
+        'slug_id',
+        'author_origin_id',
+        'summary_id',
+        'body_id',
+        'moral_id',
         'image_url',
         'image_path',
         'image_alt',
@@ -83,6 +94,21 @@ class BedtimeStory extends Model
             if ($story->summary === null || trim((string) $story->summary) === '') {
                 $story->summary = self::deriveSummary((string) $story->body);
             }
+
+            if (! $story->hasTranslation()) {
+                $story->slug_id = null;
+                $story->summary_id = null;
+
+                return;
+            }
+
+            if (trim((string) $story->slug_id) === '') {
+                $story->slug_id = self::uniqueSlugId((string) $story->title_id, $story->id);
+            }
+
+            if (trim((string) $story->summary_id) === '') {
+                $story->summary_id = self::deriveSummary((string) $story->body_id);
+            }
         });
 
         // Push once when the story becomes visible; stories scheduled for later are picked up by the per-minute sweep.
@@ -110,15 +136,108 @@ class BedtimeStory extends Model
         return '/bed-time-stories/'.$this->slug;
     }
 
+    /** True when both the Indonesian title and body are present. */
+    public function hasTranslation(): bool
+    {
+        return trim((string) $this->title_id) !== '' && trim((string) $this->body_id) !== '';
+    }
+
+    /** Public URL of the Indonesian version, or null when there is none. */
+    public function urlId(): ?string
+    {
+        return $this->hasTranslation() && $this->slug_id ? '/id/dongeng/'.$this->slug_id : null;
+    }
+
+    public function scopeTranslated(Builder $query): Builder
+    {
+        return $query->whereNotNull('slug_id')->whereNotNull('title_id')->whereNotNull('body_id');
+    }
+
+    /**
+     * Validation rules for the optional Indonesian fields.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function translationRules(?int $ignoreId = null, bool $partial = false): array
+    {
+        $opt = $partial ? ['sometimes', 'nullable'] : ['nullable'];
+
+        return [
+            'title_id' => [...$opt, 'string', 'min:3', 'max:160'],
+            'slug_id' => [...$opt, 'string', 'max:160', 'regex:'.self::SLUG_PATTERN, 'unique:bedtime_stories,slug_id'.($ignoreId ? ','.$ignoreId : '')],
+            'author_origin_id' => [...$opt, 'string', 'max:120'],
+            'summary_id' => [...$opt, 'string', 'max:300'],
+            'body_id' => [...$opt, 'string', 'max:20000'],
+            'moral_id' => [...$opt, 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * Cross-field checks for the Indonesian version after merging with stored values:
+     * title_id and body_id come as a pair, and body_id is plain text.
+     *
+     * @param  array<string, mixed>  $merged
+     * @return array<string, string>
+     */
+    public static function translationErrors(array $merged): array
+    {
+        $title = trim((string) ($merged['title_id'] ?? ''));
+        $body = trim((string) ($merged['body_id'] ?? ''));
+        $errors = [];
+
+        if ($title !== '' && $body === '') {
+            $errors['body_id'] = 'body_id is required when title_id is set.';
+        }
+
+        if ($body !== '' && $title === '') {
+            $errors['title_id'] = 'title_id is required when body_id is set.';
+        }
+
+        if ($body !== '' && strip_tags($body) !== $body) {
+            $errors['body_id'] = 'HTML tags are not allowed in body_id.';
+        }
+
+        return $errors;
+    }
+
+    private static function uniqueSlugId(string $title, ?int $ignoreId): string
+    {
+        $base = Str::slug($title) ?: 'dongeng';
+        $slug = $base;
+        $n = 2;
+
+        while (self::query()->where('slug_id', $slug)->when($ignoreId, fn (Builder $q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base.'-'.$n++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function paragraphsId(): array
+    {
+        return self::splitParagraphs((string) $this->body_id);
+    }
+
     /**
      * @return list<string>
      */
     public function paragraphs(): array
     {
-        $parts = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', (string) $this->body) ?: [])));
+        return self::splitParagraphs((string) $this->body);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function splitParagraphs(string $body): array
+    {
+        $parts = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', $body) ?: [])));
 
         if (count($parts) <= 1) {
-            $parts = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $this->body) ?: [])));
+            $parts = array_values(array_filter(array_map('trim', preg_split('/\R/', $body) ?: [])));
         }
 
         return $parts;

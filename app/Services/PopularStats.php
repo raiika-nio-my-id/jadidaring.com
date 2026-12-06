@@ -165,7 +165,7 @@ class PopularStats
         return $out;
     }
 
-    private const RESERVED_ROOTS = ['game', 'berita', 'komunitas', 'kontak', 'tentang', 'privasi', 'redaksi', 'login', 'register', 'ketentuan', 'syarat-ketentuan', 'kebijakan-redaksi', 'kebijakan-privasi', 'kebijakan-koreksi', 'a', 'api', 'curhatan', 'member', 'u', 'admin', 'terms', 'sitemap', 'sitemap-xml', 'masuk', 'daftar', 'akun', 'keluar', 'bed-time-stories', 'bedtime-stories', 'auth', 'up'];
+    private const RESERVED_ROOTS = ['game', 'berita', 'komunitas', 'kontak', 'tentang', 'privasi', 'redaksi', 'login', 'register', 'ketentuan', 'syarat-ketentuan', 'kebijakan-redaksi', 'kebijakan-privasi', 'kebijakan-koreksi', 'a', 'api', 'curhatan', 'member', 'u', 'admin', 'terms', 'sitemap', 'sitemap-xml', 'masuk', 'daftar', 'akun', 'keluar', 'bed-time-stories', 'bedtime-stories', 'id', 'auth', 'up'];
 
     private static function cleanPath(string $path): string
     {

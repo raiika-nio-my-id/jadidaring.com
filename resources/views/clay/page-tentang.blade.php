@@ -18,7 +18,7 @@
         <p>Siapa pun bisa mencoba game sebagai tamu. Untuk menyimpan skor, membuat room, atau mengirim gambar, kamu perlu masuk dengan akun Jadidaring. Game memakai koin atau poin virtual saja, tanpa uang asli.</p>
 
         <h2>Bed Time Stories</h2>
-        <p>Bed Time Stories berisi dongeng dan fabel klasik dalam bahasa Inggris, diceritakan ulang dengan bahasa sederhana untuk dibacakan sebelum tidur. Nama pengarang atau asal cerita aslinya selalu kami cantumkan, dan banyak cerita ditutup dengan pesan moral.</p>
+        <p>Bed Time Stories berisi dongeng dan fabel klasik dalam bahasa Inggris, diceritakan ulang dengan bahasa sederhana untuk dibacakan sebelum tidur. Banyak cerita juga punya versi bahasa Indonesia di <a href="/id/dongeng">Dongeng Pengantar Tidur</a>. Nama pengarang atau asal cerita aslinya selalu kami cantumkan, dan banyak cerita ditutup dengan pesan moral.</p>
 
         <h2>Komunitas</h2>
         <p>Anggota yang masuk dapat membuat halaman profil, menulis curhatan singkat, saling mengikuti, dan berkomentar. Aturan penggunaan ada di <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>.</p>

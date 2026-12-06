@@ -11,9 +11,12 @@
 
 @section('content')
     <article class="clay-section news-article bedtime-article">
-        <a href="/bed-time-stories" class="news-back"><span aria-hidden="true">&larr;</span> Kembali ke Bed Time Stories</a>
+        <a href="{{ $listPath }}" class="news-back"><span aria-hidden="true">&larr;</span> Kembali ke {{ $isId ? 'Dongeng Pengantar Tidur' : 'Bed Time Stories' }}</a>
 
-        <p class="news-kicker"><span class="topic-badge topic-badge--static bedtime-badge">Bed Time Stories</span></p>
+        <div class="bt-topline">
+            <p class="news-kicker"><span class="topic-badge topic-badge--static bedtime-badge">Bed Time Stories</span></p>
+            @include('clay._bedtime-lang')
+        </div>
         <h1 class="clay-section__title" data-tts-item>{{ $story['title'] }}</h1>
 
         <div class="bedtime-credit-block">
@@ -62,15 +65,15 @@
         @if ($prev || $next)
             <nav class="bedtime-nav" style="display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
                 @if ($prev)
-                    <a href="{{ $prev->url() }}" class="clay-btn clay-btn--secondary" style="flex: 1; min-width: 200px; text-align: left;">
-                        &larr; {{ $prev->title }}
+                    <a href="{{ $prev['url'] }}" class="clay-btn clay-btn--secondary" style="flex: 1; min-width: 200px; text-align: left;">
+                        &larr; {{ $prev['title'] }}
                     </a>
                 @else
                     <div style="flex: 1;"></div>
                 @endif
                 @if ($next)
-                    <a href="{{ $next->url() }}" class="clay-btn clay-btn--secondary" style="flex: 1; min-width: 200px; text-align: right;">
-                        {{ $next->title }} &rarr;
+                    <a href="{{ $next['url'] }}" class="clay-btn clay-btn--secondary" style="flex: 1; min-width: 200px; text-align: right;">
+                        {{ $next['title'] }} &rarr;
                     </a>
                 @endif
             </nav>

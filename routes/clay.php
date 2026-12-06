@@ -39,6 +39,8 @@ Route::post('/berita/{topik}/{slug}/komentar', [NewsController::class, 'postComm
 Route::get('/bedtime-stories/{id}-{width}.webp', [BedtimeStoryController::class, 'image'])->whereNumber(['id', 'width'])->withoutMiddleware($guestCache)->name('clay.bedtime.image');
 $cached(Route::get('/bed-time-stories', [BedtimeStoryController::class, 'index'])->name('clay.bedtime'));
 $cached(Route::get('/bed-time-stories/{slug}', [BedtimeStoryController::class, 'show'])->name('clay.bedtime.show'));
+$cached(Route::get('/id/dongeng', [BedtimeStoryController::class, 'indexId'])->name('clay.bedtime.id'));
+$cached(Route::get('/id/dongeng/{slug}', [BedtimeStoryController::class, 'showId'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('clay.bedtime.id.show'));
 $cached(Route::get('/game', [ClayController::class, 'game'])->name('clay.game'));
 $cached(Route::get('/komunitas', [CommunityController::class, 'index'])->name('clay.komunitas'));
 Route::get('/komunitas/prompt-spec.txt', fn () => response(file_get_contents(resource_path('static/prompt-spec.txt')), 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'public, max-age=300']));

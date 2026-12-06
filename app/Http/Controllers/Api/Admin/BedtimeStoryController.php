@@ -24,7 +24,7 @@ class BedtimeStoryController extends Controller
 
         $paginator = BedtimeStory::query()
             ->when($status !== null && in_array($status, BedtimeStory::STATUSES, true), fn ($w) => $w->where('status', $status))
-            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('title', 'like', '%'.$q.'%')->orWhere('slug', 'like', '%'.$q.'%')->orWhere('author', 'like', '%'.$q.'%')))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('title', 'like', '%'.$q.'%')->orWhere('slug', 'like', '%'.$q.'%')->orWhere('author', 'like', '%'.$q.'%')->orWhere('title_id', 'like', '%'.$q.'%')))
             ->orderByDesc('id')
             ->paginate($perPage);
 
@@ -55,10 +55,14 @@ class BedtimeStoryController extends Controller
             'image_alt' => ['nullable', 'string', 'max:200'],
             'image_license' => ['nullable', 'string', 'max:100'],
             'image_source_url' => ['nullable', 'url:https', 'max:500'],
-        ]);
+        ] + BedtimeStory::translationRules());
 
         if (strip_tags($data['body']) !== $data['body']) {
             return response()->json(['message' => 'HTML tags are not allowed in body.'], 422);
+        }
+
+        if (($translationErrors = BedtimeStory::translationErrors($data)) !== []) {
+            return $this->translationError($translationErrors);
         }
 
         if (! empty($data['image_url']) && empty($data['image_credit'])) {
@@ -97,7 +101,7 @@ class BedtimeStoryController extends Controller
             'moral' => $data['moral'] ?? null,
             'status' => $status,
             'published_at' => $publishedAt,
-        ]);
+        ] + array_intersect_key($data, array_flip(BedtimeStory::TRANSLATION_FIELDS)));
 
         $extra = [];
 
@@ -148,10 +152,16 @@ class BedtimeStoryController extends Controller
             'image_alt' => ['sometimes', 'nullable', 'string', 'max:200'],
             'image_license' => ['sometimes', 'nullable', 'string', 'max:100'],
             'image_source_url' => ['sometimes', 'nullable', 'url:https', 'max:500'],
-        ]);
+        ] + BedtimeStory::translationRules($story->id, true));
 
         if (isset($data['body']) && strip_tags($data['body']) !== $data['body']) {
             return response()->json(['message' => 'HTML tags are not allowed in body.'], 422);
+        }
+
+        $merged = array_merge($story->only(BedtimeStory::TRANSLATION_FIELDS), array_intersect_key($data, array_flip(BedtimeStory::TRANSLATION_FIELDS)));
+
+        if (($translationErrors = BedtimeStory::translationErrors($merged)) !== []) {
+            return $this->translationError($translationErrors);
         }
 
         if (! empty($data['image_url']) && empty($data['image_credit']) && empty($story->image_credit)) {
@@ -202,6 +212,17 @@ class BedtimeStoryController extends Controller
     }
 
     /**
+     * @param  array<string, string>  $errors
+     */
+    private function translationError(array $errors): JsonResponse
+    {
+        return response()->json([
+            'message' => (string) reset($errors),
+            'errors' => array_map(fn (string $m): array => [$m], $errors),
+        ], 422);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function present(BedtimeStory $s): array
@@ -217,6 +238,14 @@ class BedtimeStoryController extends Controller
             'summary' => $s->summary ?: BedtimeStory::deriveSummary((string) $s->body),
             'body' => $s->body,
             'moral' => $s->moral,
+            'title_id' => $s->title_id,
+            'slug_id' => $s->slug_id,
+            'author_origin_id' => $s->author_origin_id,
+            'summary_id' => $s->summary_id,
+            'body_id' => $s->body_id,
+            'moral_id' => $s->moral_id,
+            'has_translation' => $s->hasTranslation(),
+            'url_id' => $s->urlId(),
             'status' => $s->status,
             'published_at' => $s->published_at?->toIso8601String(),
             'image_path' => $s->image_path,

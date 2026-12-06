@@ -75,10 +75,14 @@ class BedtimeStoryController extends Controller
             'image_source_url' => ['nullable', 'url:https', 'max:500'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'published_at' => ['nullable', 'date'],
-        ]);
+        ] + BedtimeStory::translationRules());
 
         if (strip_tags($data['body']) !== $data['body']) {
             throw ValidationException::withMessages(['body' => 'Tag HTML tidak diizinkan di dalam isi cerita.']);
+        }
+
+        if (($translationErrors = BedtimeStory::translationErrors($data)) !== []) {
+            throw ValidationException::withMessages($translationErrors);
         }
 
         $hasPhoto = $request->hasFile('image') || ! empty($data['image_url']);
@@ -104,7 +108,7 @@ class BedtimeStoryController extends Controller
             'moral' => $data['moral'] ?? null,
             'status' => $status,
             'published_at' => $publishedAt,
-        ]);
+        ] + self::translationInput($data));
 
         if ($request->hasFile('image')) {
             $binary = (string) file_get_contents($request->file('image')->getRealPath());
@@ -166,10 +170,14 @@ class BedtimeStoryController extends Controller
             'image_source_url' => ['nullable', 'url:https', 'max:500'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'published_at' => ['nullable', 'date'],
-        ]);
+        ] + BedtimeStory::translationRules($story->id));
 
         if (strip_tags($data['body']) !== $data['body']) {
             throw ValidationException::withMessages(['body' => 'Tag HTML tidak diizinkan di dalam isi cerita.']);
+        }
+
+        if (($translationErrors = BedtimeStory::translationErrors($data)) !== []) {
+            throw ValidationException::withMessages($translationErrors);
         }
 
         $hasNewPhoto = $request->hasFile('image') || ! empty($data['image_url']);
@@ -195,7 +203,7 @@ class BedtimeStoryController extends Controller
             'image_credit' => $data['image_credit'] ?? $story->image_credit,
             'image_license' => $data['image_license'] ?? $story->image_license,
             'image_source_url' => $data['image_source_url'] ?? $story->image_source_url,
-        ]);
+        ] + self::translationInput($data));
 
         if ($request->hasFile('image')) {
             $binary = (string) file_get_contents($request->file('image')->getRealPath());
@@ -257,6 +265,23 @@ class BedtimeStoryController extends Controller
         AdminAudit::log($request, 'bedtime.delete', 'bedtime_story', $bedtimeStory, $title, ['backup' => basename($file)]);
 
         return redirect()->route('panel.bedtime')->with('toast', 'Cerita dihapus. Backup: '.basename($file));
+    }
+
+    /**
+     * Indonesian fields from the form; empty inputs clear them (the model then drops slug_id too).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private static function translationInput(array $data): array
+    {
+        $out = [];
+
+        foreach (BedtimeStory::TRANSLATION_FIELDS as $field) {
+            $out[$field] = isset($data[$field]) && trim((string) $data[$field]) !== '' ? $data[$field] : null;
+        }
+
+        return $out;
     }
 
     private static function uniqueSlug(string $title, ?int $ignoreId = null): string

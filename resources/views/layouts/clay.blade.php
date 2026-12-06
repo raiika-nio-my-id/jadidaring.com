@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ $htmlLang ?? 'id' }}">
 <head>
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -35,8 +35,15 @@
     <meta name="twitter:title" content="{{ $metaTitle ?? 'Jadidaring' }}">
     <meta name="twitter:description" content="{{ $metaDescription ?? 'Platform game web, berita, dan komunitas digital Indonesia yang seru dan ringan.' }}">
 
+    @if (! empty($hreflangs) && is_array($hreflangs))
+        @foreach ($hreflangs as $__hl => $__href)
+    <link rel="alternate" hreflang="{{ $__hl }}" href="{{ $__href }}">
+        @endforeach
+    @else
     <link rel="alternate" hreflang="id" href="{{ $canonicalUrl ?? (request()->getScheme() . '://' . config('singlepage.base_domain') . request()->getRequestUri()) }}">
     <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl ?? (request()->getScheme() . '://' . config('singlepage.base_domain') . request()->getRequestUri()) }}">
+    @endif
+    @if (! empty($ogLocale))<meta property="og:locale" content="{{ $ogLocale }}">@endif
     @php
         $__pfColor = str_contains($__env->yieldContent('bodyclass'), 'is-profile') && isset($config['theme']['bg']['color']) && is_string($config['theme']['bg']['color']) && preg_match('/^#[0-9a-fA-F]{6}$/', $config['theme']['bg']['color'])
             ? $config['theme']['bg']['color'] : null;

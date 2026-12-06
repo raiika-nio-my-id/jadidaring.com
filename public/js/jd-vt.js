@@ -22,7 +22,7 @@
     }
   };
   function build(path) {
-    var kind = /^\/u\//.test(path) ? 'profil' : /^\/game/.test(path) ? 'game' : /^\/komunitas/.test(path) ? 'komunitas' : /^\/berita/.test(path) ? 'berita' : /^\/bed-time-stories/.test(path) ? 'bedtime' : 'generic';
+    var kind = /^\/u\//.test(path) ? 'profil' : /^\/game/.test(path) ? 'game' : /^\/komunitas/.test(path) ? 'komunitas' : /^\/berita/.test(path) ? 'berita' : /^\/(bed-time-stories|id\/dongeng)/.test(path) ? 'bedtime' : 'generic';
     var box = document.createElement('div');
     box.className = 'jd-skel';
     box.setAttribute('aria-hidden', 'true');
@@ -127,6 +127,22 @@
     if (a.pathname === location.pathname && a.search === location.search) return;
     markNav(a);
     show(a.pathname);
+  });
+  /* Bed Time Stories EN / ID switch: move the selection on tap so the press shows before the paired page loads. */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.bt-lang__opt');
+    if (!a || a.getAttribute('aria-current') === 'true' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    a.parentNode.querySelectorAll('.bt-lang__opt').forEach(function (o) { o.removeAttribute('aria-current'); });
+    a.setAttribute('aria-current', 'true');
+    a.classList.add('is-pressed');
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('.bt-lang').forEach(function (n) {
+      n.querySelectorAll('.bt-lang__opt').forEach(function (o) {
+        o.classList.remove('is-pressed');
+        if (o.getAttribute('hreflang') === n.getAttribute('data-current')) o.setAttribute('aria-current', 'true'); else o.removeAttribute('aria-current');
+      });
+    });
   });
   window.addEventListener('pageshow', function () { hide(); });
   window.addEventListener('pagehide', function () { hide(true); });

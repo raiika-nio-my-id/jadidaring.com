@@ -306,6 +306,9 @@ class ClayController extends Controller
             $out .= "\n## Bed Time Stories terbaru\n\n";
             foreach ($stories as $s) {
                 $out .= '- ['.$line((string) $s->title).']('.$host.$s->url().'): '.$line((string) $s->author)."\n";
+                if ($s->urlId() !== null) {
+                    $out .= '  - Bahasa Indonesia: ['.$line((string) $s->title_id).']('.$host.$s->urlId().")\n";
+                }
             }
         }
 
@@ -359,11 +362,20 @@ class ClayController extends Controller
             $urls[] = [$host.'/game/'.$profile->subdomain, $profile->updated_at?->toIso8601String()];
         }
 
-        $stories = BedtimeStory::query()->visible()->orderByDesc('published_at')->get(['slug', 'updated_at', 'published_at']);
+        $stories = BedtimeStory::query()->visible()->orderByDesc('published_at')->get(['slug', 'slug_id', 'title_id', 'body_id', 'updated_at', 'published_at']);
         $bedtimeNewest = $stories->max('updated_at') ?? $stories->max('published_at');
         $urls[] = [$host.'/bed-time-stories', $bedtimeNewest?->toIso8601String()];
         foreach ($stories as $story) {
             $urls[] = [$host.'/bed-time-stories/'.$story->slug, ($story->updated_at ?? $story->published_at)?->toIso8601String()];
+        }
+
+        // Indonesian versions (own URLs, hreflang-paired on the pages) only where a translation exists.
+        $translated = $stories->filter(fn (BedtimeStory $s): bool => $s->urlId() !== null);
+        if ($translated->isNotEmpty()) {
+            $urls[] = [$host.'/id/dongeng', ($translated->max('updated_at') ?? $translated->max('published_at'))?->toIso8601String()];
+            foreach ($translated as $story) {
+                $urls[] = [$host.$story->urlId(), ($story->updated_at ?? $story->published_at)?->toIso8601String()];
+            }
         }
 
         // /komunitas is noindex until it has real activity (CommunityController::index), so it is not listed.
