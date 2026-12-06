@@ -196,6 +196,9 @@ class TenantController extends Controller
             abort(404);
         }
 
+        // Hidden games (config singlepage.hidden_games): 410 so search engines drop the URL.
+        abort_if(CompanyProfile::isHidden($slug), 410);
+
         $profile = CompanyProfile::query()
             ->live()
             ->games()
@@ -250,6 +253,9 @@ class TenantController extends Controller
         if (! TenantPath::isHostLabel($slug) || GameHub::isSubdomain($slug)) {
             abort(404);
         }
+
+        // Hidden games (config singlepage.hidden_games): 410 so search engines drop the URL.
+        abort_if(CompanyProfile::isHidden($slug), 410);
 
         $profile = CompanyProfile::query()
             ->live()

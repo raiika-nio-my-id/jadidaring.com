@@ -50,6 +50,11 @@ return [
     */
     'members_only_games' => env('GAME_MEMBERS_ONLY', '*'),
 
+    // Games hidden from the public site (AdSense review, Dec 2026: IP / simulated gambling). Code, assets and DB rows stay;
+    // the game is gone from every listing, sitemap and llms.txt, and /game/{slug} answers 410 Gone.
+    // Restore: remove the slug here (or set HIDDEN_GAMES= in .env, empty = none hidden) and deploy.
+    'hidden_games' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('HIDDEN_GAMES', 'spiderman,explodingkitten,gambletogether')))))),
+
     // Games served from resources/games/{slug}/game.html inside the site layout (docs/games-in-git.md). Empty = all games use their database html.
     'git_games' => env('GIT_GAMES', 'langitbersama,drawquarium,coratcoret,anomaliminimarket,bajajdrift,rebutbendera,ogohogoharak,monyetuluwatu,penaltitimnas,tamiyalintasan,mandarinharian,kopisenja,whoosh,ttskilat,ikanrakus,drag201,malampendakian,cukurkekinian,pawanghujan,mudikmacet,gasingarena,dapurpadang3d,benteng,bumerangsakti,dapurpadang,duelular,gelembung,lanjutkata,pedangsihir,sambungcoret,skalateman,ulartangga,tiltingball,idle-game,clubgame,mlbbpicker,boxing,spiderman,explodingkitten,kehidupankonoha,mahjong,mahjong-master,gambletogether,gamelanhero,nadapiano'),
 

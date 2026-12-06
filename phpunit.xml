@@ -21,6 +21,8 @@
         <env name="GAME_MEMBERS_ONLY" value=""/>
         <!-- Thin-article noindex rule is off for the suite (fixtures use short bodies); ThinNewsNoindexTest turns it on. -->
         <env name="NEWS_NOINDEX_MIN_WORDS" value="0"/>
+        <!-- Production hides some games (config singlepage.hidden_games); the suite starts with none hidden, HiddenGamesTest sets its own list. -->
+        <env name="HIDDEN_GAMES" value=""/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:0KoUUd9SAEv25W3wZIq6TuTNogVpHKPseQXPOQWzr20="/>
         <env name="APP_NAME" value="Singlepage"/>

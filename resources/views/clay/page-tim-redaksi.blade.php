@@ -10,7 +10,7 @@
 
         <h2>Cara artikel disusun</h2>
         <p>Berita kami dirangkum dari laporan media lain. Artikel disusun dengan bantuan asisten AI yang merangkum sumber-sumber tersebut. Daftar sumber selalu ditampilkan di bagian bawah artikel.</p>
-        <p>Artikel tidak ditulis oleh wartawan, dan belum tentu ditinjau satu per satu oleh editor manusia sebelum terbit. Untuk keputusan penting (hukum, keuangan, kesehatan, keselamatan), rujuk langsung ke sumber aslinya.</p>
+        <p>Artikel tidak ditulis oleh wartawan dan tidak ditinjau oleh editor manusia sebelum terbit. Untuk keputusan penting (hukum, keuangan, kesehatan, keselamatan), rujuk langsung ke sumber aslinya.</p>
 
         <h2>Kebijakan dan kontak</h2>
         <p>Aturan sumber, gambar, dan penulisan ada di <a href="/kebijakan-redaksi">Kebijakan Redaksi</a>. Cara melaporkan kesalahan ada di <a href="/kebijakan-koreksi">Kebijakan Koreksi</a>. Pertanyaan atau laporan bisa dikirim lewat <a href="/kontak">formulir kontak</a>.</p>

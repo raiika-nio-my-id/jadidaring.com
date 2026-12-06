@@ -78,7 +78,7 @@ Route::get('/game/{slug}/play', [TenantController::class, 'playGame'])->name('cl
 
 // Git games (docs/games-in-git.md): the old bare path /{slug}[/...] of the pre-/game era 301s to /game/{slug} (query kept).
 foreach (array_filter(array_map('trim', explode(',', strtolower((string) config('singlepage.git_games'))))) as $gitGame) {
-    if (preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/', $gitGame) !== 1) {
+    if (preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/', $gitGame) !== 1 || in_array($gitGame, (array) config('singlepage.hidden_games', []), true)) {
         continue;
     }
 

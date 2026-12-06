@@ -115,11 +115,27 @@ class CompanyProfile extends Model
      */
     public function scopeLive(Builder $query): Builder
     {
+        $hidden = self::hiddenSlugs();
+        if ($hidden !== []) {
+            $query->whereNotIn($this->qualifyColumn('subdomain'), $hidden);
+        }
+
         return $query->published()
             ->where(function (Builder $query): void {
                 $query->whereNull('expires_at')
                     ->orWhereDate('expires_at', '>=', now()->toDateString());
             });
+    }
+
+    /** @return list<string> subdomains hidden from the public site (config singlepage.hidden_games); never live. */
+    public static function hiddenSlugs(): array
+    {
+        return array_values((array) config('singlepage.hidden_games', []));
+    }
+
+    public static function isHidden(string $subdomain): bool
+    {
+        return in_array(strtolower(trim($subdomain)), self::hiddenSlugs(), true);
     }
 
     /**
