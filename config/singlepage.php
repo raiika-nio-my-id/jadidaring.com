@@ -40,7 +40,8 @@ return [
     // Path pages kept out of search results: X-Robots-Tag + meta robots "noindex, follow", and an empty
     // per-page sitemap. Never blocked in robots.txt (crawlers must fetch the page to see the noindex).
     // Every demoN page matches the pattern; extra labels go in NOINDEX_PAGES (comma separated).
-    'noindex_page_pattern' => '/^demo[0-9]*$/',
+    // showcase: the website-demo sales page (noindex since the Dec 2026 AdSense review; still public).
+    'noindex_page_pattern' => '/^(demo[0-9]*|showcase)$/',
     'noindex_pages' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('NOINDEX_PAGES', '')))))),
 
     /*
@@ -51,6 +52,10 @@ return [
 
     // Games served from resources/games/{slug}/game.html inside the site layout (docs/games-in-git.md). Empty = all games use their database html.
     'git_games' => env('GIT_GAMES', 'langitbersama,drawquarium,coratcoret,anomaliminimarket,bajajdrift,rebutbendera,ogohogoharak,monyetuluwatu,penaltitimnas,tamiyalintasan,mandarinharian,kopisenja,whoosh,ttskilat,ikanrakus,drag201,malampendakian,cukurkekinian,pawanghujan,mudikmacet,gasingarena,dapurpadang3d,benteng,bumerangsakti,dapurpadang,duelular,gelembung,lanjutkata,pedangsihir,sambungcoret,skalateman,ulartangga,tiltingball,idle-game,clubgame,mlbbpicker,boxing,spiderman,explodingkitten,kehidupankonoha,mahjong,mahjong-master,gambletogether,gamelanhero,nadapiano'),
+
+    // News articles whose body has fewer words than this are noindexed (meta + X-Robots-Tag) and left out of
+    // sitemap.xml / news-sitemap.xml / llms.txt, but stay live. 0 turns the rule off.
+    'news_noindex_min_words' => (int) env('NEWS_NOINDEX_MIN_WORDS', 300),
 
     'subscription_years' => (int) env('SUBSCRIPTION_YEARS', 1),
 

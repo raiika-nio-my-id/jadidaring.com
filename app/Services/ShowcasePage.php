@@ -15,9 +15,50 @@ use Illuminate\Support\Facades\Schema;
  */
 class ShowcasePage
 {
+    public const ROBOTS = 'noindex, follow';
+
     public static function html(): string
     {
-        return JaRingMark::apply(self::withoutUniqueTab(self::source()));
+        return self::tidy(JaRingMark::apply(self::withoutUniqueTab(self::source())));
+    }
+
+    /**
+     * Search hygiene for the sales page (AdSense review, Dec 2026): nothing before <!DOCTYPE> (the editable
+     * config block is moved to the end of <head>), robots noindex, and demo cards that link straight to the
+     * live demo pages (https://jadidaring.com/demoN/) instead of demoN subdomains that only redirect there.
+     */
+    public static function tidy(string $html): string
+    {
+        $pos = stripos($html, '<!DOCTYPE');
+        if ($pos !== false && $pos > 0) {
+            $prefix = substr($html, 0, $pos);
+            $html = substr($html, $pos);
+            // Keep the config <script> blocks (DEMO_TITLES, WhatsApp number, ...); drop the HTML comments around them.
+            preg_match_all('/<script\b[^>]*>.*?<\/script>/is', $prefix, $scripts);
+            $moved = implode("\n", $scripts[0]);
+            if ($moved !== '') {
+                $html = stripos($html, '</head>') !== false
+                    ? preg_replace('/<\/head>/i', $moved."\n</head>", $html, 1) ?? $html
+                    : $moved.$html;
+            }
+        }
+
+        $html = preg_replace('/<meta\s+name=["\']robots["\'][^>]*>\s*/i', '', $html) ?? $html;
+        $html = preg_replace('/<head\b[^>]*>/i', '$0'."\n".'<meta name="robots" content="'.self::ROBOTS.'">', $html, 1) ?? $html;
+
+        $html = preg_replace(
+            '/function getDemoUrl\(number\)\s*\{.*?\n\}/s',
+            "function getDemoUrl(number) {\n    return `\${PROTOCOL}://\${DOMAIN}/\${DEMO_PREFIX}\${number}/`;\n}",
+            $html,
+            1,
+        ) ?? $html;
+
+        return preg_replace(
+            '/(const hostname\s*=\s*)`\$\{DEMO_PREFIX\}\$\{number\}\.\$\{DOMAIN\}`/',
+            '$1`${DOMAIN}/${DEMO_PREFIX}${number}`',
+            $html,
+            1,
+        ) ?? $html;
     }
 
     public static function withoutUniqueTab(string $html): string

@@ -15,6 +15,7 @@ use App\Services\PlayerNameBridge;
 use App\Services\Realtime;
 use App\Services\RealtimeBridge;
 use App\Services\SeoInjector;
+use App\Services\ShowcasePage;
 use App\Services\TenantPath;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -50,6 +51,10 @@ class TenantController extends Controller
 
         if (GameHub::isProfile($profile)) {
             $html = JaRingMark::apply($html);
+        }
+
+        if (strtolower($profile->subdomain) === 'showcase') {
+            $html = ShowcasePage::tidy($html);
         }
 
         $noindex = TenantPath::isNoindex($profile->subdomain);

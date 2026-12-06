@@ -7,6 +7,7 @@ use App\Services\NewsCache;
 use App\Services\NewsImage;
 use App\Services\TenantPath;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 
 class FeedController extends Controller
 {
@@ -14,7 +15,7 @@ class FeedController extends Controller
     {
         $host = 'https://'.TenantPath::host();
         $items = NewsCache::latest(null, 30);
-        $last = $items === [] ? now() : \Illuminate\Support\Carbon::parse($items[0]['published_at']);
+        $last = $items === [] ? now() : Carbon::parse($items[0]['published_at']);
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>'."\n"
@@ -26,7 +27,7 @@ class FeedController extends Controller
             $url = $host.$a['url'];
             $img = NewsImage::absolute($a['id'], 1200, $a['img']['v']);
             $xml .= '<item><title>'.e($a['title']).'</title><link>'.e($url).'</link><guid isPermaLink="true">'.e($url).'</guid>'
-                .'<pubDate>'.\Illuminate\Support\Carbon::parse($a['published_at'])->toRfc2822String().'</pubDate>'
+                .'<pubDate>'.Carbon::parse($a['published_at'])->toRfc2822String().'</pubDate>'
                 .'<category>'.e(ClayController::TOPICS[$a['topic']] ?? $a['topic']).'</category><dc:creator>Redaksi Jaring</dc:creator>'
                 .'<description>'.e($a['summary']).'</description>'
                 .'<enclosure url="'.e($img).'" length="0" type="image/webp"/><media:content url="'.e($img).'" medium="image" type="image/webp" width="1200" height="630"/></item>'."\n";
@@ -38,7 +39,7 @@ class FeedController extends Controller
     public function newsSitemap(): Response
     {
         $host = 'https://'.TenantPath::host();
-        $rows = Article::query()->visible()->where('published_at', '>=', now()->subDays(2))->orderByDesc('published_at')->limit(1000)
+        $rows = Article::query()->visible()->indexable()->where('published_at', '>=', now()->subDays(2))->orderByDesc('published_at')->limit(1000)
             ->get(['id', 'topic', 'slug', 'title', 'published_at']);
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"

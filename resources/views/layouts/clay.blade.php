@@ -7,7 +7,7 @@
     <title>{{ \App\Support\Seo::title($metaTitle ?? null) }}</title>
     <meta name="description" content="{{ \App\Support\Seo::description($metaDescription ?? 'Platform game web, berita, dan komunitas digital Indonesia yang seru dan ringan.') }}">
     @if(!empty($noindex))
-    <meta name="robots" content="noindex,nofollow">
+    <meta name="robots" content="{{ ! empty($noindexFollow) ? 'noindex, follow' : 'noindex,nofollow' }}">
     @else
     <meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     @endif

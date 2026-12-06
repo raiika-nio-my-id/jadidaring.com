@@ -55,8 +55,10 @@ class CommunityController extends Controller
                 'metaDescription' => 'Curhatan terbaru dari member Jadidaring: cerita singkat, foto, suka, dan komentar. Ikuti member favoritmu.',
                 'canonicalUrl' => 'https://'.TenantPath::host().'/komunitas',
                 'tab' => $tab,
-                'noindex' => $before !== null || $tab === 'mengikuti',
-            ]);
+                // Kept out of search until the community has real activity (AdSense thin-content review, Dec 2026).
+                'noindex' => true,
+                'noindexFollow' => true,
+            ])->header('X-Robots-Tag', 'noindex, follow');
 
             // Belt and braces: anything rendered for a signed-in viewer never gets shared-cache headers.
             return $viewer ? $response->header('X-No-Public-Cache', '1') : $response;
@@ -97,6 +99,8 @@ class CommunityController extends Controller
             'metaDescription' => 'Jelajahi profil member Jadidaring ala Friendster: latar unik, musik, galeri, dan komentar. Cari berdasarkan nama pengguna.',
             'canonicalUrl' => 'https://'.TenantPath::host().'/komunitas',
             'pages' => $pages, 'sort' => $sort, 'q' => $q,
+            'noindex' => true,
+            'noindexFollow' => true,
         ]);
     }
 

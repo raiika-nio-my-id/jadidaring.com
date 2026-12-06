@@ -3,6 +3,8 @@
 
 @section('bodyclass', 'is-game-page')
 
+@php($guide = \App\Support\GameGuides::for($slug ?? ''))
+
 @push('head')
     <script type="application/ld+json">{!! \App\Support\Seo::json([chr(64).'context' => 'https://schema.org', chr(64).'graph' => [
         array_filter(['@type' => 'VideoGame', '@id' => $canonicalUrl.'#game', 'name' => $game['shortTitle'], 'description' => $game['description'], 'url' => $canonicalUrl,
@@ -70,6 +72,26 @@
         .game-back svg { width: 20px; height: 20px; }
         .game-back:active, .game-back.is-pressed { transform: scale(.88); filter: brightness(.92); }
         .is-game-page .clay-header__bar { padding-left: 6px; }
+        /* Guide sheet ("Cara main"): always in the HTML, opened from the header so it never takes space from the game. */
+        .game-help { flex: none; transition: transform .08s ease, filter .08s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        .game-help svg { width: 20px; height: 20px; }
+        .game-help:active, .game-help.is-pressed { transform: scale(.88); filter: brightness(.92); }
+        .game-guide { width: min(640px, calc(100vw - 16px)); max-height: min(82vh, 760px); margin: auto; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--clay-surface, #fff); color: var(--clay-ink, #1d1b2e); box-shadow: 0 18px 60px rgba(0, 0, 0, .35); overflow: hidden; }
+        .game-guide::backdrop { background: rgba(14, 12, 28, .55); }
+        .game-guide[open] { display: flex; flex-direction: column; }
+        .game-guide__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 10px 20px; border-bottom: 1px solid rgba(127, 127, 127, .2); }
+        .game-guide__head h2 { margin: 0; font: 800 20px/1.25 var(--font-display, inherit); }
+        .game-guide__close { flex: none; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--radius-pill); background: rgba(127, 127, 127, .16); color: inherit; font: 700 18px/1 var(--font-body); cursor: pointer; transition: transform .08s ease; touch-action: manipulation; }
+        .game-guide__close:active, .game-guide__close.is-pressed { transform: scale(.9); }
+        .game-guide__body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 20px 22px; font-size: 16px; line-height: 1.6; }
+        .game-guide__body h3 { margin: 18px 0 8px; font-size: 17px; }
+        .game-guide__body p, .game-guide__body ol, .game-guide__body ul { margin: 0 0 10px; }
+        .game-guide__body li + li { margin-top: 8px; }
+        .game-guide__faq h4 { margin: 12px 0 4px; font-size: 16px; }
+        @media (max-width: 767px) {
+            .game-guide { width: 100vw; max-width: 100vw; max-height: 85vh; margin: auto 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+            .game-guide__body { padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); }
+        }
     </style>
 @endpush
 
@@ -80,6 +102,11 @@
 @endsection
 
 @section('headerActions')
+    @if (! empty($guide))
+        <button type="button" class="theme-toggle game-help" data-game-help aria-haspopup="dialog" aria-controls="game-guide" aria-label="Cara main {{ $game['shortTitle'] }}" title="Cara main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><path d="M12 17.6h.01"/></svg>
+        </button>
+    @endif
     <button type="button" class="theme-toggle game-fs" data-game-fs aria-pressed="false" aria-label="Layar penuh" title="Layar penuh">
         <svg class="icon-grow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
         <svg class="icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h3a2 2 0 0 0 2-2V3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/></svg>
@@ -94,6 +121,44 @@
         <button type="button" class="game-stage__exit" data-game-fs-exit hidden>&#x2715; Keluar layar penuh</button>
     </div>
     <noscript><p>Aktifkan JavaScript untuk bermain {{ $game['shortTitle'] }}.</p></noscript>
+    @if (! empty($guide))
+        <dialog class="game-guide" id="game-guide" data-game-guide aria-labelledby="game-guide-title">
+            <div class="game-guide__head">
+                <h2 id="game-guide-title">Cara main {{ $game['shortTitle'] }}</h2>
+                <button type="button" class="game-guide__close" data-game-guide-close aria-label="Tutup panduan">&#x2715;</button>
+            </div>
+            <div class="game-guide__body">
+                <p>{{ $guide['intro'] }}</p>
+                <h3>Cara main</h3>
+                <ol>
+                    @foreach ($guide['how'] as $step)
+                        <li>{{ $step }}</li>
+                    @endforeach
+                </ol>
+                <h3>Kontrol</h3>
+                <ul>
+                    @foreach ($guide['controls'] as $control)
+                        <li>{{ $control }}</li>
+                    @endforeach
+                </ul>
+                @if (! empty($guide['tips']))
+                    <h3>Tips</h3>
+                    <ul>
+                        @foreach ($guide['tips'] as $tip)
+                            <li>{{ $tip }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+                <h3>Pertanyaan umum</h3>
+                <div class="game-guide__faq">
+                    @foreach ($guide['faq'] as $item)
+                        <h4>{{ $item['q'] }}</h4>
+                        <p>{{ $item['a'] }}</p>
+                    @endforeach
+                </div>
+            </div>
+        </dialog>
+    @endif
     <script>
         (function () {
             var d = document, stage = d.querySelector('[data-game-stage]'), frame = d.querySelector('[data-game-frame]');
@@ -142,6 +207,31 @@
             d.addEventListener('webkitfullscreenchange', sync);
             d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cssOn()) { leave(); } });
             sync();
+
+            /* Guide sheet: native <dialog> (Escape closes it), backdrop click closes, focus returns to the game. */
+            var help = d.querySelector('[data-game-help]'), guide = d.querySelector('[data-game-guide]');
+            if (help && guide) {
+                var pressable = function (el) {
+                    el.addEventListener('pointerdown', function () { el.classList.add('is-pressed'); });
+                    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { el.addEventListener(t, function () { el.classList.remove('is-pressed'); }); });
+                };
+                var closeBtn = guide.querySelector('[data-game-guide-close]');
+                pressable(help);
+                pressable(closeBtn);
+                help.addEventListener('click', function () {
+                    if (guide.open) { return; }
+                    if (typeof guide.showModal === 'function') { guide.showModal(); } else { guide.setAttribute('open', ''); }
+                    help.setAttribute('aria-expanded', 'true');
+                });
+                var shut = function () { if (typeof guide.close === 'function') { guide.close(); } else { guide.removeAttribute('open'); } };
+                closeBtn.addEventListener('click', shut);
+                guide.addEventListener('click', function (e) { if (e.target === guide) { shut(); } });
+                guide.addEventListener('close', function () {
+                    help.setAttribute('aria-expanded', 'false');
+                    try { frame.contentWindow.focus({ preventScroll: true }); } catch (x) {}
+                });
+                help.setAttribute('aria-expanded', 'false');
+            }
 
             /* Back: history.back() only when the previous page is this site's game list, else open /game. */
             var back = d.querySelector('[data-game-back]');

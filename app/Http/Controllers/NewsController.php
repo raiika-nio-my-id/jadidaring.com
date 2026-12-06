@@ -177,6 +177,7 @@ class NewsController extends Controller
                 'poll' => ArticlePoll::resolve($article->topic, $article->title, $article->poll_question, $article->poll_options),
                 'social' => ArticlePoll::socialPosts($article->id),
                 'meter' => ArticleMeter::present($article),
+                'words' => $article->word_count ?? Article::countWords((string) $article->body),
             ];
         });
 
@@ -200,8 +201,12 @@ class NewsController extends Controller
         $base = 'https://'.TenantPath::host();
         $topicName = ClayController::TOPICS[$data['topic']];
         $faq = $data['faq'] ?? [];
+        // Thin articles stay readable but are kept out of search (and therefore out of AdSense review): noindex, follow.
+        $thin = Article::isThinCount($data['words'] ?? Article::countWords(implode("\n\n", $data['paragraphs'] ?? [])));
 
-        return response()->view('clay.berita-artikel', [
+        $response = response()->view('clay.berita-artikel', [
+            'noindex' => $thin,
+            'noindexFollow' => true,
             'publishedWita' => $wita($data['published_at']),
             'modifiedWita' => $wita($data['updated_at']),
             'breadcrumbLd' => ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
@@ -224,6 +229,8 @@ class NewsController extends Controller
             'jsonLd' => self::articleLd($data, $url, $wita, $topicName),
         ])->header('Last-Modified', Carbon::parse($data['updated_at'])->toRfc7231String())
             ->header('X-No-Public-Cache', '1');
+
+        return $thin ? $response->header('X-Robots-Tag', 'noindex, follow') : $response;
     }
 
     /**

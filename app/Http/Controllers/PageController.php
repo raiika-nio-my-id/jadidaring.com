@@ -17,7 +17,7 @@ class PageController extends Controller
 {
     /** path => last edited date (real content dates, used by the sitemap). */
     public const PAGES = [
-        'tentang' => '2026-11-26',
+        'tentang' => '2026-12-07',
         'kebijakan-redaksi' => '2026-11-30',
         'kebijakan-privasi' => '2026-12-01',
         'kontak' => '2026-11-26',
@@ -27,7 +27,7 @@ class PageController extends Controller
 
     public function tentang(): View
     {
-        return $this->page('tentang', 'Tentang Jadidaring', 'Tentang Jadidaring: platform game web, berita, dan komunitas digital Indonesia.');
+        return $this->page('tentang', 'Tentang Jadidaring', 'Tentang Jadidaring: berita ringkas bersumber yang disusun dengan bantuan AI, game web gratis tanpa unduh, dan Bed Time Stories. Misi, cara kerja, dan kontak.');
     }
 
     public function redaksi(): View

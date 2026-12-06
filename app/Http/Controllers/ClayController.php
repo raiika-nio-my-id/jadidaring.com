@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\BedtimeStory;
 use App\Models\CompanyProfile;
-use App\Models\MemberPage;
 use App\Services\GameHubCatalog;
 use App\Services\GitGames;
 use App\Services\NewsCache;
@@ -290,7 +290,8 @@ class ClayController extends Controller
         }
 
         $out .= "\n## Berita terbaru\n\n";
-        foreach (NewsCache::latest(null, 15) as $a) {
+        $thinIds = Article::thinVisibleIds();
+        foreach (array_slice(array_filter(NewsCache::latest(null, 25), fn (array $a): bool => ! isset($thinIds[$a['id']])), 0, 15) as $a) {
             $out .= '- ['.$line((string) $a['title']).']('.$abs((string) $a['url']).'): '.$line(Seo::description((string) $a['summary'], 160))."\n";
         }
 
@@ -345,7 +346,12 @@ class ClayController extends Controller
         $gamesNewest = $gameProfiles->max('updated_at');
         $urls[] = [$host.'/game', $gamesNewest?->toIso8601String()];
 
+        // Thin articles (Article::isThin) are noindexed, so they never go in the sitemap.
+        $thinIds = Article::thinVisibleIds();
         foreach ($articles as $article) {
+            if (isset($thinIds[$article['id']])) {
+                continue;
+            }
             $urls[] = [$host.$article['url'], $article['updated_at'] ?? $article['published_at']];
         }
 
@@ -360,7 +366,7 @@ class ClayController extends Controller
             $urls[] = [$host.'/bed-time-stories/'.$story->slug, ($story->updated_at ?? $story->published_at)?->toIso8601String()];
         }
 
-        $urls[] = [$host.'/komunitas', MemberPage::query()->max('updated_at') ? Carbon::parse(MemberPage::query()->max('updated_at'))->toIso8601String() : null];
+        // /komunitas is noindex until it has real activity (CommunityController::index), so it is not listed.
 
         foreach (PageController::PAGES as $path => $updated) {
             $urls[] = [$host.'/'.$path, $updated];
