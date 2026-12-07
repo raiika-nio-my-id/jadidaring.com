@@ -95,6 +95,7 @@ class NewsController extends Controller
     /** Visible intro paragraph on page 1 of a topic list (no search, not "populer"). Add a topic here to give it one. */
     public const TOPIC_INTROS = [
         'gaming' => 'Berita gaming terbaru hari ini dari Jadidaring: rilis dan pembaruan game di konsol, PC, dan HP, jadwal banner game gacha, esports, sampai kabar industri game dunia dan Indonesia. Setiap artikel ditulis ringkas dan mencantumkan sumbernya, jadi Anda bisa memeriksanya sendiri.',
+        'olahraga' => 'Berita olahraga terbaru hari ini dari Jadidaring: sepak bola Indonesia dan dunia, Timnas Garuda dan Liga 1, bulu tangkis, MotoGP dan Formula 1, sampai prestasi atlet Indonesia di ajang internasional. Setiap artikel ditulis ringkas, menjelaskan konteksnya, dan mencantumkan sumbernya, jadi Anda bisa memeriksanya sendiri.',
     ];
 
     public function topic(Request $request, string $topik): View|Response
@@ -130,15 +131,26 @@ class NewsController extends Controller
         }
 
         $intro = $plain && $pg['page'] === 1 ? (self::TOPIC_INTROS[$topik] ?? null) : null;
+        // A topic with no articles yet (a new topic) stays out of search, and shows the latest news instead of a blank list.
+        $empty = $plain && $articles === [] && NewsCache::total($topik) === 0;
+        $host = 'https://'.TenantPath::host();
 
         return view('clay.berita-topik', [
             'intro' => $intro,
             // Featured links under the intro: most-read in this topic (GA, 7 days), newest first without GA data.
-            'featured' => $intro === null ? [] : array_slice(NewsCache::popularPage($topik, 1), 0, 4),
+            'featured' => $intro === null || $empty ? [] : array_slice(NewsCache::popularPage($topik, 1), 0, 4),
+            'emptyTopic' => $empty,
+            'latestOther' => $empty ? array_slice(NewsCache::page(null, 1), 0, 6) : [],
+            'breadcrumbLd' => ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $host.'/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Berita', 'item' => $host.'/berita'],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $name, 'item' => $host.$base],
+            ]],
             'inf' => $inf,
             'q' => $q,
             'popular' => $popular,
-            'noindex' => ! $plain,
+            'noindex' => ! $plain || $empty,
+            'noindexFollow' => $empty,
             'pagination' => $q === '' ? $pg + ['base' => $popular ? $base.'?urut=populer' : $base] : null,
             'relPrev' => $plain ? self::pageUrl($base, $pg['page'] - 1, $pg['page'] > 1) : null,
             'relNext' => $plain ? self::pageUrl($base, $pg['page'] + 1, $pg['page'] < $pg['pages']) : null,
@@ -147,9 +159,11 @@ class NewsController extends Controller
                 ? 'Tren sosial media hari ini: apa yang sedang ramai dan viral di media sosial Indonesia dan dunia, dirangkum ringkas dengan sumber yang bisa diperiksa.'
                 : ($topik === 'kriminal'
                     ? 'Berita kriminal dan hukum terbaru hari ini: kasus perundungan, kekerasan, penipuan, korupsi, hingga putusan pengadilan, ditulis ringkas dengan sumber yang bisa diperiksa.'
+                    : ($topik === 'olahraga'
+                    ? 'Berita olahraga terbaru hari ini: sepak bola, Timnas Indonesia, Liga 1, bulu tangkis, MotoGP, dan Formula 1, ditulis ringkas dengan sumber yang bisa diperiksa.'
                     : ($topik === 'ekonomi'
                     ? 'Berita ekonomi terbaru hari ini: UMR dan UMP, harga sembako dan BBM, pajak, inflasi, dan lapangan kerja, ditulis ringkas dengan sumber yang bisa diperiksa.'
-                        : 'Berita '.$name.' terbaru hari ini di Jadidaring, ditulis ringkas dengan sumber yang bisa diperiksa.')),
+                        : 'Berita '.$name.' terbaru hari ini di Jadidaring, ditulis ringkas dengan sumber yang bisa diperiksa.'))),
             'canonicalUrl' => 'https://'.TenantPath::host().self::pageUrl($base, $pg['page']),
             'currentTopic' => $topik,
             'topicName' => $name,

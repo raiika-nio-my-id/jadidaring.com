@@ -18,7 +18,11 @@ final class Seo
 
     public const TITLE_SUFFIX = ' — Jadidaring';
 
-    public const TITLE_HEAD_MAX = 65;
+    /** Whole "Headline — Jadidaring" kept when it fits this. */
+    public const TITLE_MAX = 60;
+
+    /** Suffix-less headline kept whole up to this (fits a ~600px result line), cut at a word above it. */
+    public const TITLE_HEAD_MAX = 66;
 
     public const DESCRIPTION_MAX = 155;
 
@@ -93,7 +97,12 @@ final class Seo
             'url' => self::base().'/redaksi', 'parentOrganization' => ['@id' => self::orgId()]];
     }
 
-    /** <title> text: a long head before " — Jadidaring" is cut at a word boundary; the suffix always stays. */
+    /**
+     * <title> text for "Headline — Jadidaring" values. Search results show roughly 60 characters, so:
+     * keep the suffix when the whole title fits TITLE_MAX; otherwise drop the suffix (the brand is in the
+     * URL and og:site_name); a headline still longer than TITLE_HEAD_MAX is cut at a word boundary with
+     * no "…" and no dangling connective word. Titles without the suffix are returned unchanged.
+     */
     public static function title(?string $title): string
     {
         $title = trim((string) $title);
@@ -102,16 +111,24 @@ final class Seo
             return self::SITE_NAME;
         }
 
-        if (! str_ends_with($title, self::TITLE_SUFFIX)) {
+        if (! str_ends_with($title, self::TITLE_SUFFIX) || mb_strlen($title) <= self::TITLE_MAX) {
             return $title;
         }
 
-        $head = mb_substr($title, 0, mb_strlen($title) - mb_strlen(self::TITLE_SUFFIX));
+        $head = trim(mb_substr($title, 0, mb_strlen($title) - mb_strlen(self::TITLE_SUFFIX)));
 
-        return mb_strlen($head) <= self::TITLE_HEAD_MAX ? $title : self::cut($head, self::TITLE_HEAD_MAX - 1).self::TITLE_SUFFIX;
+        if ($head === '') {
+            return self::SITE_NAME;
+        }
+
+        return mb_strlen($head) <= self::TITLE_HEAD_MAX ? $head : self::cutClean($head, self::TITLE_HEAD_MAX);
     }
 
-    /** Meta description ≤ 155 chars: ends at a sentence when one fits, else at a word with an ellipsis. */
+    /**
+     * Meta description of at most $max chars: the whole text when it fits, else the last full sentence
+     * that fits (when it keeps at least half the room), else cut at a word boundary (never mid-word)
+     * without a dangling connective, plus "…".
+     */
     public static function description(?string $text, int $max = self::DESCRIPTION_MAX): string
     {
         $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) $text)));
@@ -126,25 +143,46 @@ final class Seo
             $last = end($m[0]);
             $end = mb_strlen(substr($window, 0, $last[1])) + 1;
 
-            if ($end >= (int) ($max * 0.6)) {
+            if ($end >= (int) ($max * 0.5)) {
                 return mb_substr($text, 0, $end);
             }
         }
 
-        return self::cut($text, $max - 1);
+        return self::cutClean($text, $max - 1).'…';
     }
 
-    /** Cut to at most $max chars at a word boundary, plus "…". */
-    private static function cut(string $text, int $max): string
-    {
-        $slice = mb_substr($text, 0, $max);
-        $space = mb_strrpos($slice, ' ');
+    /** Indonesian/English connectives a cut text should not end on. */
+    private const DANGLING = ['dan', 'atau', 'di', 'ke', 'dari', 'yang', 'untuk', 'dengan', 'pada', 'dalam', 'oleh', 'karena', 'tapi', 'tetapi', 'serta', 'bagi', 'soal', 'jadi', 'saat', 'usai', 'setelah', 'sebelum', 'agar', 'hingga', 'sampai', 'akan', 'ini', 'itu', 'si', 'sang', 'para', 'kata', 'vs', 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'with', 'at', 'by'];
 
-        if ($space !== false && $space >= (int) ($max * 0.6)) {
-            $slice = mb_substr($slice, 0, $space);
+    /**
+     * Cut to at most $max chars at a word boundary (a single over-long word is the only mid-word case),
+     * then drop trailing punctuation and up to three dangling connective words. No ellipsis.
+     */
+    public static function cutClean(string $text, int $max): string
+    {
+        $text = trim($text);
+
+        if (mb_strlen($text) <= $max) {
+            return $text;
         }
 
-        return rtrim($slice, " \t,;:—–-").'…';
+        $slice = mb_substr($text, 0, $max + 1);
+        $space = mb_strrpos($slice, ' ');
+        $slice = $space !== false && $space > 0 ? mb_substr($slice, 0, $space) : mb_substr($text, 0, $max);
+        $strip = fn (string $s): string => (string) preg_replace('/[\s,;:—–\-(\/&+"\'“‘]+$/u', '', $s);
+        $slice = $strip($slice);
+
+        for ($i = 0; $i < 3; $i++) {
+            $space = mb_strrpos($slice, ' ');
+
+            if ($space === false || ! in_array(mb_strtolower(mb_substr($slice, $space + 1)), self::DANGLING, true)) {
+                break;
+            }
+
+            $slice = $strip(mb_substr($slice, 0, $space));
+        }
+
+        return $slice;
     }
 
     /**

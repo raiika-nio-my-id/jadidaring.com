@@ -28,6 +28,7 @@
             <a href="/berita/indonesia" class="clay-pill clay-pill--sky">Indonesia</a>
             <a href="/berita/musibah" class="clay-pill clay-pill--sky">Musibah</a>
             <a href="/berita/teknologi" class="clay-pill clay-pill--sky">Teknologi</a>
+            <a href="/berita/olahraga" class="clay-pill clay-pill--sky">Olahraga</a>
             <a href="/berita/sosmed" class="clay-pill clay-pill--sky">Tren Sosmed</a>
             <a href="/berita/kriminal" class="clay-pill clay-pill--sky">Kriminal</a>
         </div>

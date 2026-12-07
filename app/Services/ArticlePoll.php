@@ -26,6 +26,7 @@ final class ArticlePoll
         'musibah' => ['Apa yang kamu rasakan membaca ini?', ['Prihatin', 'Cemas', 'Ingin membantu']],
         'teknologi' => ['Kamu tertarik memakai teknologi ini?', ['Tertarik', 'Biasa saja', 'Tidak']],
         'sosmed' => ['Menurutmu tren ini seru atau berlebihan?', ['Seru', 'Berlebihan', 'Biasa saja']],
+        'olahraga' => ['Menurutmu hasil ini sesuai harapan?', ['Sesuai', 'Mengecewakan', 'Belum bisa menilai']],
         'kriminal' => ['Menurutmu penanganan kasus ini sudah adil?', ['Sudah adil', 'Belum adil', 'Belum tahu']],
     ];
 

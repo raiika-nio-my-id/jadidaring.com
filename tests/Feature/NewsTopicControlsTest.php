@@ -11,6 +11,10 @@ class NewsTopicControlsTest extends TestCase
 
     public function test_topic_pages_keep_search_and_sort_controls(): void
     {
+        \App\Models\Article::query()->create([
+            'topic' => 'politik', 'slug' => 'politik-tes-isi', 'title' => 'Berita Politik Tes', 'summary' => 's', 'body' => 'b',
+            'status' => 'published', 'sources' => [['name' => 'a', 'url' => 'https://a.test'], ['name' => 'b', 'url' => 'https://b.test']], 'published_at' => now()->subMinute(),
+        ]); // a topic page is indexable and in the sitemap once it has an article
         $html = $this->get('http://jadidaring.test/berita/politik')->assertOk()->getContent();
         $this->assertStringContainsString('class="news-search"', $html);
         $this->assertStringContainsString('action="/berita/politik"', $html);

@@ -52,8 +52,8 @@ class NewsTest extends TestCase
         $this->get(self::SITE.'/berita/ekonomi')->assertOk()->assertSee('Ekonomi')->assertSee('UMR dan UMP', false);
         $this->get(self::SITE.'/berita')->assertSee('/berita/ekonomi', false);
         $this->get(self::SITE.'/')->assertSee('/berita/ekonomi', false);
-        $this->get(self::SITE.'/sitemap.xml')->assertSee('/berita/ekonomi', false);
         $this->postJson(self::API.'/articles', $this->payload(['topic' => 'ekonomi', 'title' => 'UMR Bali 2027 resmi naik, ini rinciannya']), $this->key())->assertCreated();
+        $this->get(self::SITE.'/sitemap.xml')->assertSee('/berita/ekonomi', false);
         $this->getJson(self::API.'/topics', $this->key())->assertOk()->assertJsonFragment(['slug' => 'ekonomi']);
         $this->get(self::SITE.'/berita/rss.xml')->assertOk();
     }
@@ -66,6 +66,7 @@ class NewsTest extends TestCase
         $this->assertSame(2, $topic->min_sources);
         $this->get(self::SITE.'/berita/kriminal')->assertOk()->assertSee('Kriminal &amp; Hukum', false);
         $this->get(self::SITE.'/berita')->assertSee('/berita/kriminal', false);
+        $this->postJson(self::API.'/articles', $this->payload(['topic' => 'kriminal', 'title' => 'Polisi ungkap kasus penipuan arisan daring']), $this->key())->assertCreated();
         $this->get(self::SITE.'/sitemap.xml')->assertSee('/berita/kriminal', false);
         $this->getJson(self::API.'/topics', $this->key())->assertOk()->assertJsonFragment(['slug' => 'kriminal']);
     }
@@ -80,8 +81,8 @@ class NewsTest extends TestCase
         $this->get(self::SITE.'/berita/sosmed')->assertOk()->assertSee('Tren Sosial Media')
             ->assertSee('https://jadidaring.test/berita/sosmed', false)->assertSee('media sosial Indonesia dan dunia', false);
         $this->get(self::SITE.'/berita')->assertSee('/berita/sosmed', false);
-        $this->get(self::SITE.'/sitemap.xml')->assertSee('/berita/sosmed', false);
         $this->postJson(self::API.'/articles', $this->payload(['topic' => 'sosmed', 'title' => 'Tren sosial media paling ramai hari ini']), $this->key())->assertCreated();
+        $this->get(self::SITE.'/sitemap.xml')->assertSee('/berita/sosmed', false);
         $this->getJson(self::API.'/topics', $this->key())->assertOk()->assertJsonFragment(['slug' => 'sosmed']);
     }
 
@@ -142,6 +143,7 @@ class NewsTest extends TestCase
 
         $this->get(self::SITE.'/berita')->assertOk()->assertSee($path, false);
         $this->get(self::SITE.'/berita/teknologi')->assertOk()->assertSee($path, false);
+        $this->postJson(self::API.'/articles', $this->payload(['topic' => 'politik', 'title' => 'DPR mengesahkan undang-undang baru hari ini']), $this->key())->assertCreated();
         $this->get(self::SITE.'/berita/politik')->assertOk()->assertDontSee($path, false);
         $this->get(self::SITE.'/')->assertOk()->assertSee($path, false);
         $this->get(self::SITE.'/sitemap.xml')->assertOk()->assertSee('https://jadidaring.test'.$path, false);
@@ -203,7 +205,7 @@ class NewsTest extends TestCase
         $this->patchJson(self::API.'/topics/gaming', ['min_sources' => 0], $this->key())->assertStatus(422);
         $this->patchJson(self::API.'/topics/gaming', ['enabled' => true, 'min_sources' => 1], $this->key())->assertOk();
         $this->postJson(self::API.'/articles', $this->payload(['topic' => 'gaming', 'slug' => 'satu-sumber', 'sources' => [['url' => 'https://a.com/1']]]), $this->key())->assertStatus(201);
-        $this->getJson(self::API.'/topics', $this->key())->assertOk()->assertJsonCount(9, 'topics');
+        $this->getJson(self::API.'/topics', $this->key())->assertOk()->assertJsonCount(10, 'topics');
     }
 
     public function test_topics_have_no_daily_limit_sosmed_fifth_article_accepted(): void

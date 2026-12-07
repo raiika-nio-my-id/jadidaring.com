@@ -36,6 +36,7 @@ class ClayController extends Controller
         'indonesia' => 'Indonesia',
         'musibah' => 'Musibah',
         'teknologi' => 'Teknologi',
+        'olahraga' => 'Olahraga',
         'sosmed' => 'Tren Sosial Media',
         'kriminal' => 'Kriminal & Hukum',
     ];
@@ -341,8 +342,11 @@ class ClayController extends Controller
         // [url, lastmod|null]. lastmod is the real last change; unknown dates are left out, never faked.
         $urls = [[$host.'/', $newest], [$host.'/berita', $newest]];
 
+        // A topic page is listed once it has an article; an empty one (e.g. a brand-new topic) is noindex.
         foreach (array_keys(self::TOPICS) as $topic) {
-            $urls[] = [$host.'/berita/'.$topic, $topicNewest[$topic] ?? null];
+            if (isset($topicNewest[$topic]) || NewsCache::total($topic) > 0) {
+                $urls[] = [$host.'/berita/'.$topic, $topicNewest[$topic] ?? null];
+            }
         }
 
         $gameProfiles = CompanyProfile::query()->live()->games()->where('subdomain', '!=', 'gamehub')->orderBy('subdomain')->get();

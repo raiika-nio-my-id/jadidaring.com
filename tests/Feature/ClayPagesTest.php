@@ -81,6 +81,10 @@ class ClayPagesTest extends TestCase
     {
         CompanyProfile::factory()->game()->published()->create(['subdomain' => 'ulartangga']);
         CompanyProfile::factory()->game()->create(['subdomain' => 'draftgame']);
+        \App\Models\Article::query()->create([
+            'topic' => 'saham', 'slug' => 'saham-tes-isi', 'title' => 'Berita Saham Tes', 'summary' => 's', 'body' => 'b',
+            'status' => 'published', 'sources' => [['name' => 'a', 'url' => 'https://a.test'], ['name' => 'b', 'url' => 'https://b.test']], 'published_at' => now()->subMinute(),
+        ]); // a topic page is indexable and in the sitemap once it has an article
 
         $this->get('http://jadidaring.test/sitemap.xml')
             ->assertOk()

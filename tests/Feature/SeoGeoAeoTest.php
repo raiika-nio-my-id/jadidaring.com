@@ -137,8 +137,9 @@ class SeoGeoAeoTest extends TestCase
 
         preg_match('#<title>(.*?)</title>#', $html, $t);
         $title = html_entity_decode($t[1]);
-        $this->assertStringEndsWith(' — Jadidaring', $title);
-        $this->assertLessThanOrEqual(Seo::TITLE_HEAD_MAX + mb_strlen(' — Jadidaring'), mb_strlen($title));
+        $this->assertStringNotContainsString('…', $title);
+        $this->assertLessThanOrEqual(max(Seo::TITLE_MAX, Seo::TITLE_HEAD_MAX), mb_strlen($title));
+        $this->assertStringStartsWith(rtrim($title), $a->title);
         preg_match('#<meta name="description" content="([^"]*)">#', $html, $d);
         $this->assertLessThanOrEqual(155, mb_strlen(html_entity_decode($d[1])));
 
@@ -204,8 +205,9 @@ class SeoGeoAeoTest extends TestCase
         $this->assertSame('Berita — Jadidaring', Seo::title('Berita — Jadidaring'));
         $this->assertSame('Jadidaring', Seo::title(null));
         $long = Seo::title(str_repeat('kata ', 30).'— Jadidaring');
-        $this->assertStringEndsWith('… — Jadidaring', $long);
-        $this->assertLessThanOrEqual(65 + 13, mb_strlen($long));
+        $this->assertStringNotContainsString('…', $long);
+        $this->assertStringNotContainsString('Jadidaring', $long);
+        $this->assertLessThanOrEqual(Seo::TITLE_HEAD_MAX, mb_strlen($long));
 
         $this->assertSame('Pendek.', Seo::description('Pendek.'));
         $two = str_repeat('Kalimat pertama yang lumayan panjang sekali ini. ', 2).str_repeat('lanjut ', 20);

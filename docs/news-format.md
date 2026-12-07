@@ -82,3 +82,11 @@ Each article can store one optional "meteran" chosen for that story (what is mea
 | `meter_tone` | `good_high` \| `bad_high` \| `neutral` | Optional. Color direction: high = green, high = red, or a neutral purple. Default `neutral` when omitted on a complete set. |
 
 Send all five required fields together to set or replace the meter. Send all of them as `null` (tone may also be null/omitted) to clear it. A partial set returns **422**. The article payload includes `meter` (`null` or `{label, value, min, max, reason, tone, band}`).
+
+## Topics
+
+`topic` on `POST /api/admin/news/articles` must be one of: `politik`, `gaming`, `saham`, `ekonomi`, `indonesia`, `musibah`, `teknologi`, `olahraga`, `sosmed`, `kriminal` (`GET /api/admin/news/topics` lists them). `olahraga` (added 7 Dec 2026) is for new sports articles only; older sports stories keep their topic and URL. A topic page with no articles yet is `noindex, follow` and left out of `sitemap.xml` until its first article.
+
+## <title> and meta description
+
+`Seo::title()`: "Headline — Jadidaring" is kept when it fits 60 characters; otherwise the suffix is dropped, and a headline over 66 characters is cut at a word with no "…" and no dangling connective. `og:title` keeps the full headline with the suffix. `Seo::description()` ends at the last full sentence within 155 characters when that keeps at least half, else at a whole word plus "…".
