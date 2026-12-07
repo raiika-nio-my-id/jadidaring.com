@@ -74,6 +74,15 @@ class SeoWeekly1207Test extends TestCase
         $this->assertDoesNotMatchRegularExpression('/[,:;—–-]$/u', $t);
     }
 
+    public function test_long_headline_prefers_a_clause_break_over_stopping_inside_a_name(): void
+    {
+        $this->assertSame('Persebaya Pecat Bernardo Tavares Usai Kalah 1-3 dari Persib',
+            Seo::title('Persebaya Pecat Bernardo Tavares Usai Kalah 1-3 dari Persib, Uston Nawawi Jadi Caretaker — Jadidaring'));
+        // A clause break too early (under ~55% of the room) is ignored in favour of a word cut.
+        $this->assertSame('PSS Sleman Tekuk Persita 3-2, Pendekar Cisadane Gagal Gusur',
+            Seo::title('PSS Sleman Tekuk Persita 3-2, Pendekar Cisadane Gagal Gusur Persija dari Puncak — Jadidaring'));
+    }
+
     public function test_description_ends_at_a_sentence_or_a_whole_word(): void
     {
         $two = 'Kalimat pertama ini cukup panjang untuk mengisi lebih dari separuh ruang deskripsi yang tersedia di hasil pencarian. Kalimat kedua terlalu panjang untuk muat lagi di sini.';

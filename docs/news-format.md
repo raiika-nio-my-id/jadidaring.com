@@ -89,4 +89,4 @@ Send all five required fields together to set or replace the meter. Send all of 
 
 ## <title> and meta description
 
-`Seo::title()`: "Headline — Jadidaring" is kept when it fits 60 characters; otherwise the suffix is dropped, and a headline over 66 characters is cut at a word with no "…" and no dangling connective. `og:title` keeps the full headline with the suffix. `Seo::description()` ends at the last full sentence within 155 characters when that keeps at least half, else at a whole word plus "…".
+`Seo::title()`: "Headline — Jadidaring" is kept when it fits 60 characters; otherwise the suffix is dropped, and a headline over 66 characters is cut at the last clause break (", ", ": ", " — ") when that keeps at least ~55% of the room, else at a word; never "…" or a dangling connective. `og:title` keeps the full headline with the suffix. `Seo::description()` ends at the last full sentence within 155 characters when that keeps at least half, else at a whole word plus "…".

@@ -121,7 +121,23 @@ final class Seo
             return self::SITE_NAME;
         }
 
-        return mb_strlen($head) <= self::TITLE_HEAD_MAX ? $head : self::cutClean($head, self::TITLE_HEAD_MAX);
+        if (mb_strlen($head) <= self::TITLE_HEAD_MAX) {
+            return $head;
+        }
+
+        // Prefer ending at a clause break (", " / ": " / " — ") that keeps most of the room: a cut there reads
+        // as a whole phrase, while a plain word cut can stop inside a name ("…dari Persib, Uston").
+        $window = mb_substr($head, 0, self::TITLE_HEAD_MAX + 1);
+
+        if (preg_match_all('/(?:[,:;]| [—–-]) /u', $window, $m, PREG_OFFSET_CAPTURE) > 0) {
+            $at = mb_strlen(substr($window, 0, (int) end($m[0])[1]));
+
+            if ($at >= (int) (self::TITLE_HEAD_MAX * 0.55)) {
+                return self::cutClean(mb_substr($head, 0, $at), self::TITLE_HEAD_MAX);
+            }
+        }
+
+        return self::cutClean($head, self::TITLE_HEAD_MAX);
     }
 
     /**
