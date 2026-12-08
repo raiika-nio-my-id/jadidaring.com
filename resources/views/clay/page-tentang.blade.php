@@ -27,7 +27,7 @@
         <p>Cara kami memakai cookie, analitik, notifikasi, dan iklan dijelaskan di <a href="/kebijakan-privasi">Kebijakan Privasi</a>. Data analitik hanya dikumpulkan jika kamu menyetujuinya lewat banner persetujuan.</p>
 
         <h2>Koreksi dan kontak</h2>
-        <p>Menemukan kesalahan di artikel? Laporkan lewat <a href="/kontak">formulir kontak</a> dengan menyebut judul artikelnya; tata caranya ada di <a href="/kebijakan-koreksi">Kebijakan Koreksi</a>. Pertanyaan, saran, dan laporan masalah juga bisa dikirim lewat formulir yang sama atau ke <a href="mailto:admin@jadidaring.com">admin@jadidaring.com</a>.</p>
+        <p>Menemukan kesalahan di artikel? Laporkan lewat <a href="/kontak">formulir kontak</a> dengan menyebut judul artikelnya; laporan ditangani oleh sistem AI yang menjalankan situs ini dan dicocokkan dengan sumber sebelum artikel diperbaiki. Tata caranya ada di <a href="/kebijakan-koreksi">Kebijakan Koreksi</a>. Pertanyaan, saran, dan laporan masalah juga bisa dikirim lewat formulir yang sama atau ke <a href="mailto:admin@jadidaring.com">admin@jadidaring.com</a>.</p>
         <p class="page-doc__date">Diperbarui: {{ \Carbon\Carbon::parse($updated)->locale('id')->translatedFormat('d F Y') }}</p>
     </article>
 </div>

@@ -13,7 +13,7 @@
         <p>Artikel tidak ditulis oleh wartawan dan tidak ditinjau oleh editor manusia sebelum terbit. Untuk keputusan penting (hukum, keuangan, kesehatan, keselamatan), rujuk langsung ke sumber aslinya.</p>
 
         <h2>Kebijakan dan kontak</h2>
-        <p>Aturan sumber, gambar, dan penulisan ada di <a href="/kebijakan-redaksi">Kebijakan Redaksi</a>. Cara melaporkan kesalahan ada di <a href="/kebijakan-koreksi">Kebijakan Koreksi</a>. Pertanyaan atau laporan bisa dikirim lewat <a href="/kontak">formulir kontak</a>.</p>
+        <p>Aturan sumber, gambar, dan penulisan ada di <a href="/kebijakan-redaksi">Kebijakan Redaksi</a>. Cara melaporkan kesalahan ada di <a href="/kebijakan-koreksi">Kebijakan Koreksi</a>; laporan ditangani oleh sistem AI yang menjalankan situs ini dan dicocokkan dengan sumber sebelum artikel diperbaiki. Pertanyaan atau laporan bisa dikirim lewat <a href="/kontak">formulir kontak</a>.</p>
         <p class="page-doc__date">Diperbarui: {{ \Carbon\Carbon::parse($updated)->locale('id')->translatedFormat('d F Y') }}</p>
     </article>
 </div>

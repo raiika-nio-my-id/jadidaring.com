@@ -129,4 +129,14 @@ class AdSenseFixesTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/(sudah|telah) ditinjau|diperiksa oleh (editor|redaksi) manusia/i', $html);
         $this->assertGreaterThan(450, str_word_count(strip_tags(preg_replace('/<(script|style)[^>]*>.*?<\/\1>/is', '', $html))));
     }
+
+    public function test_corrections_are_described_as_handled_by_the_ai_system_not_people(): void
+    {
+        foreach (['/kebijakan-koreksi', '/kontak', '/kebijakan-redaksi', '/redaksi', '/tentang'] as $path) {
+            $html = $this->get(self::SITE.$path)->assertOk()->getContent();
+            $this->assertStringContainsString('ditangani oleh sistem AI yang menjalankan situs ini', $html, $path);
+            $this->assertStringContainsString('/kontak', $html, $path);
+            $this->assertDoesNotMatchRegularExpression('/dibaca oleh pengelola|kami akan memeriksa|secara manual|belum tentu ditinjau/i', $html, $path);
+        }
+    }
 }

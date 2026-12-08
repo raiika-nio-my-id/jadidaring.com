@@ -17,12 +17,12 @@ class PageController extends Controller
 {
     /** path => last edited date (real content dates, used by the sitemap). */
     public const PAGES = [
-        'tentang' => '2026-12-07',
-        'kebijakan-redaksi' => '2026-12-07',
+        'tentang' => '2026-12-08',
+        'kebijakan-redaksi' => '2026-12-08',
         'kebijakan-privasi' => '2026-12-01',
-        'kontak' => '2026-11-26',
-        'redaksi' => '2026-12-07',
-        'kebijakan-koreksi' => '2026-11-26',
+        'kontak' => '2026-12-08',
+        'redaksi' => '2026-12-08',
+        'kebijakan-koreksi' => '2026-12-08',
     ];
 
     public function tentang(): View
