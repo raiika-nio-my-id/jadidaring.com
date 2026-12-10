@@ -28,6 +28,8 @@ Route::get('/community/comments', [CommunityController::class, 'comments'])->nam
 Route::patch('/community/comments/{comment}', [CommunityController::class, 'moderateComment'])->whereNumber('comment')->name('community.comments.moderate');
 Route::get('/news/articles', [NewsController::class, 'index'])->name('news.articles.index');
 Route::delete('/news/articles/{article}', [NewsController::class, 'destroy'])->whereNumber('article')->name('news.articles.destroy');
+Route::post('/news/articles/{article}/redirect', [NewsController::class, 'setRedirect'])->whereNumber('article')->middleware('throttle:60,1')->name('news.articles.redirect.set');
+Route::delete('/news/articles/{article}/redirect', [NewsController::class, 'clearRedirect'])->whereNumber('article')->name('news.articles.redirect.clear');
 Route::post('/news/articles/{article}/image', [NewsController::class, 'setImage'])->whereNumber('article')->middleware('throttle:30,1')->name('news.articles.image.set');
 Route::delete('/news/articles/{article}/image', [NewsController::class, 'clearImage'])->whereNumber('article')->name('news.articles.image.clear');
 

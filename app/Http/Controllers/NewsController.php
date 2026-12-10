@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Services\ArticleMeter;
 use App\Services\ArticlePoll;
+use App\Services\ArticleRedirects;
 use App\Services\NewsCache;
 use App\Services\NewsImage;
 use App\Services\TenantPath;
@@ -19,7 +20,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -196,8 +196,8 @@ class NewsController extends Controller
         });
 
         if ($data === null) {
-            $redirect = DB::table('article_slug_redirects')->where('old_slug', $slug)->value('article_id');
-            $target = $redirect ? Article::query()->visible()->find($redirect) : null;
+            // Old slug-fix rows and article-to-article redirects (App\Services\ArticleRedirects), always one hop to the final article.
+            $target = ArticleRedirects::targetForSlug($slug);
 
             if ($target instanceof Article) {
                 return redirect($target->url(), 301);

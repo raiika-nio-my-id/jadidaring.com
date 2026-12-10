@@ -9,6 +9,7 @@ use App\Models\ArticlePollVote;
 use App\Models\NewsTopic;
 use App\Services\ArticleMeter;
 use App\Services\ArticlePoll;
+use App\Services\ArticleRedirects;
 use App\Services\GameHub;
 use App\Services\NewsArticleCreator;
 use App\Services\NewsCache;
@@ -151,6 +152,10 @@ class NewsController extends Controller
             $data['sources'] = $checked['sources'];
         }
 
+        if (($data['status'] ?? null) === 'published' && $model->redirect_to_article_id !== null) {
+            return response()->json(['message' => "Article #{$model->id} redirects to article #{$model->redirect_to_article_id}; DELETE /news/articles/{$model->id}/redirect first to publish it again."], 422);
+        }
+
         if (($data['status'] ?? null) === 'published' && $model->status !== 'published') {
             if (($problem = $this->publishProblem($topic)) !== null) {
                 return response()->json(['message' => $problem], 422);
@@ -291,7 +296,7 @@ class NewsController extends Controller
         $perPage = $this->indexPerPage($request);
         $page = max(1, (int) $request->query('page', 1));
         $columns = array_merge(
-            ['id', 'topic', 'slug', 'title', 'status', 'is_must_know', 'published_at', 'created_at', 'image_path', 'meter_label', 'meter_value', 'meter_min_label', 'meter_max_label', 'meter_reason', 'meter_tone'],
+            ['id', 'topic', 'slug', 'title', 'status', 'is_must_know', 'published_at', 'created_at', 'image_path', 'meter_label', 'meter_value', 'meter_min_label', 'meter_max_label', 'meter_reason', 'meter_tone', 'redirect_to_article_id'],
             $full ? ['body', 'summary'] : [],
         );
 
@@ -309,6 +314,7 @@ class NewsController extends Controller
             'published_at' => $a->published_at?->toIso8601String(), 'created_at' => $a->created_at?->toIso8601String(),
             'has_photo' => (bool) $a->image_path,
             'has_meter' => ArticleMeter::present($a) !== null,
+            'redirect_to' => $a->redirect_to_article_id,
         ]);
 
         return response()->json([
@@ -346,6 +352,82 @@ class NewsController extends Controller
         } catch (\Throwable) {
             throw ValidationException::withMessages(['since' => 'since must be an ISO 8601 date or datetime.']);
         }
+    }
+
+    /**
+     * POST /news/articles/{id}/redirect  {"target_id": 123} or {"target_slug": "..."}
+     * 301 the old article's URL to another (live) article and hide the old one. Re-posting changes the target.
+     */
+    public function setRedirect(Request $request, int $article): JsonResponse
+    {
+        $old = Article::query()->find($article);
+
+        if (! $old instanceof Article) {
+            return response()->json(['message' => 'Article not found.'], 404);
+        }
+
+        $data = $request->validate([
+            'target_id' => ['required_without:target_slug', 'prohibits:target_slug', 'integer', 'min:1'],
+            'target_slug' => ['required_without:target_id', 'prohibits:target_id', 'string', 'max:120'],
+        ]);
+
+        $target = isset($data['target_id'])
+            ? Article::query()->find($data['target_id'])
+            : Article::query()->where('slug', $data['target_slug'])->first();
+
+        if (! $target instanceof Article) {
+            return response()->json(['message' => 'Target article not found.', 'errors' => [isset($data['target_id']) ? 'target_id' : 'target_slug' => ['Target article not found.']]], 404);
+        }
+
+        $hadRedirect = $old->redirect_to_article_id !== null;
+
+        try {
+            $old = ArticleRedirects::set($old, $target);
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+
+            return response()->json(['message' => (string) (collect($errors)->flatten()->first() ?? $e->getMessage()), 'errors' => $errors], 422);
+        }
+
+        return response()->json($this->presentRedirect($old, $target), $hadRedirect ? 200 : 201);
+    }
+
+    /** DELETE /news/articles/{id}/redirect: undo; the old article is shown again only if the redirect hid it. */
+    public function clearRedirect(int $article): JsonResponse
+    {
+        $old = Article::query()->find($article);
+
+        if (! $old instanceof Article) {
+            return response()->json(['message' => 'Article not found.'], 404);
+        }
+
+        if ($old->redirect_to_article_id === null) {
+            return response()->json(['message' => "Article #{$old->id} has no redirect."], 404);
+        }
+
+        $wasHidden = (bool) $old->redirect_hid;
+        $old = ArticleRedirects::clear($old);
+
+        return response()->json(['article' => $this->present($old), 'redirect' => null, 'restored' => $wasHidden]);
+    }
+
+    /** @return array<string, mixed> */
+    private function presentRedirect(Article $old, Article $target): array
+    {
+        $final = ArticleRedirects::final($old);
+        $host = 'https://'.GameHub::host();
+
+        return [
+            'article' => $this->present($old),
+            'redirect' => [
+                'from' => ['id' => $old->id, 'url' => $host.$old->url()],
+                'to' => ['id' => $target->id, 'url' => $host.$target->url()],
+                'final' => $final instanceof Article ? ['id' => $final->id, 'url' => $host.$final->url()] : null,
+                'status' => 301,
+                'hidden_by_redirect' => (bool) $old->redirect_hid,
+                'redirected_at' => $old->redirected_at?->toIso8601String(),
+            ],
+        ];
     }
 
     public function destroy(int $article): JsonResponse
@@ -409,7 +491,7 @@ class NewsController extends Controller
     {
         return [
             'id' => $article->id, 'topic' => $article->topic, 'slug' => $article->slug,
-            'status' => $article->status, 'is_must_know' => (bool) $article->is_must_know, 'url' => 'https://'.GameHub::host().$article->url(),
+            'status' => $article->status, 'redirect_to' => $article->redirect_to_article_id, 'is_must_know' => (bool) $article->is_must_know, 'url' => 'https://'.GameHub::host().$article->url(),
             'published_at' => $article->published_at?->toIso8601String(),
             'sources' => $article->sources,
             'meta_description' => $article->meta_description,

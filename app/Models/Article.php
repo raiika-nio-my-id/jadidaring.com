@@ -15,7 +15,7 @@ class Article extends Model
 
     protected function casts(): array
     {
-        return ['sources' => 'array', 'faq' => 'array', 'poll_options' => 'array', 'published_at' => 'datetime', 'image_updated_at' => 'datetime', 'is_must_know' => 'boolean', 'push_notified_at' => 'datetime', 'meter_value' => 'integer', 'word_count' => 'integer'];
+        return ['sources' => 'array', 'faq' => 'array', 'poll_options' => 'array', 'published_at' => 'datetime', 'image_updated_at' => 'datetime', 'is_must_know' => 'boolean', 'push_notified_at' => 'datetime', 'redirected_at' => 'datetime', 'redirect_hid' => 'boolean', 'meter_value' => 'integer', 'word_count' => 'integer'];
     }
 
     protected static function booted(): void
@@ -42,7 +42,14 @@ class Article extends Model
 
     public function scopeVisible(Builder $query): Builder
     {
-        return $query->where('status', 'published')->where('published_at', '<=', now());
+        // An article that redirects to another one is never visible, whatever its status says.
+        return $query->where('status', 'published')->where('published_at', '<=', now())->whereNull('redirect_to_article_id');
+    }
+
+    /** Same rule as scopeVisible, for a loaded model. */
+    public function isLive(): bool
+    {
+        return $this->status === 'published' && $this->published_at !== null && $this->published_at->lte(now()) && $this->redirect_to_article_id === null;
     }
 
     /** Words in an article body (markup like "## ", "- ", "**" ignored; a word = a token with a letter or digit). */

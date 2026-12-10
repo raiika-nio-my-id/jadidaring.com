@@ -183,6 +183,10 @@ class NewsController extends Controller
         $data = $request->validate(['status' => ['required', Rule::in(['published', 'hidden'])]]);
         $before = $model->status;
 
+        if ($data['status'] === 'published' && $model->redirect_to_article_id !== null) {
+            return back()->with('toast_error', 'Artikel ini dialihkan (301) ke artikel lain. Hapus pengalihan lewat API (DELETE /api/admin/news/articles/'.$model->id.'/redirect) sebelum menampilkannya lagi.');
+        }
+
         if ($data['status'] === 'published') {
             $model->published_at ??= now();
         }

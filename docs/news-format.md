@@ -87,6 +87,56 @@ Send all five required fields together to set or replace the meter. Send all of 
 
 `topic` on `POST /api/admin/news/articles` must be one of: `politik`, `gaming`, `saham`, `ekonomi`, `indonesia`, `musibah`, `teknologi`, `olahraga`, `sosmed`, `kriminal` (`GET /api/admin/news/topics` lists them). `olahraga` (added 7 Dec 2026) is for new sports articles only; older sports stories keep their topic and URL. A topic page with no articles yet is `noindex, follow` and left out of `sitemap.xml` until its first article.
 
+## Redirect an old article to a new one (301)
+
+When a story develops, publish a **new** article (new URL, push notification, fresh item for Google News) and send the old article's URL to it. Same auth as the rest of `/api/admin/news/` (`X-Admin-Api-Key`).
+
+```
+POST   /api/admin/news/articles/{old_id}/redirect    body: {"target_id": 456}   or   {"target_slug": "slug-artikel-baru"}
+DELETE /api/admin/news/articles/{old_id}/redirect
+```
+
+Send exactly one of `target_id` / `target_slug`. Redirects may cross topics: the old URL (whatever topic is in it) answers `301` straight to the target's real URL, e.g. `/berita/politik/kasus-lama` → `/berita/ekonomi/kasus-berkembang`.
+
+`POST` → `201` (first time) or `200` (changing the target of an existing redirect):
+
+```json
+{
+  "article": { "id": 123, "topic": "politik", "slug": "kasus-lama", "status": "hidden", "redirect_to": 456, "url": "https://jadidaring.com/berita/politik/kasus-lama", "…": "…" },
+  "redirect": {
+    "from": { "id": 123, "url": "https://jadidaring.com/berita/politik/kasus-lama" },
+    "to": { "id": 456, "url": "https://jadidaring.com/berita/ekonomi/kasus-berkembang" },
+    "final": { "id": 456, "url": "https://jadidaring.com/berita/ekonomi/kasus-berkembang" },
+    "status": 301,
+    "hidden_by_redirect": true,
+    "redirected_at": "2026-12-11T09:00:00+00:00"
+  }
+}
+```
+
+Effects of a redirect:
+
+- The old article is **hidden** (`status` becomes `hidden`, `hidden_by_redirect: true` if it was published). It disappears from the home page, `/berita`, topic pages, RSS (`/feed`, `/berita/rss.xml`), `news-sitemap.xml`, `sitemap.xml`, `llms.txt` and the image endpoint. Its URL answers `301` instead of 404. An article with a redirect never counts as visible, whatever its `status` says.
+- **No redirect chains.** Only the direct pointer is stored; the final destination is resolved per request. If `A → B` and later `B → C`, then both `A` and `B` answer one `301` straight to `C` (`redirect.final` shows it). Old slug-fix rows (`article_slug_redirects`) pointing at the old article follow it to the final article the same way. Undoing `B → C` sends `A` back to `B`.
+- Re-posting to an article that already redirects just changes its target.
+- `GET /api/admin/news/articles` lists `redirect_to` (target id or `null`) per article; use `?status=hidden` to find redirected ones.
+- If the final target is later hidden or deleted, the old URL returns `404` until it is published again (deleting the target clears the pointer).
+- A redirected article cannot be set back to `published` with `PATCH` (`422`); `DELETE …/redirect` first. The `/admin` panel's "show again" button refuses the same way.
+
+`DELETE` → `200` `{"article": {…}, "redirect": null, "restored": true}`. It removes the redirect; the old article is set back to `published` only if the redirect hid it (`restored: true`); an article that was already hidden/draft stays as it was (`restored: false`). `404` if the article has no redirect.
+
+Errors (`422` with `{"message": "...", "errors": {"target_id": ["..."]}}`; `404` if the article or the target does not exist):
+
+| Case | Message starts with |
+| --- | --- |
+| target is the same article | `An article cannot redirect to itself.` |
+| target already redirects (directly or through others) back to this article | `Circular redirect: …` |
+| target is itself redirected | `Article #N is itself redirected to another article. Use article #M instead.` |
+| target is draft, hidden, or scheduled in the future | `Target article #N is not live (status '…'). Only a published article can be a redirect destination.` |
+| both or neither of `target_id` / `target_slug` | Laravel validation message |
+
+Things to know: comments and poll votes stay in the database but are unreachable while the old article is redirected (they come back on undo). Browsers may cache a `301`, so after an undo some readers can keep landing on the new article until they clear it; use redirects deliberately.
+
 ## <title> and meta description
 
 `Seo::title()`: "Headline — Jadidaring" is kept when it fits 60 characters; otherwise the suffix is dropped, and a headline over 66 characters is cut at the last clause break (", ", ": ", " — ") when that keeps at least ~55% of the room, else at a word; never "…" or a dangling connective. `og:title` keeps the full headline with the suffix. `Seo::description()` ends at the last full sentence within 155 characters when that keeps at least half, else at a whole word plus "…".
