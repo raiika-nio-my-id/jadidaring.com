@@ -1445,6 +1445,7 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   color: var(--clay-ink-2);
 }
 .news-card .news-card__sub {
+  display: block;
   margin: 8px 0 12px;
   font-size: 0.9rem;
   font-weight: 600;
