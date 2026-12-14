@@ -20,6 +20,9 @@ class BedtimeStory extends Model
     /** Optional Indonesian-version fields, accepted by the admin form and the admin API. */
     public const TRANSLATION_FIELDS = ['title_id', 'slug_id', 'author_origin_id', 'summary_id', 'body_id', 'moral_id'];
 
+    /** Indonesian titles lead with this word ("Dongeng Musisi Kota Bremen") so they match how people search. */
+    public const ID_TITLE_WORD = 'Dongeng';
+
     public const SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
     protected $fillable = [
@@ -95,6 +98,9 @@ class BedtimeStory extends Model
                 $story->summary = self::deriveSummary((string) $story->body);
             }
 
+            $rawTitleId = trim((string) $story->title_id);
+            $story->title_id = $rawTitleId === '' ? null : self::dongengTitle($rawTitleId);
+
             if (! $story->hasTranslation()) {
                 $story->slug_id = null;
                 $story->summary_id = null;
@@ -103,7 +109,7 @@ class BedtimeStory extends Model
             }
 
             if (trim((string) $story->slug_id) === '') {
-                $story->slug_id = self::uniqueSlugId((string) $story->title_id, $story->id);
+                $story->slug_id = self::uniqueSlugId(self::stripTitleWord($rawTitleId), $story->id);
             }
 
             if (trim((string) $story->summary_id) === '') {
@@ -117,6 +123,32 @@ class BedtimeStory extends Model
                 SendWebPushNotification::dispatchIfDue($story);
             }
         });
+    }
+
+    /** "Singa dan Tikus" becomes "Dongeng Singa dan Tikus"; "Kisah Peter Rabbit" becomes "Dongeng Peter Rabbit"; "Fabel …" stays. */
+    public static function dongengTitle(string $title): string
+    {
+        $title = trim($title);
+
+        if (preg_match('/^(Dongeng|Fabel)\b/iu', $title) === 1) {
+            return $title;
+        }
+
+        return Str::limit(self::ID_TITLE_WORD.' '.self::stripTitleWord($title), 160, '');
+    }
+
+    /** The title without a leading "Dongeng"/"Fabel"/"Kisah"/"Cerita" (used for the Indonesian URL slug). */
+    public static function stripTitleWord(string $title): string
+    {
+        $bare = trim((string) preg_replace('/^(Dongeng|Fabel|Kisah|Cerita)\s+/iu', '', trim($title)));
+
+        return $bare !== '' ? $bare : trim($title);
+    }
+
+    /** Title shown as H1/card title: the Indonesian title when there is one, else the English one. */
+    public function displayTitle(): string
+    {
+        return trim((string) $this->title_id) !== '' ? trim((string) $this->title_id) : (string) $this->title;
     }
 
     public static function deriveSummary(string $body): string
@@ -174,7 +206,8 @@ class BedtimeStory extends Model
 
     /**
      * Cross-field checks for the Indonesian version after merging with stored values:
-     * title_id and body_id come as a pair, and body_id is plain text.
+     * body_id needs title_id (title_id alone is fine: it titles the English page of a story without a translation),
+     * and body_id is plain text.
      *
      * @param  array<string, mixed>  $merged
      * @return array<string, string>
@@ -184,10 +217,6 @@ class BedtimeStory extends Model
         $title = trim((string) ($merged['title_id'] ?? ''));
         $body = trim((string) ($merged['body_id'] ?? ''));
         $errors = [];
-
-        if ($title !== '' && $body === '') {
-            $errors['body_id'] = 'body_id is required when title_id is set.';
-        }
 
         if ($body !== '' && $title === '') {
             $errors['title_id'] = 'title_id is required when body_id is set.';

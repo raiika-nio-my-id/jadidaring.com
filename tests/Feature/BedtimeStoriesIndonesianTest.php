@@ -170,7 +170,7 @@ class BedtimeStoriesIndonesianTest extends TestCase
         $again = $this->postJson(self::API, ['title_id' => 'Judul Lain'] + $payload, $this->key())->assertOk();
         $this->assertTrue($again->json('existing'));
         $this->assertSame($id, $again->json('story.id'));
-        $this->assertSame('Malam Angin di Pohon Dedalu', BedtimeStory::query()->findOrFail($id)->title_id);
+        $this->assertSame('Dongeng Malam Angin di Pohon Dedalu', BedtimeStory::query()->findOrFail($id)->title_id);
 
         $this->get(self::SITE.'/id/dongeng/malam-angin-di-pohon-dedalu')->assertOk()->assertSee('Mole sudah lelah bersih-bersih rumah.');
 
@@ -213,8 +213,6 @@ class BedtimeStoriesIndonesianTest extends TestCase
             'body' => 'A plain English body for the story.',
         ];
 
-        $this->postJson(self::API, $base + ['title_id' => 'Cerita Setengah'], $this->key())
-            ->assertStatus(422)->assertJsonValidationErrors('body_id');
         $this->postJson(self::API, $base + ['body_id' => 'Isi cerita saja.'], $this->key())
             ->assertStatus(422)->assertJsonValidationErrors('title_id');
 
@@ -223,15 +221,12 @@ class BedtimeStoriesIndonesianTest extends TestCase
         $this->assertStringContainsString('HTML', (string) $html->json('message'));
 
         $story = BedtimeStory::query()->where('slug', 'the-ugly-duckling')->firstOrFail();
-        $this->patchJson(self::API.'/'.$story->id, ['title_id' => 'Hanya Judul'], $this->key())
-            ->assertStatus(422)->assertJsonValidationErrors('body_id');
-
         $this->translateLion();
         $this->patchJson(self::API.'/'.$story->id, [
             'title_id' => 'Itik', 'body_id' => 'Isi cerita.', 'slug_id' => 'singa-dan-tikus',
         ], $this->key())->assertStatus(422)->assertJsonValidationErrors('slug_id');
 
-        $this->assertNull($story->fresh()->title_id);
+        $this->assertSame('Dongeng Itik Buruk Rupa', $story->fresh()->title_id);
     }
 
     public function test_admin_form_saves_indonesian_fields(): void
@@ -274,8 +269,8 @@ class BedtimeStoriesIndonesianTest extends TestCase
             'language' => 'en',
             'body' => $story->body,
             'status' => 'published',
-            'title_id' => 'Itik Buruk Rupa',
-            'body_id' => '',
-        ])->assertSessionHasErrors('body_id');
+            'title_id' => '',
+            'body_id' => 'Isi cerita tanpa judul.',
+        ])->assertSessionHasErrors('title_id');
     }
 }

@@ -176,6 +176,10 @@ class BedtimeStoryController extends Controller
             'speakable' => ['@type' => 'SpeakableSpecification', 'cssSelector' => ['.bedtime-article h1', '.bedtime-body > p:first-child']],
         ];
 
+        if (! empty($story['subtitle'])) {
+            $jsonLd['alternativeHeadline'] = $story['subtitle'];
+        }
+
         if ($isId) {
             $jsonLd['translationOfWork'] = ['@type' => 'ShortStory', '@id' => $enUrl.'#story', 'name' => $story['title_en'], 'inLanguage' => 'en'];
         } elseif ($hasPair) {
@@ -198,6 +202,8 @@ class BedtimeStoryController extends Controller
             ],
         ];
 
+        [$metaTitle, $metaDescription] = self::storyMeta($story, $isId);
+
         return response()->view('clay.bedtime-show', [
             'story' => $story,
             'isId' => $isId,
@@ -208,8 +214,9 @@ class BedtimeStoryController extends Controller
             'next' => $next ? $card($next) : null,
             'publishedWita' => $wita($story['published_at']),
             'modifiedWita' => $wita($story['updated_at']),
-            'metaTitle' => $story['title'].' — '.($isId ? 'Dongeng Pengantar Tidur' : 'Bed Time Stories').' — Jadidaring',
-            'metaDescription' => $story['summary'],
+            'metaTitle' => $metaTitle,
+            'metaDescription' => $metaDescription,
+            'ttsOnSubtitle' => ! $isId && ! empty($story['title_id']),
             'canonicalUrl' => $url,
             'hreflangs' => $hasPair ? self::hreflangs($enUrl, (string) $idUrl) : ['en' => $enUrl, 'x-default' => $enUrl],
             'htmlLang' => $lang,
@@ -221,6 +228,35 @@ class BedtimeStoryController extends Controller
             'breadcrumbLd' => $breadcrumbLd,
             'storyLang' => $lang,
         ])->header('Last-Modified', Carbon::parse($story['updated_at'])->toRfc7231String());
+    }
+
+    /**
+     * <title> and meta description of a story page. Both language pages lead with the Indonesian title and
+     * keep the English one next to it, but stay distinct: the Indonesian page describes the Indonesian text,
+     * the English page says it is the English text. Stories without an Indonesian title keep the old wording.
+     *
+     * @param  array<string, mixed>  $story
+     * @return array{0: string, 1: string}
+     */
+    private static function storyMeta(array $story, bool $isId): array
+    {
+        $titleId = (string) ($story['title_id'] ?? '');
+
+        if ($titleId === '') {
+            return [$story['title'].' — Bed Time Stories — Jadidaring', (string) $story['summary']];
+        }
+
+        if ($isId) {
+            return [$titleId.': '.$story['title_en'].Seo::TITLE_SUFFIX, Seo::description((string) $story['summary'])];
+        }
+
+        $intro = 'Baca '.$titleId.' ('.$story['title_en'].') dalam bahasa Inggris, karya '.$story['author'].'.';
+        $summaryId = (string) ($story['summary_id'] ?? '');
+
+        return [
+            $titleId.': '.$story['title_en'].' (English)'.Seo::TITLE_SUFFIX,
+            Seo::description($summaryId !== '' ? $intro.' '.$summaryId : $intro.' Diceritakan ulang oleh '.($story['adapter'] ?: 'Dongeng Anak Kecil').'.'),
+        ];
     }
 
     /**

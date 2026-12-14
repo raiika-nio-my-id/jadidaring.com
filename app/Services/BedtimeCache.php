@@ -99,11 +99,17 @@ class BedtimeCache
     public static function card(BedtimeStory $s, string $lang = 'en'): array
     {
         $id = $lang === 'id';
+        $hasTitleId = trim((string) $s->title_id) !== '';
 
         return [
             'id' => $s->id,
             'lang' => $lang,
-            'title' => $id ? $s->title_id : $s->title,
+            // Indonesian title leads on both language pages; the English title rides along as the subtitle.
+            'title' => $id || $hasTitleId ? trim((string) $s->title_id) : $s->title,
+            'subtitle' => $hasTitleId ? $s->title : null,
+            'title_id' => $hasTitleId ? trim((string) $s->title_id) : null,
+            'title_en' => $s->title,
+            'summary_id' => $s->hasTranslation() ? ($s->summary_id ?: BedtimeStory::deriveSummary((string) $s->body_id)) : null,
             'slug' => $id ? $s->slug_id : $s->slug,
             'author' => $s->author,
             'author_origin' => $id ? ($s->author_origin_id ?: $s->author_origin) : $s->author_origin,
@@ -130,7 +136,6 @@ class BedtimeCache
             'paragraphs' => $id ? $s->paragraphsId() : $s->paragraphs(),
             'url_en' => $s->url(),
             'url_id' => $s->urlId(),
-            'title_en' => $s->title,
         ];
     }
 }

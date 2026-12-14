@@ -17,7 +17,10 @@
             <p class="news-kicker"><span class="topic-badge topic-badge--static bedtime-badge">Bed Time Stories</span></p>
             @include('clay._bedtime-lang')
         </div>
-        <h1 class="clay-section__title" data-tts-item>{{ $story['title'] }}</h1>
+        <h1 class="clay-section__title" @if(!empty($story['title_id'])) lang="id" @endif @unless($ttsOnSubtitle ?? false) data-tts-item @endunless>{{ $story['title'] }}</h1>
+        @if (!empty($story['subtitle']))
+            <p class="bedtime-subtitle" lang="en" @if($ttsOnSubtitle ?? false) data-tts-item @endif>{{ $story['subtitle'] }}</p>
+        @endif
 
         <div class="bedtime-credit-block">
             <p>

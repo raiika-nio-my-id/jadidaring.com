@@ -62,7 +62,7 @@ class ClayController extends Controller
         $games = $this->formatGames($profiles);
 
         return view('clay.home', [
-            'metaTitle' => 'Jadidaring — Game Gratis Online, Berita Terkini Hari Ini & Komunitas',
+            'metaTitle' => 'Jadidaring: Berita Terkini Hari Ini & Game Gratis Online',
             'metaDescription' => 'Main game gratis online tanpa unduh, baca berita terkini hari ini: politik, saham & harga emas, gempa, teknologi, dan kabar baik Indonesia.',
             'canonicalUrl' => 'https://'.TenantPath::host().'/',
             'ogImage' => 'https://'.TenantPath::host().'/og-home-v2.webp?v=2',
@@ -160,6 +160,9 @@ class ClayController extends Controller
             'metaTitle' => 'Game Gratis Online Tanpa Unduh — Jadidaring',
             'metaDescription' => 'Main game online gratis di HP atau laptop tanpa instalasi. Game multiplayer dan game santai karya kreator Indonesia, langsung dari peramban.',
             'canonicalUrl' => 'https://'.TenantPath::host().'/game'.($page > 1 && $q === '' ? '?page='.$page : ''),
+            'ogImage' => 'https://'.TenantPath::host().'/og-gamehub.jpg',
+            'ogImageType' => 'image/jpeg',
+            'ogImageAlt' => 'Jadidaring Game: game web gratis yang bisa dimainkan langsung dari peramban',
             'noindex' => $q !== '',
             'games' => $games,
             'sort' => $sort,
@@ -306,7 +309,7 @@ class ClayController extends Controller
         if ($stories->isNotEmpty()) {
             $out .= "\n## Bed Time Stories terbaru\n\n";
             foreach ($stories as $s) {
-                $out .= '- ['.$line((string) $s->title).']('.$host.$s->url().'): '.$line((string) $s->author)."\n";
+                $out .= '- ['.$line($s->displayTitle().($s->displayTitle() !== (string) $s->title ? ' ('.$s->title.')' : '')).']('.$host.$s->url().'): '.$line((string) $s->author)."\n";
                 if ($s->urlId() !== null) {
                     $out .= '  - Bahasa Indonesia: ['.$line((string) $s->title_id).']('.$host.$s->urlId().")\n";
                 }

@@ -117,7 +117,8 @@ class BedtimeStoriesTest extends TestCase
             if (is_array($j) && ($j['@type'] ?? null) === 'ShortStory') {
                 $foundCreative = true;
                 $this->assertSame('https://schema.org', $j['@context']);
-                $this->assertSame('The Lion and the Mouse', $j['name']);
+                $this->assertSame('Dongeng Singa dan Tikus', $j['name']);
+                $this->assertSame('The Lion and the Mouse', $j['alternativeHeadline']);
                 $this->assertSame('Aesop', $j['author']['name'] ?? null);
                 $this->assertStringContainsString('Dongeng Anak Kecil', $j['creditText'] ?? '');
             }

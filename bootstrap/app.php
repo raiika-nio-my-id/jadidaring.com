@@ -91,6 +91,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // The old GameHub host is retired: everything goes to the game catalogue (or the matching game page).
             Route::domain('gamehub.'.$base)->group(function () use ($base): void {
                 Route::match(['GET', 'HEAD'], '/{any?}', function (Request $request, ?string $any = null) use ($base) {
+                    // Crawler files move to the same file on the main host, not to the /game HTML page.
+                    if (in_array(strtolower(trim((string) $any, '/')), ['robots.txt', 'sitemap.xml'], true)) {
+                        return redirect()->away('https://'.$base.'/'.strtolower(trim((string) $any, '/')), 301);
+                    }
+
                     $slug = strtolower(explode('/', trim((string) $any, '/'))[0] ?? '');
                     $exists = $slug !== '' && preg_match('/^[a-z0-9-]{1,63}$/', $slug) === 1
                         && CompanyProfile::query()->live()->games()->where('subdomain', $slug)->exists();

@@ -1435,6 +1435,23 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   margin: 0 0 16px;
 }
 
+/* Bed Time Stories: English title as a subtitle under the Indonesian one (story page and cards). */
+.bedtime-subtitle {
+  margin: 8px 0 16px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--clay-ink-2);
+}
+.news-card .news-card__sub {
+  margin: 8px 0 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--clay-ink-2);
+}
+
 /* Bed Time Stories EN / ID switch: two links to the paired pages (own URLs), pressed state on tap. */
 .bt-lang {
   display: inline-flex;

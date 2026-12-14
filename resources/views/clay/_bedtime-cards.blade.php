@@ -5,6 +5,9 @@
              sizes="(min-width: 960px) 25vw, (min-width: 640px) 50vw, 100vw"
              width="480" height="252" alt="{{ $s['img']['alt'] }}" loading="lazy" decoding="async">
         <h2>{{ $s['title'] }}</h2>
+        @if (!empty($s['subtitle']))
+            <p class="news-card__sub" lang="en">{{ $s['subtitle'] }}</p>
+        @endif
         <div class="news-meta-row" style="margin-bottom: 0.5rem; color: var(--clay-ink-2); font-size: 0.875rem;">
             <span>oleh <strong>{{ $s['author'] }}</strong>@if(!empty($s['author_origin'])) <small>({{ $s['author_origin'] }})</small>@endif</span>
         </div>
