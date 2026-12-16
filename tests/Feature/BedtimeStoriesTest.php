@@ -68,7 +68,7 @@ class BedtimeStoriesTest extends TestCase
     {
         $res = $this->get(self::SITE.'/bed-time-stories')->assertOk();
         $res->assertSee('Bed Time Stories');
-        $res->assertSee('Classic bedtime tales and fables from their original authors, retold by Dongeng Anak Kecil.');
+        $res->assertSee('Classic tales and fables from their original authors, retold by Dongeng Anak Kecil.');
         $res->assertSee('The Lion and the Mouse');
         $res->assertSee('by <strong>Aesop</strong>', false);
         $res->assertDontSee('oleh <strong>', false);

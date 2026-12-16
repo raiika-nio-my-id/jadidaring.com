@@ -27,6 +27,6 @@
     @if ($hid)
         <p class="bt-head__desc">Dongeng dan fabel klasik dari penulis aslinya, diceritakan ulang oleh Dongeng Anak Kecil.</p>
     @else
-        <p class="bt-head__desc">Classic bedtime tales and fables from their original authors, retold by Dongeng Anak Kecil.</p>
+        <p class="bt-head__desc">Classic tales and fables from their original authors, retold by Dongeng Anak Kecil.</p>
     @endif
 </div>

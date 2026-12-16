@@ -62,7 +62,7 @@ class BedtimeLanguageLayoutTest extends TestCase
 
         $this->assertStringContainsString('<html lang="en">', $html);
         $this->assertStringContainsString('<h1 class="clay-section__title bt-head__title">Bed Time Stories</h1>', $html);
-        $this->assertStringContainsString('Classic bedtime tales and fables from their original authors, retold by Dongeng Anak Kecil.', $main);
+        $this->assertStringContainsString('Classic tales and fables from their original authors, retold by Dongeng Anak Kecil.', $main);
         $this->assertStringContainsString('<h2>The Bundle of Sticks</h2>', $main);
         $this->assertStringContainsString('by <strong>Aesop</strong> <small>(Ancient Greece)</small>', $main);
         $this->assertStringContainsString('>Notify me<', $main);

@@ -1,11 +1,16 @@
 @php($ga4 = (string) config('services.ga4.measurement_id'))
 @php($ga4 = preg_match('/^G-[A-Z0-9]{4,20}$/', $ga4) === 1 ? $ga4 : '')
+@php($cen = ($uiLang ?? 'id') === 'en')
 @if ($ga4 !== '')
-    <div id="consent-banner" class="clay-consent" role="dialog" aria-label="Persetujuan analitik" hidden>
-        <p>Kami memakai Google Analytics untuk memahami penggunaan situs{{ \App\Support\AdSense::showsAds() ? ' dan cookie iklan Google untuk iklan yang lebih relevan' : '' }}. Data hanya dikumpulkan jika Anda setuju. <a href="/kebijakan-privasi#cookie">Kebijakan Privasi</a></p>
+    <div id="consent-banner" class="clay-consent" role="dialog" aria-label="{{ $cen ? 'Analytics consent' : 'Persetujuan analitik' }}" hidden>
+        @if ($cen)
+            <p>We use Google Analytics to understand how the site is used{{ \App\Support\AdSense::showsAds() ? ' and Google ad cookies for more relevant ads' : '' }}. Data is only collected if you agree. <a href="/kebijakan-privasi#cookie">Privacy policy</a></p>
+        @else
+            <p>Kami memakai Google Analytics untuk memahami penggunaan situs{{ \App\Support\AdSense::showsAds() ? ' dan cookie iklan Google untuk iklan yang lebih relevan' : '' }}. Data hanya dikumpulkan jika Anda setuju. <a href="/kebijakan-privasi#cookie">Kebijakan Privasi</a></p>
+        @endif
         <div>
-            <button type="button" class="clay-btn clay-btn--mint" data-consent="granted">Setuju</button>
-            <button type="button" class="clay-btn clay-btn--peach" data-consent="denied">Tolak</button>
+            <button type="button" class="clay-btn clay-btn--mint" data-consent="granted">{{ $cen ? 'Agree' : 'Setuju' }}</button>
+            <button type="button" class="clay-btn clay-btn--peach" data-consent="denied">{{ $cen ? 'Decline' : 'Tolak' }}</button>
         </div>
     </div>
 @endif

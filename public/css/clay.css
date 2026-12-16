@@ -1898,7 +1898,7 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   justify-content: flex-start;
   flex-wrap: nowrap;
   gap: 16px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .bt-head__title {
   margin: 0;
@@ -1923,11 +1923,12 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   color: var(--clay-ink-2);
   font-size: 1.05rem;
   line-height: 1.5;
-  /* Room for three lines in both languages on phones, so the cards below start at the same height. */
+  /* Same reserved height in both languages (3 lines on narrow phones, 2 lines from 400px; 62ch keeps it at 2 on wide screens),
+     so the cards below start at the same height on /bed-time-stories and /id/dongeng. */
   min-height: 4.5em;
   max-width: 62ch;
 }
-@media (min-width: 720px) { .bt-head__desc { min-height: 3em; } }
+@media (min-width: 400px) { .bt-head__desc { min-height: 3em; } }
 
 /* Bell pill: both labels share one grid cell (one visible), so its width never changes when the push state loads or flips. */
 .jd-push-bell .jd-push-bell__labels { display: inline-grid; }
