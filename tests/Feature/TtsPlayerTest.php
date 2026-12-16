@@ -48,8 +48,8 @@ class TtsPlayerTest extends TestCase
     public function test_bedtime_story_renders_listen_player_with_story_language(): void
     {
         $html = $this->get(self::SITE.'/bed-time-stories/the-lion-and-the-mouse')->assertOk()
-            ->assertSee('data-jd-tts data-kind="cerita" data-lang="en"', false)
-            ->assertSee('Dengarkan cerita')
+            ->assertSee('data-jd-tts data-kind="cerita" data-lang="en" data-ui="en"', false)
+            ->assertSee('Listen to the story')
             ->assertDontSee('data-tts-modes', false)
             ->assertSee('/a/js/jd-tts.js?v=', false)
             ->assertSee('data-tts-body', false)
@@ -90,7 +90,7 @@ class TtsPlayerTest extends TestCase
         $this->assertStringContainsString('https://wa.me/?text='.urlencode($url), $html);
         $this->assertStringContainsString('https://twitter.com/intent/tweet?url='.urlencode($url), $html);
         $this->assertStringContainsString('https://www.facebook.com/sharer/sharer.php?u='.urlencode($url), $html);
-        $this->assertStringContainsString('Salin tautan', $html);
+        $this->assertMatchesRegularExpression('#<span data-share-copy-label>(Salin tautan|Copy link)</span>#', $html);
         $this->assertStringContainsString('/a/js/jd-share.js?v=', $html);
         foreach (['native', 'whatsapp', 'x', 'facebook', 'copy_link'] as $m) {
             $this->assertStringContainsString('data-jd-params="'.e(json_encode(['method' => $m, 'content_type' => $type, 'item_id' => (string) $id])).'"', $html);

@@ -119,11 +119,15 @@ class SeoWeekly1214Test extends TestCase
     {
         $this->translate();
 
-        foreach (['/bed-time-stories', '/id/dongeng'] as $path) {
-            $html = $this->get(self::SITE.$path)->assertOk()->getContent();
-            $this->assertStringContainsString('<h2>Dongeng Musisi Kota Bremen</h2>', $html);
-            $this->assertStringContainsString('<p class="news-card__sub" lang="en">The Town Musicians of Bremen</p>', $html);
-        }
+        $html = $this->get(self::SITE.'/id/dongeng')->assertOk()->getContent();
+        $this->assertStringContainsString('<h2>Dongeng Musisi Kota Bremen</h2>', $html);
+        $this->assertStringContainsString('<p class="news-card__sub" lang="en">The Town Musicians of Bremen</p>', $html);
+
+        // The English listing is English only (Andika, 16 Dec): English title, no Indonesian subtitle.
+        $en = $this->get(self::SITE.'/bed-time-stories')->assertOk()->getContent();
+        $this->assertStringContainsString('<h2>The Town Musicians of Bremen</h2>', $en);
+        $this->assertStringNotContainsString('<h2>Dongeng Musisi Kota Bremen</h2>', $en);
+        $this->assertStringNotContainsString('<p class="news-card__sub"', $en);
     }
 
     public function test_api_stores_a_dongeng_title_and_a_title_without_translation(): void

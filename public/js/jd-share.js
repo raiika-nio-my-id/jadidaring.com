@@ -9,6 +9,10 @@
     var copyLabel = box.querySelector('[data-share-copy-label]');
     var msg = box.querySelector('.jd-share__msg');
     var resetT = 0;
+    var en = box.getAttribute('data-ui') === 'en';
+    var T = en
+      ? { copied: 'Copied!', fail: 'Copy failed', ok: 'Link copied to clipboard.', manual: 'Copy manually: ', copy: 'Copy link' }
+      : { copied: 'Tersalin!', fail: 'Gagal menyalin', ok: 'Tautan disalin ke papan klip.', manual: 'Salin manual: ', copy: 'Salin tautan' };
 
     box.querySelectorAll('.jd-share__btn').forEach(function (b) {
       b.addEventListener('pointerdown', function () { b.classList.add('is-pressed'); });
@@ -35,12 +39,12 @@
     function done(ok) {
       clearTimeout(resetT);
       copyBtn.classList.toggle('is-copied', ok);
-      copyLabel.textContent = ok ? 'Tersalin!' : 'Gagal menyalin';
-      msg.textContent = ok ? 'Tautan disalin ke papan klip.' : 'Salin manual: ' + url;
-      resetT = setTimeout(function () { copyBtn.classList.remove('is-copied'); copyLabel.textContent = 'Salin tautan'; if (ok) msg.textContent = ''; }, 2200);
+      copyLabel.textContent = ok ? T.copied : T.fail;
+      msg.textContent = ok ? T.ok : T.manual + url;
+      resetT = setTimeout(function () { copyBtn.classList.remove('is-copied'); copyLabel.textContent = T.copy; if (ok) msg.textContent = ''; }, 2200);
     }
     if (copyBtn) copyBtn.addEventListener('click', function () {
-      copyBtn.classList.add('is-copied'); copyLabel.textContent = 'Tersalin!'; // instant feedback; corrected below if it fails
+      copyBtn.classList.add('is-copied'); copyLabel.textContent = T.copied; // instant feedback; corrected below if it fails
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(fallbackCopy()); });
       } else { done(fallbackCopy()); }

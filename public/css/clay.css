@@ -1888,3 +1888,51 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
   :root:not([data-theme="light"]) .news-meter[data-tone="bad_high"] .news-meter__marker { border-color: #ffb4a8; }
   :root:not([data-theme="light"]) .news-meter[data-tone="good_high"] .news-meter__marker { border-color: #b8f0c8; }
 }
+
+/* Bed Time Stories listing header, shared by /bed-time-stories and /id/dongeng: identical boxes in both languages so the
+   EN / ID switch never moves anything. Title on one line, then switch (left) + bell (right), then a fixed-height description. */
+.bt-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.bt-head__title {
+  margin: 0;
+  font-size: clamp(20px, 6.4vw, 26px);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bt-head__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+.bt-head__row .bt-lang { margin: 0; flex: 0 0 auto; }
+.bt-head__spacer { flex: 1 1 auto; }
+.bt-head__row .jd-push-bell { min-height: 44px; min-width: 128px; justify-content: center; }
+.bt-head__desc {
+  margin: 0;
+  color: var(--clay-ink-2);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  /* Room for three lines in both languages on phones, so the cards below start at the same height. */
+  min-height: 4.5em;
+  max-width: 62ch;
+}
+@media (min-width: 720px) { .bt-head__desc { min-height: 3em; } }
+
+/* Bell pill: both labels share one grid cell (one visible), so its width never changes when the push state loads or flips. */
+.jd-push-bell .jd-push-bell__labels { display: inline-grid; }
+.jd-push-bell .jd-push-bell__labels > span { grid-area: 1 / 1; display: block; text-align: center; }
+.jd-push-bell .jd-push-bell__labels > .jd-push-when-on { visibility: hidden; }
+.jd-push-on .jd-push-bell .jd-push-bell__labels > .jd-push-when-on { visibility: visible; }
+.jd-push-on .jd-push-bell .jd-push-bell__labels > .jd-push-when-off { visibility: hidden; }
+

@@ -64,7 +64,7 @@ class BedtimeStoryController extends Controller
         $title = $isId ? 'Dongeng Pengantar Tidur' : 'Bed Time Stories';
         $description = $isId
             ? 'Dongeng dan fabel klasik dari penulis aslinya dalam bahasa Indonesia, diceritakan ulang oleh Dongeng Anak Kecil di Jadidaring.'
-            : 'Dongeng klasik pengantar tidur dari penulis aslinya, diceritakan ulang oleh Dongeng Anak Kecil di Jadidaring.';
+            : 'Classic bedtime tales and fables from their original authors, retold in English by Dongeng Anak Kecil on Jadidaring.';
 
         // Language alternates only on page 1, and only when the Indonesian listing has stories.
         $hasId = BedtimeCache::total('id') > 0;
@@ -79,11 +79,11 @@ class BedtimeStoryController extends Controller
             'url' => $canonical,
             'mainEntity' => [
                 '@type' => 'ItemList',
-                'itemListElement' => array_map(function (array $s, int $i) use ($base): array {
+                'itemListElement' => array_map(function (array $s, int $i) use ($base, $isId): array {
                     return [
                         '@type' => 'ListItem',
                         'position' => $i + 1,
-                        'name' => $s['title'],
+                        'name' => $isId ? $s['title'] : $s['title_en'],
                         'url' => $base.$s['url'],
                     ];
                 }, $stories, array_keys($stories)),
@@ -99,11 +99,12 @@ class BedtimeStoryController extends Controller
             'pagination' => ['page' => $page, 'pages' => $pages, 'base' => $path],
             'relPrev' => $inf['prev'],
             'relNext' => $inf['next'],
-            'metaTitle' => $title.($page > 1 ? ' — Halaman '.$page : '').' — Jadidaring',
+            'metaTitle' => $title.($page > 1 ? ($isId ? ' — Halaman ' : ' — Page ').$page : '').' — Jadidaring',
             'metaDescription' => $description,
             'canonicalUrl' => $canonical,
             'hreflangs' => $hreflangs,
-            'htmlLang' => 'id',
+            'htmlLang' => $lang,
+            'uiLang' => $lang,
             'collectionLd' => $collectionLd,
         ]);
     }
@@ -152,7 +153,7 @@ class BedtimeStoryController extends Controller
             'description' => $story['summary'],
             'inLanguage' => $lang,
             'genre' => 'Bedtime Story',
-            'audience' => ['@type' => 'PeopleAudience', 'audienceType' => 'Anak-anak dan keluarga', 'suggestedMinAge' => 3],
+            'audience' => ['@type' => 'PeopleAudience', 'audienceType' => $isId ? 'Anak-anak dan keluarga' : 'Children and families', 'suggestedMinAge' => 3],
             'url' => $url,
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
             'datePublished' => $wita($story['published_at']),
@@ -187,7 +188,7 @@ class BedtimeStoryController extends Controller
         }
 
         if (! empty($story['adapter'])) {
-            $jsonLd['creditText'] = 'Diceritakan ulang oleh '.$story['adapter'];
+            $jsonLd['creditText'] = ($isId ? 'Diceritakan ulang oleh ' : 'Retold by ').$story['adapter'];
             $jsonLd['isBasedOn'] = ['@type' => 'CreativeWork', 'name' => $story['title_en'], 'author' => ['@type' => 'Person', 'name' => $story['author']]];
             $jsonLd['contributor'] = ['@type' => 'Person', 'name' => $story['adapter']];
         }
@@ -196,7 +197,7 @@ class BedtimeStoryController extends Controller
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $base.'/'],
+                ['@type' => 'ListItem', 'position' => 1, 'name' => $isId ? 'Beranda' : 'Home', 'item' => $base.'/'],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => $isId ? 'Dongeng Pengantar Tidur' : 'Bed Time Stories', 'item' => $base.$listPath],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => $story['title'], 'item' => $url],
             ],
@@ -220,6 +221,7 @@ class BedtimeStoryController extends Controller
             'canonicalUrl' => $url,
             'hreflangs' => $hasPair ? self::hreflangs($enUrl, (string) $idUrl) : ['en' => $enUrl, 'x-default' => $enUrl],
             'htmlLang' => $lang,
+            'uiLang' => $isId ? 'id' : 'en',
             'ogType' => 'article',
             'ogLocale' => $isId ? 'id_ID' : 'en_US',
             'ogImage' => BedtimeImage::absolute($story['id'], 1200, $story['img']['v']),

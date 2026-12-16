@@ -10,8 +10,9 @@
 @endpush
 
 @section('content')
+    @php($en = ! $isId)
     <article class="clay-section news-article bedtime-article">
-        <a href="{{ $listPath }}" class="news-back"><span aria-hidden="true">&larr;</span> Kembali ke {{ $isId ? 'Dongeng Pengantar Tidur' : 'Bed Time Stories' }}</a>
+        <a href="{{ $listPath }}" class="news-back"><span aria-hidden="true">&larr;</span> {{ $isId ? 'Kembali ke Dongeng Pengantar Tidur' : 'Back to Bed Time Stories' }}</a>
 
         <div class="bt-topline">
             <p class="news-kicker"><span class="topic-badge topic-badge--static bedtime-badge">Bed Time Stories</span></p>
@@ -24,11 +25,11 @@
 
         <div class="bedtime-credit-block">
             <p>
-                <strong>Penulis:</strong> {{ $story['author'] }}@if(!empty($story['author_origin'])) ({{ $story['author_origin'] }})@endif
+                <strong>{{ $en ? 'Author:' : 'Penulis:' }}</strong> {{ $story['author'] }}@if(!empty($story['author_origin'])) ({{ $story['author_origin'] }})@endif
             </p>
             @if (!empty($story['adapter']))
                 <p class="bedtime-credit-block__adapter">
-                    <strong>Diceritakan ulang oleh:</strong> {{ $story['adapter'] }}
+                    <strong>{{ $en ? 'Retold by:' : 'Diceritakan ulang oleh:' }}</strong> {{ $story['adapter'] }}
                 </p>
             @endif
         </div>
@@ -40,13 +41,13 @@
                  sizes="(min-width: 800px) 760px, 100vw" width="1200" height="630" alt="{{ $im['alt'] }}" fetchpriority="high" decoding="async">
             @if ($im['photo'] && $im['credit'])
                 <figcaption class="news-figure__credit">
-                    Foto: {{ $im['credit'] }}@if($im['license']) · {{ $im['license'] }}@endif
-                    @if($im['source_url']) · <a href="{{ $im['source_url'] }}" rel="nofollow noopener noreferrer" target="_blank">Sumber foto</a>@endif
+                    {{ $en ? 'Photo' : 'Foto' }}: {{ $im['credit'] }}@if($im['license']) · {{ $im['license'] }}@endif
+                    @if($im['source_url']) · <a href="{{ $im['source_url'] }}" rel="nofollow noopener noreferrer" target="_blank">{{ $en ? 'Photo source' : 'Sumber foto' }}</a>@endif
                 </figcaption>
             @endif
         </figure>
 
-        @include('clay._tts', ['ttsKind' => 'cerita', 'ttsLang' => substr($storyLang ?? ($story['language'] ?? 'id'), 0, 2)])
+        @include('clay._tts', ['ttsKind' => 'cerita', 'ttsUi' => $en ? 'en' : 'id', 'ttsLang' => substr($storyLang ?? ($story['language'] ?? 'id'), 0, 2)])
 
         <div class="news-body bedtime-body" data-tts-body>
             @foreach ($story['paragraphs'] as $p)
@@ -55,28 +56,28 @@
         </div>
 
         @if (!empty($story['moral']))
-            <aside class="bedtime-moral" aria-label="Pesan moral">
-                <h2>Pesan moral</h2>
+            <aside class="bedtime-moral" aria-label="{{ $en ? 'Moral of the story' : 'Pesan moral' }}">
+                <h2>{{ $en ? 'Moral of the story' : 'Pesan moral' }}</h2>
                 <p data-tts-item>&ldquo;{{ $story['moral'] }}&rdquo;</p>
             </aside>
         @endif
 
-        @include('clay._share', ['shareUrl' => $canonicalUrl, 'shareTitle' => $story['title'], 'shareType' => 'bedtime_story', 'shareId' => $story['id']])
-        @include('clay._push-prompt', ['pushContext' => 'bedtime'])
+        @include('clay._share', ['shareUrl' => $canonicalUrl, 'shareTitle' => $story['title'], 'shareType' => 'bedtime_story', 'shareId' => $story['id'], 'shareUi' => $en ? 'en' : 'id'])
+        @include('clay._push-prompt', ['pushContext' => 'bedtime', 'pushLang' => $en ? 'en' : 'id'])
         @include('partials.ad-slot', ['adSlot' => 'bedtime_after_story'])
 
         @if ($prev || $next)
-            <nav class="bedtime-nav" style="display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
+            <nav class="bedtime-nav" aria-label="{{ $en ? 'Previous and next story' : 'Cerita sebelum dan sesudahnya' }}" style="display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
                 @if ($prev)
                     <a href="{{ $prev['url'] }}" class="clay-btn clay-btn--secondary" style="flex: 1; min-width: 200px; text-align: left;">
-                        &larr; {{ $prev['title'] }}
+                        &larr; {{ $en ? $prev['title_en'] : $prev['title'] }}
                     </a>
                 @else
                     <div style="flex: 1;"></div>
                 @endif
                 @if ($next)
                     <a href="{{ $next['url'] }}" class="clay-btn clay-btn--secondary" style="flex: 1; min-width: 200px; text-align: right;">
-                        {{ $next['title'] }} &rarr;
+                        {{ $en ? $next['title_en'] : $next['title'] }} &rarr;
                     </a>
                 @endif
             </nav>
@@ -84,7 +85,7 @@
 
         @if (!empty($others))
             <section class="bedtime-others" style="margin-top: 3rem;">
-                <h2 class="clay-section__title" style="font-size: 1.35rem; margin-bottom: 1rem;">Cerita lainnya</h2>
+                <h2 class="clay-section__title" style="font-size: 1.35rem; margin-bottom: 1rem;">{{ $en ? 'More stories' : 'Cerita lainnya' }}</h2>
                 <div class="news-grid">
                     @include('clay._bedtime-cards', ['stories' => $others])
                 </div>

@@ -10,6 +10,8 @@
   if (!bar || !synth || !window.SpeechSynthesisUtterance) { if (bar) bar.hidden = true; return; }
   var root = bar.closest('article') || document;
   var kind = bar.getAttribute('data-kind') || 'artikel';
+  var en = bar.getAttribute('data-ui') === 'en';
+  var listen = en ? (kind === 'cerita' ? 'Listen to the story' : 'Listen to the article') : 'Dengarkan ' + kind;
   var playBtn = bar.querySelector('[data-tts-play]');
   var label = bar.querySelector('[data-tts-label]');
   var stopBtn = bar.querySelector('[data-tts-stop]');
@@ -123,7 +125,7 @@
   function render() {
     bar.setAttribute('data-state', state);
     playBtn.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
-    label.textContent = state === 'playing' ? 'Jeda' : state === 'paused' ? 'Lanjutkan' : 'Dengarkan ' + kind;
+    label.textContent = state === 'playing' ? (en ? 'Pause' : 'Jeda') : state === 'paused' ? (en ? 'Resume' : 'Lanjutkan') : listen;
     stopBtn.hidden = prevBtn.hidden = nextBtn.hidden = state === 'idle';
     var curItem = queue[Math.min(pos, queue.length - 1)].item;
     prevBtn.disabled = state === 'idle' || curItem <= 0;
@@ -135,7 +137,7 @@
       fill.style.width = '0%';
     } else {
       var it = queue[Math.min(pos, queue.length - 1)].item;
-      setStatus((state === 'paused' ? 'Dijeda · ' : '') + 'Bagian ' + (it + 1) + '/' + items.length);
+      setStatus((state === 'paused' ? (en ? 'Paused · ' : 'Dijeda · ') : '') + (en ? 'Part ' : 'Bagian ') + (it + 1) + '/' + items.length);
       fill.style.width = Math.round((pos / queue.length) * 100) + '%';
     }
   }
@@ -176,7 +178,7 @@
       if (err === 'interrupted' || err === 'canceled') return;
       cancelSpeech();
       state = 'idle'; pos = 0; highlight(null); render();
-      setStatus('Suara belum tersedia di perangkat ini');
+      setStatus(en ? 'No voice available on this device yet' : 'Suara belum tersedia di perangkat ini');
     };
     highlight(q.item);
     render();
@@ -204,7 +206,7 @@
   }
   function pause() { state = 'paused'; cancelSpeech(); render(); }
   function stop() { cancelSpeech(); state = 'idle'; pos = 0; highlight(null); render(); }
-  function finish() { state = 'idle'; pos = 0; highlight(null); render(); setStatus('Selesai · ketuk untuk dengar lagi'); }
+  function finish() { state = 'idle'; pos = 0; highlight(null); render(); setStatus(en ? 'Done · tap to listen again' : 'Selesai · ketuk untuk dengar lagi'); }
 
   function press(btn) {
     btn.classList.add('is-pressed');

@@ -68,9 +68,10 @@ class BedtimeStoriesTest extends TestCase
     {
         $res = $this->get(self::SITE.'/bed-time-stories')->assertOk();
         $res->assertSee('Bed Time Stories');
-        $res->assertSee('Dongeng klasik pengantar tidur dari penulis aslinya, diceritakan ulang oleh Dongeng Anak Kecil.');
+        $res->assertSee('Classic bedtime tales and fables from their original authors, retold by Dongeng Anak Kecil.');
         $res->assertSee('The Lion and the Mouse');
-        $res->assertSee('oleh <strong>Aesop</strong>', false);
+        $res->assertSee('by <strong>Aesop</strong>', false);
+        $res->assertDontSee('oleh <strong>', false);
         $res->assertSee('aria-current="page"', false);
         $res->assertSee('<link rel="canonical" href="https://jadidaring.test/bed-time-stories">', false);
 
@@ -99,12 +100,12 @@ class BedtimeStoriesTest extends TestCase
     {
         $res = $this->get(self::SITE.'/bed-time-stories/the-lion-and-the-mouse')->assertOk();
         $res->assertSee('The Lion and the Mouse');
-        $res->assertSee('Penulis:</strong> Aesop (Yunani kuno)', false);
-        $res->assertSee('Diceritakan ulang oleh:</strong> Dongeng Anak Kecil', false);
-        $res->assertSee('Pesan moral');
+        $res->assertSee('Author:</strong> Aesop (Yunani kuno)', false);
+        $res->assertSee('Retold by:</strong> Dongeng Anak Kecil', false);
+        $res->assertSee('Moral of the story');
         $res->assertSee('No act of kindness is ever wasted');
         $res->assertSee('<p lang="en">', false);
-        $res->assertSee('Kembali ke Bed Time Stories');
+        $res->assertSee('Back to Bed Time Stories');
 
         // Check JSON-LD
         $html = $res->getContent();

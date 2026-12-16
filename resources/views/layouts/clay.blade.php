@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ $htmlLang ?? 'id' }}">
+@php $uiEn = ($uiLang ?? 'id') === 'en'; @endphp
 <head>
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -90,17 +91,17 @@
                     <span class="clay-brand__text"><span class="clay-brand__name">Jaring</span><span class="clay-brand__sub" aria-hidden="true">Jadi Daring</span></span>
                 </a>
 
-                <nav class="clay-nav" aria-label="Navigasi Utama">
-                    <a href="/berita" class="clay-nav__link" @if(request()->is('berita*')) aria-current="page" @endif>Berita</a>
-                    <a href="/bed-time-stories" class="clay-nav__link" @if(request()->is('bed-time-stories*')) aria-current="page" @endif>Bed Time Stories</a>
+                <nav class="clay-nav" aria-label="{{ $uiEn ? 'Main navigation' : 'Navigasi Utama' }}">
+                    <a href="/berita" class="clay-nav__link" @if(request()->is('berita*')) aria-current="page" @endif>{{ $uiEn ? 'News' : 'Berita' }}</a>
+                    <a href="/bed-time-stories" class="clay-nav__link" @if(request()->is('bed-time-stories*', 'id/dongeng*')) aria-current="page" @endif>Bed Time Stories</a>
                     <a href="/game" class="clay-nav__link" @if(request()->is('game*')) aria-current="page" @endif>Game</a>
-                    <a href="/komunitas" class="clay-nav__link" @if(request()->is('komunitas*')) aria-current="page" @endif>Komunitas</a>
+                    <a href="/komunitas" class="clay-nav__link" @if(request()->is('komunitas*')) aria-current="page" @endif>{{ $uiEn ? 'Community' : 'Komunitas' }}</a>
                     @if (auth()->check() && ! auth()->user()->username)
-                        <a href="{{ auth()->user()->isAdmin() ? '/admin' : '/akun' }}" class="clay-nav__link clay-nav__me" @if(request()->is('admin*', 'akun*')) aria-current="page" @endif><span class="clay-me__av" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name ?: 'A', 0, 1)) }}</span><span class="clay-me__name">{{ auth()->user()->isAdmin() ? 'Admin' : (auth()->user()->name ?: 'Akun') }}</span></a>
+                        <a href="{{ auth()->user()->isAdmin() ? '/admin' : '/akun' }}" class="clay-nav__link clay-nav__me" @if(request()->is('admin*', 'akun*')) aria-current="page" @endif><span class="clay-me__av" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name ?: 'A', 0, 1)) }}</span><span class="clay-me__name">{{ auth()->user()->isAdmin() ? 'Admin' : (auth()->user()->name ?: ($uiEn ? 'Account' : 'Akun')) }}</span></a>
                     @elseauth
-                        <a href="/u/{{ auth()->user()->username }}" class="clay-nav__link clay-nav__me" title="Masuk sebagai {{ '@'.auth()->user()->username }}" @if(request()->is('akun*') || request()->is('u/'.auth()->user()->username)) aria-current="page" @endif><span class="clay-me__av" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name ?: auth()->user()->username, 0, 1)) }}</span><span class="clay-me__name">{{ auth()->user()->name ?: auth()->user()->username }}</span></a>
+                        <a href="/u/{{ auth()->user()->username }}" class="clay-nav__link clay-nav__me" title="{{ $uiEn ? 'Signed in as' : 'Masuk sebagai' }} {{ '@'.auth()->user()->username }}" @if(request()->is('akun*') || request()->is('u/'.auth()->user()->username)) aria-current="page" @endif><span class="clay-me__av" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name ?: auth()->user()->username, 0, 1)) }}</span><span class="clay-me__name">{{ auth()->user()->name ?: auth()->user()->username }}</span></a>
                     @else
-                        <a href="/masuk" class="clay-nav__link" @if(request()->is('masuk', 'daftar')) aria-current="page" @endif>Masuk</a>
+                        <a href="/masuk" class="clay-nav__link" @if(request()->is('masuk', 'daftar')) aria-current="page" @endif>{{ $uiEn ? 'Sign in' : 'Masuk' }}</a>
                     @endauth
                 </nav>
 
@@ -121,29 +122,29 @@
     <footer class="clay-footer">
         <div class="clay-shell">
             <div class="clay-footer__links">
-                <a href="/tentang">Tentang</a>
-                <a href="/redaksi">Redaksi</a>
-                <a href="/kebijakan-redaksi">Kebijakan Redaksi</a>
-                <a href="/kebijakan-koreksi">Kebijakan Koreksi</a>
-                <a href="/kebijakan-privasi">Kebijakan Privasi</a>
-                <a href="/kontak">Kontak</a>
-                <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
+                <a href="/tentang">{!! $uiEn ? 'About' : 'Tentang' !!}</a>
+                <a href="/redaksi">{!! $uiEn ? 'Editorial team' : 'Redaksi' !!}</a>
+                <a href="/kebijakan-redaksi">{!! $uiEn ? 'Editorial policy' : 'Kebijakan Redaksi' !!}</a>
+                <a href="/kebijakan-koreksi">{!! $uiEn ? 'Corrections policy' : 'Kebijakan Koreksi' !!}</a>
+                <a href="/kebijakan-privasi">{!! $uiEn ? 'Privacy policy' : 'Kebijakan Privasi' !!}</a>
+                <a href="/kontak">{!! $uiEn ? 'Contact' : 'Kontak' !!}</a>
+                <a href="/syarat-ketentuan">{!! $uiEn ? 'Terms &amp; conditions' : 'Syarat &amp; Ketentuan' !!}</a>
                 <a href="/berita/rss.xml">RSS</a>
-                <a href="/berita">Berita</a>
+                <a href="/berita">{!! $uiEn ? 'News' : 'Berita' !!}</a>
                 <a href="/bed-time-stories">Bed Time Stories</a>
                 <a href="/game">Game</a>
-                <a href="/komunitas">Komunitas</a>
+                <a href="/komunitas">{!! $uiEn ? 'Community' : 'Komunitas' !!}</a>
             </div>
             <div class="clay-footer__social">
                 <a href="https://www.instagram.com/jadidaringnews/" target="_blank" rel="noopener" aria-label="Instagram Jadidaring News" class="clay-footer__ig">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
                 </a>
             </div>
-            <p>&copy; {{ date('Y') }} Jadidaring. Hak cipta dilindungi undang-undang.</p>
+            <p>&copy; {{ date('Y') }} Jadidaring. {{ $uiEn ? 'All rights reserved.' : 'Hak cipta dilindungi undang-undang.' }}</p>
         </div>
     </footer>
 
-    <nav class="clay-bottom-nav" aria-label="Navigasi Seluler">
+    <nav class="clay-bottom-nav" aria-label="{{ $uiEn ? 'Mobile navigation' : 'Navigasi Seluler' }}">
         <a href="/berita" class="clay-bottom-nav__item" @if(request()->is('berita*')) aria-current="page" @endif>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
@@ -151,7 +152,7 @@
                 <path d="M15 18h-5"></path>
                 <path d="M10 6h8v4h-8V6Z"></path>
             </svg>
-            <span>Berita</span>
+            <span>{{ $uiEn ? 'News' : 'Berita' }}</span>
         </a>
         <a href="/game" class="clay-bottom-nav__item" @if(request()->is('game*')) aria-current="page" @endif>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -170,9 +171,9 @@
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <span>Komunitas</span>
+            <span>{{ $uiEn ? 'Community' : 'Komunitas' }}</span>
         </a>
-        <a href="/bed-time-stories" class="clay-bottom-nav__item" @if(request()->is('bed-time-stories*')) aria-current="page" @endif>
+        <a href="/bed-time-stories" class="clay-bottom-nav__item" @if(request()->is('bed-time-stories*', 'id/dongeng*')) aria-current="page" @endif>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
             </svg>
@@ -183,14 +184,14 @@
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            <span>@auth<span class="clay-me__tab">{{ \Illuminate\Support\Str::limit(auth()->user()->name ?: auth()->user()->username, 9, '…') }}</span>@else Akun @endauth</span>
+            <span>@auth<span class="clay-me__tab">{{ \Illuminate\Support\Str::limit(auth()->user()->name ?: auth()->user()->username, 9, '…') }}</span>@else {{ $uiEn ? 'Account' : 'Akun' }} @endauth</span>
         </a>
     </nav>
 
     @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed'))
     {{-- Static parts of the nav targets, rendered from the same partials as the real pages; jd-vt.js clones one into the skeleton overlay so only the listing is skeleton. --}}
     <template id="jd-sk-berita"><div class="clay-section"><div><div class="clay-section__header"><div class="clay-section__title">Berita Terkini</div></div></div>@include('clay._berita-controls', ['q' => '', 'popular' => false, 'currentTopic' => null, 'topics' => \App\Http\Controllers\ClayController::TOPICS])<div class="news-grid" data-sk></div></div></template>
-    <template id="jd-sk-bedtime"><div class="clay-section"><div><div class="clay-section__header"><div class="clay-section__title">Bed Time Stories</div><p class="clay-section__subtitle" style="flex-basis:100%;margin-top:0;color:var(--clay-ink-2);font-size:1.05rem;">Dongeng klasik pengantar tidur dari penulis aslinya, diceritakan ulang oleh Dongeng Anak Kecil.</p></div></div><div class="news-grid" data-sk></div></div></template>
+    <template id="jd-sk-bedtime"><div class="clay-section"><div>@include('clay._bedtime-head', ['headLang' => 'en', 'headSkeleton' => true])</div><div class="news-grid" data-sk></div></div></template>
     <template id="jd-sk-game"><div class="clay-section">@include('clay._game-head', ['sort' => 'views', 'headingTag' => 'div'])<div class="game-grid" data-sk></div></div></template>
     <template id="jd-sk-komunitas"><div class="clay-section ch-page">@include('clay._komunitas-feed-head', ['headingTag' => 'div'])@include('clay._komunitas-tabs', ['tab' => 'terbaru'])@auth<a class="ch-cta" href="#" tabindex="-1"><span aria-hidden="true">✏️</span> Lagi mikirin apa? Tulis di profilmu</a>@endauth<div class="ch-list ch-list--feed" data-sk></div></div></template>
     @auth<template id="jd-sk-profil"><div class="member-page">@include('clay._profile-bar', ['isOwner' => true])<div data-sk></div></div></template>@endauth
