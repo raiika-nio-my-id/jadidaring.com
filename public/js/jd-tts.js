@@ -75,7 +75,7 @@
     queue = [];
     items.forEach(function (it, i) { chunkText(it.text).forEach(function (c) { queue.push({ item: i, text: c }); }); });
     totalChars = queue.reduce(function (n, q) { return n + q.text.length; }, 0);
-    idleText = '± ' + Math.max(1, Math.round(totalChars / 14 / 60)) + ' mnt · suara bawaan perangkat';
+    idleText = '± ' + Math.max(1, Math.round(totalChars / 14 / 60)) + (en ? ' min · device voice' : ' mnt · suara bawaan perangkat');
   }
   buildQueue();
 
