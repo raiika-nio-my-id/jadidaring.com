@@ -133,7 +133,7 @@ a.adm-row__title:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .adm-sk::after, .adm-btn.is-busy::after { animation: none; } }
 
 /* Toast */
-.adm-toast { position: fixed; z-index: 90; left: 50%; bottom: 86px; transform: translate(-50%, 20px); max-width: min(92vw, 520px); padding: 12px 18px; border-radius: 18px; background: var(--clay-mint); color: var(--clay-mint-ink); box-shadow: var(--clay-out); font-weight: 800; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; overflow-wrap: anywhere; }
+.adm-toast { position: fixed; z-index: 90; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); max-width: min(92vw, 520px); padding: 12px 18px; border-radius: 18px; background: var(--clay-mint); color: var(--clay-mint-ink); box-shadow: var(--clay-out); font-weight: 800; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; overflow-wrap: anywhere; }
 .adm-toast.is-error { background: var(--clay-danger); color: #fff; }
 .adm-toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 @media (min-width: 900px) { .adm-toast { bottom: 28px; } }

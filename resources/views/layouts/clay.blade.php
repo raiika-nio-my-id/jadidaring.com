@@ -79,10 +79,17 @@
     @endif
 </head>
 <body class="{{ trim($__env->yieldContent('bodyclass')) }}">
-    <header class="clay-header">
+    @php $__up = isset($navUp) ? $navUp : \App\Support\NavParent::forRequest(request(), $uiEn); @endphp
+    <header class="clay-header" data-jd-header>
         <div class="clay-shell">
             <div class="clay-header__bar">
-                @yield('headerStart')
+                @hasSection('headerStart')
+                    @yield('headerStart')
+                @elseif ($__up)
+                    <a href="{{ $__up['url'] }}" class="clay-header__back" data-nav-up aria-label="{{ ($uiEn ? 'Back to ' : 'Kembali ke ') . $__up['label'] }}" title="{{ ($uiEn ? 'Back to ' : 'Kembali ke ') . $__up['label'] }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                    </a>
+                @endif
                 <a href="/" class="clay-brand" aria-label="Jaring Jadi Daring, beranda">
                     <span class="clay-brand__logo">
                         <img class="clay-logo clay-logo--light" src="{{ \App\Support\AssetUrl::to('marketing/images/logo-mark-light.svg') }}" alt="Jadi Daring" width="36" height="36">
@@ -204,6 +211,9 @@
     <script src="{{ \App\Support\AssetUrl::to('js/local-time.js') }}" defer></script>
     <script src="{{ \App\Support\AssetUrl::to('js/jd-filters.js') }}" defer></script>
     <script src="{{ \App\Support\AssetUrl::to('js/jd-jiggle.js') }}" defer></script>
+    @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed') || str_contains($__env->yieldContent('bodyclass'), 'is-live-edit'))
+    <script src="{{ \App\Support\AssetUrl::to('js/jd-header.js') }}" defer></script>
+    @endunless
     @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed'))
     <script src="{{ \App\Support\AssetUrl::to('js/jd-vt.js') }}" defer></script>
     @endunless

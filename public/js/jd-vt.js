@@ -58,9 +58,9 @@
   }
   function show(path) {
     hide(true);
-    var h = document.querySelector('.clay-header');
     el = build(path);
-    el.style.top = (h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0) + 'px';
+    el.style.top = '0px';
+    if (window.__jdHeader) window.__jdHeader.reveal();
     document.body.appendChild(el);
     void el.offsetWidth;
     el.classList.add('is-on');

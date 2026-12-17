@@ -70,7 +70,7 @@
 @media (prefers-reduced-motion: reduce) { .jd-fskel { animation: none; } }
 
 /* Error toast for a failed filter load */
-.jd-toast { position: fixed; z-index: 120; left: 50%; bottom: 24px; transform: translate(-50%, 16px); width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 18px; border-radius: var(--radius-pill); background: var(--clay-surface); color: var(--clay-ink); font-weight: 700; font-size: 15px; box-shadow: var(--clay-out), var(--clay-in); opacity: 0; pointer-events: none; transition: opacity .16s ease, transform .16s ease; }
+.jd-toast { position: fixed; z-index: 120; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 18px; border-radius: var(--radius-pill); background: var(--clay-surface); color: var(--clay-ink); font-weight: 700; font-size: 15px; box-shadow: var(--clay-out), var(--clay-in); opacity: 0; pointer-events: none; transition: opacity .16s ease, transform .16s ease; }
 .jd-toast::before { content: ""; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--clay-danger, #B42318); }
 .jd-toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .jd-toast__btn, .jd-toast__x { min-height: 40px; min-width: 40px; border: 0; border-radius: var(--radius-pill); font: inherit; font-family: var(--font-display, inherit); cursor: pointer; transition: transform .1s ease, box-shadow .1s ease; }

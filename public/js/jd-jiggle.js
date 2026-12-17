@@ -11,4 +11,10 @@
     if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute('aria-current') === 'page') return;
     play(a, 'jd-jig');
   }, true);
+  /* Same jiggle on the header back button, logo, theme toggle and bottom-nav items (tap = :active squish, release = jiggle). */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.clay-bottom-nav__item, .clay-brand, .clay-header__back, .clay-header .theme-toggle');
+    if (!b || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    play(b, 'jd-jig');
+  }, true);
 })();

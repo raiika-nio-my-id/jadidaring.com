@@ -23,7 +23,10 @@
         html:has(body.is-game-page) { height: 100%; overflow: hidden; overscroll-behavior: none; }
         body.is-game-page { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; height: var(--jd-vh, 100dvh); min-height: 0; overflow: hidden; overscroll-behavior: none; }
         .is-game-page .clay-footer, .is-game-page .clay-bottom-nav { display: none !important; }
-        .is-game-page .clay-header { flex: none; position: relative; padding: 8px 0; }
+        .is-game-page .clay-header { flex: none; position: relative; height: auto; padding: 8px 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .is-game-page .clay-header .clay-shell { height: auto; }
+        .is-game-page .clay-header__bar { display: flex; justify-content: space-between; height: auto; }
+        .is-game-page .clay-header__bar > .clay-brand { margin-right: auto; }
         .is-game-page .clay-header .clay-shell, .is-game-page .clay-main > .clay-shell { max-width: none; padding: 0 10px; }
         .is-game-page .clay-header__bar { padding: 4px 6px 4px 14px; gap: 10px; }
         .is-game-page .clay-brand { gap: 8px; }
