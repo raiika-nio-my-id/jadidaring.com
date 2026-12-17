@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\BedtimeStory;
+use App\Services\NewsCache;
 use App\Services\BedtimeCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -60,5 +62,25 @@ class NavUpLinkTest extends TestCase
     {
         $html = $this->html('/id/dongeng/seikat-ranting');
         $this->assertMatchesRegularExpression('#<a href="/id/dongeng" class="clay-header__back" data-nav-up aria-label="Kembali ke Dongeng"#', $html);
+    }
+
+    public function test_article_uses_header_up_link_without_duplicate_back_button(): void
+    {
+        Article::query()->create([
+            'topic' => 'olahraga',
+            'slug' => 'uji-tombol-kembali',
+            'title' => 'Uji Tombol Kembali Artikel',
+            'summary' => 'Ringkasan artikel untuk menguji tombol kembali di header.',
+            'body' => "Paragraf pertama artikel uji.\n\nParagraf kedua artikel uji.",
+            'sources' => [['url' => 'https://contoh.example/a', 'title' => 'Sumber A', 'domain' => 'contoh.example']],
+            'status' => 'published',
+            'published_at' => now()->subHour(),
+        ]);
+        NewsCache::bump();
+
+        $html = $this->html('/berita/olahraga/uji-tombol-kembali');
+        $this->assertMatchesRegularExpression('#<a href="/berita/olahraga" class="clay-header__back" data-nav-up aria-label="Kembali ke Olahraga"#', $html);
+        $this->assertStringNotContainsString('Kembali ke daftar berita', $html);
+        $this->assertStringNotContainsString('data-news-back', $html);
     }
 }
