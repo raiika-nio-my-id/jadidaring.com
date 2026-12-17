@@ -20,10 +20,18 @@ class PwaTest extends TestCase
         $this->assertSame('/', $m['scope']);
         $this->assertSame('/', $m['id']);
         $this->assertSame('#F7F2EC', $m['theme_color']);
-        $sizes = collect($m['icons'])->pluck('sizes')->all();
-        $this->assertContains('192x192', $sizes);
-        $this->assertContains('512x512', $sizes);
-        $this->assertTrue(collect($m['icons'])->every(fn ($i) => str_contains($i['purpose'], 'maskable')));
+        $icons = collect($m['icons']);
+        foreach (['192x192', '512x512'] as $size) {
+            $icon = $icons->firstWhere('sizes', $size);
+            $this->assertNotNull($icon);
+            $this->assertSame('any maskable', $icon['purpose']);
+        }
+        $mono = $icons->firstWhere('purpose', 'monochrome');
+        $this->assertNotNull($mono);
+        $this->assertSame('/images/push-badge-96.png?v=1', $mono['src']);
+        $this->assertSame('96x96', $mono['sizes']);
+        $this->assertSame('image/png', $mono['type']);
+        $this->assertFileExists(public_path(ltrim(strtok($mono['src'], '?'), '/')));
     }
 
     public function test_service_worker_headers_and_never_caches_content(): void

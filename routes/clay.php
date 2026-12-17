@@ -170,6 +170,7 @@ Route::get('/site.webmanifest', function () {
         'icons' => [
             ['src' => '/web-app-manifest-192x192.png?v=2', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any maskable'],
             ['src' => '/web-app-manifest-512x512.png?v=2', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
+            ['src' => '/images/push-badge-96.png?v=1', 'sizes' => '96x96', 'type' => 'image/png', 'purpose' => 'monochrome'],
         ],
     ], 200, ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'public, max-age=3600'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 })->withoutMiddleware($guestCache)->name('pwa.manifest');
