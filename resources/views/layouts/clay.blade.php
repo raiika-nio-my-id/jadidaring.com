@@ -62,6 +62,10 @@
 
     <style>{!! \App\Support\InlineCss::fonts() !!}{!! \App\Support\InlineCss::clay() !!}</style>
     @include('partials.theme-boot')
+    @php $__bcHead = $__env->yieldContent('bodyclass'); @endphp
+    @unless (str_contains($__bcHead, 'is-game-page') || str_contains($__bcHead, 'is-embed') || str_contains($__bcHead, 'is-live-edit'))
+    <script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__jdInstall=e;window.dispatchEvent(new Event('jd-install-ready'));});window.addEventListener('appinstalled',function(){window.__jdInstall=null;});</script>
+    @endunless
     @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed'))
     {{-- Full-screen game canvases and embeds stay ad-free (no ads next to game controls). --}}
     @include('partials.adsense-head')
@@ -80,6 +84,11 @@
 </head>
 <body class="{{ trim($__env->yieldContent('bodyclass')) }}">
     @php $__up = isset($navUp) ? $navUp : \App\Support\NavParent::forRequest(request(), $uiEn); @endphp
+    @php
+        $__bc = $__env->yieldContent('bodyclass');
+        $__menuOff = str_contains($__bc, 'is-game-page') || str_contains($__bc, 'is-embed') || str_contains($__bc, 'is-live-edit');
+        $__menu = ! $__up && ! $__menuOff && ! $__env->hasSection('headerStart');
+    @endphp
     <header class="clay-header" data-jd-header>
         <div class="clay-shell">
             <div class="clay-header__bar">
@@ -89,6 +98,11 @@
                     <a href="{{ $__up['url'] }}" class="clay-header__back" data-nav-up aria-label="{{ ($uiEn ? 'Back to ' : 'Kembali ke ') . $__up['label'] }}" title="{{ ($uiEn ? 'Back to ' : 'Kembali ke ') . $__up['label'] }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
                     </a>
+                @elseif (! $__menuOff)
+                    {{-- Level-1 pages have no up-link: top-left ≡ opens the site menu (Install App + links). Mobile only. --}}
+                    <button type="button" class="clay-header__menu" data-jd-menu-open aria-haspopup="dialog" aria-controls="jd-menu" aria-expanded="false" aria-label="Menu" title="Menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    </button>
                 @endif
                 <a href="/" class="clay-brand" aria-label="Jaring Jadi Daring, beranda">
                     <span class="clay-brand__logo">
@@ -119,6 +133,10 @@
             </div>
         </div>
     </header>
+
+    @if ($__menu)
+    @include('partials.menu-drawer')
+    @endif
 
     <main class="clay-main">
         <div class="clay-shell">
@@ -211,6 +229,10 @@
     <script src="{{ \App\Support\AssetUrl::to('js/local-time.js') }}" defer></script>
     <script src="{{ \App\Support\AssetUrl::to('js/jd-filters.js') }}" defer></script>
     <script src="{{ \App\Support\AssetUrl::to('js/jd-jiggle.js') }}" defer></script>
+    @if ($__menu)
+    {{-- Capture the install prompt early (it can fire before deferred scripts run). --}}
+    <script src="{{ \App\Support\AssetUrl::to('js/jd-menu.js') }}" defer></script>
+    @endif
     @unless (str_contains($__env->yieldContent('bodyclass'), 'is-game-page') || str_contains($__env->yieldContent('bodyclass'), 'is-embed') || str_contains($__env->yieldContent('bodyclass'), 'is-live-edit'))
     <script src="{{ \App\Support\AssetUrl::to('js/jd-header.js') }}" defer></script>
     @endunless

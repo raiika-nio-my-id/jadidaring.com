@@ -1998,3 +1998,175 @@ a.pf-stat:hover span, a.pf-stat:focus-visible span { text-decoration: underline;
 .jd-push-on .jd-push-bell .jd-push-bell__labels > .jd-push-when-on { visibility: visible; }
 .jd-push-on .jd-push-bell .jd-push-bell__labels > .jd-push-when-off { visibility: hidden; }
 
+
+/* Top-left Menu (≡) on level-1 mobile pages + slide-in site menu drawer (Install App, notifications, site links). */
+.clay-header__menu {
+  grid-column: 1;
+  justify-self: start;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--clay-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .12s ease, background .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.clay-header__menu svg { width: 26px; height: 26px; }
+.clay-header__menu:active { transform: scale(.9); background: color-mix(in srgb, var(--clay-lavender) 70%, transparent); }
+.clay-header__menu.jd-jig, .jd-menu__close.jd-jig, .jd-menu__install-btn.jd-jig, .jd-menu__link.jd-jig { animation: jd-jig .42s cubic-bezier(.3,.7,.4,1); }
+@media (min-width: 768px) { .clay-header__menu { display: none; } }
+
+.jd-menu { position: fixed; inset: 0; z-index: 1000; }
+.jd-menu[hidden] { display: none; }
+.jd-menu__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 18, 44, .42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.jd-menu.is-open .jd-menu__backdrop { opacity: 1; }
+.jd-menu__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(84vw, 330px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--clay-surface);
+  color: var(--clay-ink);
+  border-radius: 0 28px 28px 0;
+  box-shadow: 10px 0 30px rgba(40, 28, 80, .28);
+  transform: translateX(-104%);
+  transition: transform .24s cubic-bezier(.2, .8, .3, 1);
+  outline: none;
+}
+.jd-menu.is-open .jd-menu__panel { transform: translateX(0); }
+:root[data-theme="dark"] .jd-menu__panel { box-shadow: 10px 0 30px rgba(0, 0, 0, .55), inset -1px 0 0 rgba(255, 255, 255, .08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jd-menu__panel { box-shadow: 10px 0 30px rgba(0, 0, 0, .55), inset -1px 0 0 rgba(255, 255, 255, .08); } }
+html.jd-menu-lock, html.jd-menu-lock body { overflow: hidden; }
+
+.jd-menu__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.jd-menu__brand { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: 4px; }
+.jd-menu__brand img { width: 32px; height: 32px; }
+.jd-menu__title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1.2; }
+.jd-menu__close {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--clay-lavender) 55%, transparent);
+  color: var(--clay-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .12s ease, background .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.jd-menu__close svg { width: 22px; height: 22px; }
+.jd-menu__close:active { transform: scale(.9); }
+
+.jd-menu__install { display: flex; flex-direction: column; gap: 10px; }
+.jd-menu__install-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--clay-lavender);
+  color: var(--clay-lavender-ink, var(--clay-ink));
+  box-shadow: var(--clay-out), var(--clay-in);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform .1s ease, box-shadow .1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.jd-menu__install-btn[hidden] { display: none; }
+.jd-menu__install-btn svg { width: 22px; height: 22px; }
+.jd-menu__install-btn:active { transform: scale(.97); box-shadow: var(--clay-pressed); }
+.jd-menu__installed {
+  margin: 0;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--clay-mint);
+  color: var(--clay-mint-ink);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.jd-menu__installed[hidden] { display: none; }
+.jd-menu__installed svg { width: 20px; height: 20px; }
+.jd-menu__guide {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--clay-peach) 55%, var(--clay-surface));
+  color: var(--clay-ink);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.jd-menu__guide[hidden], .jd-menu__guide p[hidden] { display: none; }
+.jd-menu__guide p, .jd-menu__guide-ns { margin: 0; }
+.jd-menu__guide-ns { font-size: 14px; line-height: 1.5; color: var(--clay-ink-2, var(--clay-ink)); }
+
+.jd-menu__links { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--clay-ink) 10%, transparent); }
+.jd-menu__link {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--clay-bg) 70%, var(--clay-surface));
+  color: var(--clay-ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform .1s ease, background .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.jd-menu__link svg { width: 22px; height: 22px; flex: none; opacity: .85; }
+.jd-menu__link:active { transform: scale(.98); background: color-mix(in srgb, var(--clay-lavender) 60%, transparent); }
+.jd-menu__status {
+  display: none;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--clay-mint);
+  color: var(--clay-mint-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.jd-push-on .jd-menu__status { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) {
+  .jd-menu__backdrop, .jd-menu__panel { transition: none; }
+  .clay-header__menu.jd-jig, .jd-menu__close.jd-jig, .jd-menu__install-btn.jd-jig, .jd-menu__link.jd-jig { animation: none !important; }
+}

@@ -13,7 +13,7 @@
   }, true);
   /* Same jiggle on the header back button, logo, theme toggle and bottom-nav items (tap = :active squish, release = jiggle). */
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.clay-bottom-nav__item, .clay-brand, .clay-header__back, .clay-header .theme-toggle');
+    var b = e.target.closest && e.target.closest('.clay-bottom-nav__item, .clay-brand, .clay-header__back, .clay-header__menu, .clay-header .theme-toggle, .jd-menu__close, .jd-menu__install-btn, .jd-menu__link');
     if (!b || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     play(b, 'jd-jig');
   }, true);
