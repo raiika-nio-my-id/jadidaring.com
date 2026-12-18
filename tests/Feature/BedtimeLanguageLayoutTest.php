@@ -83,7 +83,10 @@ class BedtimeLanguageLayoutTest extends TestCase
 
         $this->assertStringContainsString('<html lang="id">', $html);
         $this->assertStringContainsString('<h2>Dongeng Seikat Ranting</h2>', $html);
-        $this->assertStringContainsString('<p class="news-card__sub" lang="en">The Bundle of Sticks</p>', $html);
+        // Single-language titles (Andika, 18 Dec): the Indonesian card has no English subtitle.
+        $this->assertStringNotContainsString('<p class="news-card__sub"', $html);
+        $idMain = substr($html, strpos($html, '<main'), strpos($html, '</main>') - strpos($html, '<main'));
+        $this->assertStringNotContainsString('The Bundle of Sticks', html_entity_decode(strip_tags(preg_replace('#<script\b.*?<\/script>#s', '', $idMain)), ENT_QUOTES | ENT_HTML5));
         $this->assertStringContainsString('oleh <strong>Aesop</strong> <small>(Yunani kuno)</small>', $html);
         $this->assertStringContainsString('>Aktif<', $html);
         $this->assertStringContainsString('<span>Berita</span>', $html);

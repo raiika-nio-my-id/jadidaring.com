@@ -217,7 +217,6 @@ class BedtimeStoryController extends Controller
             'modifiedWita' => $wita($story['updated_at']),
             'metaTitle' => $metaTitle,
             'metaDescription' => $metaDescription,
-            'ttsOnSubtitle' => ! $isId && ! empty($story['title_id']),
             'canonicalUrl' => $url,
             'hreflangs' => $hasPair ? self::hreflangs($enUrl, (string) $idUrl) : ['en' => $enUrl, 'x-default' => $enUrl],
             'htmlLang' => $lang,
@@ -248,16 +247,16 @@ class BedtimeStoryController extends Controller
             return [$story['title'].' — Bed Time Stories — Jadidaring', (string) $story['summary']];
         }
 
+        // Page titles are in one language only, matching the page (Andika, 18 Dec); "(English)" keeps the EN tab distinct.
         if ($isId) {
-            return [$titleId.': '.$story['title_en'].Seo::TITLE_SUFFIX, Seo::description((string) $story['summary'])];
+            return [$titleId.Seo::TITLE_SUFFIX, Seo::description((string) $story['summary'])];
         }
 
-        $intro = 'Baca '.$titleId.' ('.$story['title_en'].') dalam bahasa Inggris, karya '.$story['author'].'.';
-        $summaryId = (string) ($story['summary_id'] ?? '');
+        $adapter = $story['adapter'] ?: 'Dongeng Anak Kecil';
 
         return [
-            $titleId.': '.$story['title_en'].' (English)'.Seo::TITLE_SUFFIX,
-            Seo::description($summaryId !== '' ? $intro.' '.$summaryId : $intro.' Diceritakan ulang oleh '.($story['adapter'] ?: 'Dongeng Anak Kecil').'.'),
+            $story['title_en'].' (English)'.Seo::TITLE_SUFFIX,
+            Seo::description($story['title_en'].' by '.$story['author'].': a classic bedtime story retold in English by '.$adapter.'.'),
         ];
     }
 

@@ -56,7 +56,7 @@ class SeoWeekly1214Test extends TestCase
         return $story->fresh();
     }
 
-    public function test_english_story_page_leads_with_indonesian_title_and_keeps_english_subtitle(): void
+    public function test_english_story_page_shows_only_the_english_title(): void
     {
         $story = $this->translate();
         $this->assertSame('Dongeng Musisi Kota Bremen', $story->title_id);
@@ -64,16 +64,18 @@ class SeoWeekly1214Test extends TestCase
 
         $html = $this->get(self::SITE.'/bed-time-stories/the-town-musicians-of-bremen')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<title>Dongeng Musisi Kota Bremen: The Town Musicians of Bremen (English)</title>', $html);
-        $this->assertMatchesRegularExpression('#<h1 class="clay-section__title"\s+lang="id"[^>]*>Dongeng Musisi Kota Bremen</h1>#', $html);
-        $this->assertMatchesRegularExpression('#<p class="bedtime-subtitle" lang="en"[^>]*>The Town Musicians of Bremen</p>#', $html);
+        $this->assertStringContainsString('<title>The Town Musicians of Bremen (English) — Jadidaring</title>', $html);
+        $this->assertMatchesRegularExpression('#<h1 class="clay-section__title"\s+lang="en"[^>]*>The Town Musicians of Bremen</h1>#', $html);
+        $this->assertStringNotContainsString('class="bedtime-subtitle"', $html);
+        $main = substr($html, strpos($html, '<main'), strpos($html, '</main>') - strpos($html, '<main'));
+        $this->assertStringNotContainsString('Dongeng Musisi Kota Bremen', $main);
         $this->assertStringContainsString('<link rel="canonical" href="'.self::BASE.'/bed-time-stories/the-town-musicians-of-bremen">', $html);
         $this->assertStringContainsString('<link rel="alternate" hreflang="id" href="'.self::BASE.'/id/dongeng/musisi-kota-bremen">', $html);
 
         preg_match('#<meta name="description" content="([^"]*)"#', $html, $m);
-        $this->assertStringStartsWith('Baca Dongeng Musisi Kota Bremen (The Town Musicians of Bremen) dalam bahasa Inggris', html_entity_decode($m[1]));
+        $this->assertStringStartsWith('The Town Musicians of Bremen by Brothers Grimm', html_entity_decode($m[1]));
         $this->assertLessThanOrEqual(Seo::DESCRIPTION_MAX, mb_strlen(html_entity_decode($m[1])));
-        $this->assertStringContainsString('og:title" content="Dongeng Musisi Kota Bremen: The Town Musicians of Bremen (English) — Jadidaring"', $html);
+        $this->assertStringContainsString('og:title" content="The Town Musicians of Bremen (English) — Jadidaring"', $html);
     }
 
     public function test_indonesian_page_has_its_own_title_and_meta_so_the_pair_is_not_duplicated(): void
@@ -83,8 +85,9 @@ class SeoWeekly1214Test extends TestCase
         $id = $this->get(self::SITE.'/id/dongeng/musisi-kota-bremen')->assertOk()->getContent();
         $en = $this->get(self::SITE.'/bed-time-stories/the-town-musicians-of-bremen')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<title>Dongeng Musisi Kota Bremen: The Town Musicians of Bremen</title>', $id);
-        $this->assertStringContainsString('class="bedtime-subtitle" lang="en"', $id);
+        $this->assertStringContainsString('<title>Dongeng Musisi Kota Bremen — Jadidaring</title>', $id);
+        $this->assertMatchesRegularExpression('#<h1 class="clay-section__title"\s+lang="id"[^>]*>Dongeng Musisi Kota Bremen</h1>#', $id);
+        $this->assertStringNotContainsString('class="bedtime-subtitle"', $id);
         $this->assertStringContainsString('<meta name="description" content="Empat hewan tua yang dibuang pemiliknya berjalan ke Bremen dan menemukan rumah baru.">', $id);
         $this->assertStringContainsString('<link rel="canonical" href="'.self::BASE.'/id/dongeng/musisi-kota-bremen">', $id);
 
@@ -98,7 +101,7 @@ class SeoWeekly1214Test extends TestCase
         $this->assertNotSame($a[1], $b[1]);
     }
 
-    public function test_story_with_only_an_indonesian_title_still_gets_it_on_the_english_page(): void
+    public function test_story_with_only_an_indonesian_title_shows_the_english_title_on_the_english_page(): void
     {
         $story = BedtimeStory::query()->where('slug', 'the-lion-and-the-mouse')->firstOrFail();
         $story->update(['title_id' => 'Singa dan Tikus', 'body_id' => null]);
@@ -107,21 +110,24 @@ class SeoWeekly1214Test extends TestCase
         $this->assertFalse($story->fresh()->hasTranslation());
         $html = $this->get(self::SITE.'/bed-time-stories/the-lion-and-the-mouse')->assertOk()->getContent();
 
-        $this->assertStringContainsString('Dongeng Singa dan Tikus: The Lion and the Mouse (English)', $html);
-        $this->assertStringContainsString('>Dongeng Singa dan Tikus</h1>', $html);
-        $this->assertStringContainsString('class="bedtime-subtitle" lang="en"', $html);
+        $this->assertStringContainsString('<title>The Lion and the Mouse (English) — Jadidaring</title>', $html);
+        $this->assertStringContainsString('>The Lion and the Mouse</h1>', $html);
+        $this->assertStringNotContainsString('>Dongeng Singa dan Tikus</h1>', $html);
+        $this->assertStringNotContainsString('class="bedtime-subtitle"', $html);
         $this->assertStringNotContainsString('hreflang="id"', $html);
         $this->assertStringNotContainsString('class="bt-lang"', $html);
         $this->get(self::SITE.'/id/dongeng/singa-dan-tikus')->assertNotFound();
     }
 
-    public function test_listing_cards_lead_with_the_indonesian_title_and_show_the_english_subtitle(): void
+    public function test_listing_cards_show_only_the_title_of_the_page_language(): void
     {
         $this->translate();
 
         $html = $this->get(self::SITE.'/id/dongeng')->assertOk()->getContent();
         $this->assertStringContainsString('<h2>Dongeng Musisi Kota Bremen</h2>', $html);
-        $this->assertStringContainsString('<p class="news-card__sub" lang="en">The Town Musicians of Bremen</p>', $html);
+        $this->assertStringNotContainsString('<p class="news-card__sub"', $html);
+        $idMain = substr($html, strpos($html, '<main'), strpos($html, '</main>') - strpos($html, '<main'));
+        $this->assertStringNotContainsString('>The Town Musicians of Bremen<', $idMain);
 
         // The English listing is English only (Andika, 16 Dec): English title, no Indonesian subtitle.
         $en = $this->get(self::SITE.'/bed-time-stories')->assertOk()->getContent();

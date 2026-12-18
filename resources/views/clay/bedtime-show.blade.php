@@ -18,10 +18,9 @@
             <p class="news-kicker"><span class="topic-badge topic-badge--static bedtime-badge">Bed Time Stories</span></p>
             @include('clay._bedtime-lang')
         </div>
-        <h1 class="clay-section__title" @if(!empty($story['title_id'])) lang="id" @endif @unless($ttsOnSubtitle ?? false) data-tts-item @endunless>{{ $story['title'] }}</h1>
-        @if (!empty($story['subtitle']))
-            <p class="bedtime-subtitle" lang="en" @if($ttsOnSubtitle ?? false) data-tts-item @endif>{{ $story['subtitle'] }}</p>
-        @endif
+        {{-- One title only, in the page's own language (Andika, 18 Dec): EN shows the English title, ID the Indonesian one. --}}
+        @php($h1 = $en ? $story['title_en'] : (trim((string) ($story['title_id'] ?? '')) !== '' ? $story['title_id'] : $story['title_en']))
+        <h1 class="clay-section__title" lang="{{ $en || trim((string) ($story['title_id'] ?? '')) === '' ? 'en' : 'id' }}" data-tts-item>{{ $h1 }}</h1>
 
         <div class="bedtime-credit-block">
             <p>
@@ -62,7 +61,7 @@
             </aside>
         @endif
 
-        @include('clay._share', ['shareUrl' => $canonicalUrl, 'shareTitle' => $story['title'], 'shareType' => 'bedtime_story', 'shareId' => $story['id'], 'shareUi' => $en ? 'en' : 'id'])
+        @include('clay._share', ['shareUrl' => $canonicalUrl, 'shareTitle' => $en ? $story['title_en'] : $story['title'], 'shareType' => 'bedtime_story', 'shareId' => $story['id'], 'shareUi' => $en ? 'en' : 'id'])
         @include('clay._push-prompt', ['pushContext' => 'bedtime', 'pushLang' => $en ? 'en' : 'id'])
         @include('partials.ad-slot', ['adSlot' => 'bedtime_after_story'])
 
