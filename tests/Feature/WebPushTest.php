@@ -472,6 +472,18 @@ class WebPushTest extends TestCase
         $this->assertNotNull($reader->fresh());
     }
 
+    public function test_push_test_payload_uses_a_unique_tag_per_send(): void
+    {
+        $tags = [];
+        for ($i = 0; $i < 20; $i++) {
+            $p = \App\Console\Commands\PushTest::payload();
+            $this->assertStringStartsWith('jd-berita-test-', $p['tag']);
+            $tags[] = $p['tag'];
+        }
+        $this->assertCount(20, array_unique($tags));
+        $this->assertSame('berita', \App\Console\Commands\PushTest::payload()['kind']);
+    }
+
     public function test_push_test_command_recent_fallback_refuses_when_more_than_three(): void
     {
         $this->enablePush();

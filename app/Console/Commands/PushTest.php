@@ -122,7 +122,8 @@ class PushTest extends Command
             'url' => '/',
             'icon' => '/web-app-manifest-192x192.png?v=2',
             'badge' => '/images/push-badge-96.png?v=1',
-            'tag' => 'jd-berita-test',
+            // Unique per send, so a second test push shows as its own notification and Android can group them.
+            'tag' => 'jd-berita-test-'.now()->format('YmdHis').'-'.bin2hex(random_bytes(4)),
             'kind' => 'berita',
         ];
     }
